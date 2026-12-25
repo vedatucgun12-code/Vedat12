@@ -19,6 +19,7 @@ import me.aap.fermata.media.lib.ItemContainer;
 import me.aap.fermata.media.lib.MediaLib;
 import me.aap.fermata.media.lib.MediaLib.Item;
 import me.aap.utils.async.FutureSupplier;
+import me.aap.utils.function.BooleanSupplier;
 import me.aap.utils.collection.CollectionUtils;
 import me.aap.utils.function.IntSupplier;
 import me.aap.utils.function.Supplier;
@@ -37,6 +38,9 @@ public class TvRootItem extends ItemContainer<TvM3uItem> implements TvItem {
 	public static final String ID = "TV";
 	private static final Pref<IntSupplier> SOURCE_COUNTER = Pref.i("SOURCE_COUNTER", 0).withInheritance(false);
 	private static final Pref<Supplier<int[]>> SOURCE_IDS = Pref.ia("SOURCE_IDS", () -> new int[0]).withInheritance(false);
+	private static final Pref<BooleanSupplier> DEFAULT_ADDED =
+			Pref.b("VEDAT_DEFAULT_ADDED", false).withInheritance(false);
+	private static final String DEFAULT_PLAYLIST = "https://antensiztv.com.tr/turktv.m3u";
 	private final DefaultMediaLib lib;
 
 	public TvRootItem(DefaultMediaLib lib) {
@@ -108,6 +112,34 @@ public class TvRootItem extends ItemContainer<TvM3uItem> implements TvItem {
 
 	@Override
 	protected FutureSupplier<List<Item>> listChildren() {
+		return addDefaultSource().then(v -> listSources());
+	}
+
+	// Vedat: add the preset playlist once; if it cannot be downloaded, try again next time
+	private FutureSupplier<Void> addDefaultSource() {
+		if (getBooleanPref(DEFAULT_ADDED) || (getIntArrayPref(SOURCE_IDS).length != 0))
+			return completedVoid();
+
+		return TvM3uFileSystem.getInstance().loadDefault("Türk TV", DEFAULT_PLAYLIST)
+				.<Void>map(m3u -> {
+					int counter = getIntPref(SOURCE_COUNTER) + 1;
+					Pref<Supplier<String>> id = Pref.s("M3UID#" + counter);
+
+					try (PreferenceStore.Edit e = editPreferenceStore()) {
+						e.setIntPref(SOURCE_COUNTER, counter);
+						e.setStringPref(id, TvM3uFileSystem.getInstance().toId(m3u.getRid()));
+						e.setBooleanPref(DEFAULT_ADDED, true);
+					}
+
+					applyIntArrayPref(SOURCE_IDS, new int[]{counter});
+					return null;
+				}).ifFail(err -> {
+					Log.e(err, "Failed to load the default playlist");
+					return null;
+				});
+	}
+
+	private FutureSupplier<List<Item>> listSources() {
 		int[] ids = getIntArrayPref(SOURCE_IDS);
 		List<Integer> idList = new ArrayList<>(ids.length);
 		for (int i : ids) idList.add(i);

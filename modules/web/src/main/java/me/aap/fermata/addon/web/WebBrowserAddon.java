@@ -36,10 +36,10 @@ import me.aap.utils.ui.fragment.ActivityFragment;
 @Keep
 @SuppressWarnings("unused")
 public class WebBrowserAddon implements FermataFragmentAddon, SharedPreferenceStore {
+	static final String HOME_URL = "file:///android_asset/vedat/home.html";
 	@NonNull
 	private static final AddonInfo info = FermataAddon.findAddonInfo(WebBrowserAddon.class.getName());
 	private static final Pref<Supplier<String>> LAST_URL = Pref.s("LAST_URL", HOME_URL);
-	static final String HOME_URL = "file:///android_asset/vedat/home.html";
 	public static final int DARK_MODE_DISABLED = 0;
 	public static final int DARK_MODE_ENABLED = 1;
 	public static final int DARK_MODE_AUTO = 2;
