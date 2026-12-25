@@ -20,6 +20,6 @@ APK: `fermata/build/outputs/apk_from_bundle/autoRelease/`
 - Harita, YouTube Music, Radyo, İnternet: Web tarayıcı > yer imleri.
 - Telefondaki medya: klasör ekleyerek.
 - Ekran ayarı: Ayarlar > Arayüz (çubuk konumu, çubuk boyutları, yazı ve simge boyutu).
-- Renk: Ayarlar > Arayüz > Tema > Vedat.
+- Koyu-turkuaz tema: Ayarlar > Arayüz > Tema > Vedat.
 
 Video ve web sayfalarını yalnızca araç park halindeyken kullanın.

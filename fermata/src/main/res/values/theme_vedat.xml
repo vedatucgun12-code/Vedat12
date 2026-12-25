@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme.Vedat">
-        <item name="android:colorBackground">#F5EBD7</item>
-        <item name="android:editTextColor">#111111</item>
-        <item name="colorPrimaryDark">#111111</item>
-        <item name="colorPrimary">#111111</item>
-        <item name="colorOnPrimary">#F5EBD7</item>
-        <item name="android:textColorPrimary">#F5EBD7</item>
-        <item name="colorSecondary">#F5EBD7</item>
-        <item name="colorOnSecondary">#111111</item>
-        <item name="android:textColorSecondary">#111111</item>
-        <item name="boxStrokeColor">#111111</item>
+        <item name="android:colorBackground">#090C12</item>
+        <item name="android:editTextColor">#FFFFFF</item>
+        <item name="colorPrimaryDark">#090C12</item>
+        <item name="colorPrimary">#090C12</item>
+        <item name="colorOnPrimary">#2DD4BF</item>
+        <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#161B24</item>
+        <item name="colorOnSecondary">#6B7688</item>
+        <item name="android:textColorSecondary">#FFFFFF</item>
+        <item name="boxStrokeColor">#263040</item>
         <item name="alpha">0.7</item>
-        <item name="colorSecondaryVariant">#E9DCC0</item>
-        <item name="android:textColorTertiary">#111111</item>
-        <item name="colorSurface">#E9DCC0</item>
-        <item name="colorOnSurface">#111111</item>
-        <item name="colorPrimarySurface">#111111</item>
-        <item name="colorOnPrimarySurface">#F5EBD7</item>
-        <item name="colorAccent">#111111</item>
-        <item name="rippleColor">#BFA77A</item>
-        <item name="android:textColorHint">#6B6255</item>
-        <item name="colorControlNormal">#111111</item>
-        <item name="colorControlActivated">#111111</item>
+        <item name="colorSecondaryVariant">#1D4A46</item>
+        <item name="android:textColorTertiary">#FFFFFF</item>
+        <item name="colorSurface">#161B24</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="colorPrimarySurface">#090C12</item>
+        <item name="colorOnPrimarySurface">#FFFFFF</item>
+        <item name="colorAccent">#2DD4BF</item>
+        <item name="rippleColor">#1D4A46</item>
+        <item name="android:textColorHint">#8F9BB0</item>
+        <item name="colorControlNormal">#2DD4BF</item>
+        <item name="colorControlActivated">#2DD4BF</item>
     </style>
 </resources>

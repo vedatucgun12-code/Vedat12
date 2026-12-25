@@ -38,7 +38,8 @@ import me.aap.utils.ui.fragment.ActivityFragment;
 public class WebBrowserAddon implements FermataFragmentAddon, SharedPreferenceStore {
 	@NonNull
 	private static final AddonInfo info = FermataAddon.findAddonInfo(WebBrowserAddon.class.getName());
-	private static final Pref<Supplier<String>> LAST_URL = Pref.s("LAST_URL", "http://google.com");
+	private static final Pref<Supplier<String>> LAST_URL = Pref.s("LAST_URL", HOME_URL);
+	static final String HOME_URL = "file:///android_asset/vedat/home.html";
 	public static final int DARK_MODE_DISABLED = 0;
 	public static final int DARK_MODE_ENABLED = 1;
 	public static final int DARK_MODE_AUTO = 2;
@@ -60,11 +61,14 @@ public class WebBrowserAddon implements FermataFragmentAddon, SharedPreferenceSt
 	public WebBrowserAddon() {
 		prefs = App.get().getSharedPreferences("web", Context.MODE_PRIVATE);
 		if ((getClass() == WebBrowserAddon.class) && !prefs.contains("BOOKMARKS")) addDefaultBookmarks();
+		// Vedat: every app start begins at the home screen
+		if (getClass() == WebBrowserAddon.class) setLastUrl(HOME_URL);
 	}
 
 	// Vedat: first run shortcuts
 	private void addDefaultBookmarks() {
 		Map<String, String> m = new LinkedHashMap<>();
+		m.put(HOME_URL, "Ana ekran");
 		m.put("https://www.google.com/maps", "Harita");
 		m.put("https://music.youtube.com", "YouTube Music");
 		m.put("https://radio.garden", "Radyo");

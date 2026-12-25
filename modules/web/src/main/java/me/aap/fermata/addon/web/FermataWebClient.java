@@ -64,6 +64,18 @@ public class FermataWebClient extends WebViewClientCompat {
 	@Override
 	public boolean shouldOverrideUrlLoading(@NonNull WebView view,
 																					@NonNull WebResourceRequest request) {
+		// Vedat: home screen buttons that open app screens
+		if ("vedat".equals(request.getUrl().getScheme())) {
+			String page = view.getUrl();
+			if ((page != null) && page.startsWith(WebBrowserAddon.HOME_URL)) {
+				int id = "settings".equals(request.getUrl().getHost()) ?
+						me.aap.fermata.R.id.settings_fragment : me.aap.fermata.R.id.folders_fragment;
+				MainActivityDelegate.getActivityDelegate(view.getContext())
+						.onSuccess(a -> a.showFragment(id));
+			}
+			return true;
+		}
+
 		if (isYoutubeUri(request.getUrl())) {
 			try {
 				MainActivityDelegate a =
