@@ -57,7 +57,7 @@ public class FermataWebClient extends WebViewClientCompat {
 		v.pageLoaded(url);
 
 		// Vedat: the home screen uses the accent color of the theme selected in settings
-		if (url.startsWith(WebBrowserAddon.HOME_URL)) {
+		if (url.startsWith("file:///android_asset/vedat/")) {
 			TypedValue color = new TypedValue();
 			if (view.getContext().getTheme()
 					.resolveAttribute(androidx.appcompat.R.attr.colorAccent, color, true)) {
