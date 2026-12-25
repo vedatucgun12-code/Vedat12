@@ -32,6 +32,10 @@ public interface MainActivityPrefs
 	int THEME_PURPLE = 5;
 	int THEME_CLASSIC = 6;
 	int THEME_VEDAT = 7;
+	int THEME_VEDAT_BLUE = 8;
+	int THEME_VEDAT_PURPLE = 9;
+	int THEME_VEDAT_ORANGE = 10;
+	int THEME_VEDAT_RED = 11;
 	int CLOCK_POS_NONE = 0;
 	int CLOCK_POS_LEFT = 1;
 	int CLOCK_POS_RIGHT = 2;

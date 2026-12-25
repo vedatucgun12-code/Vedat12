@@ -482,6 +482,10 @@ public class MainActivityDelegate extends ActivityDelegate
 			case MainActivityPrefs.THEME_PURPLE -> R.style.AppTheme_Purple;
 			case MainActivityPrefs.THEME_CLASSIC -> R.style.AppTheme_Classic;
 			case MainActivityPrefs.THEME_VEDAT -> R.style.AppTheme_Vedat;
+			case MainActivityPrefs.THEME_VEDAT_BLUE -> R.style.AppTheme_Vedat_Blue;
+			case MainActivityPrefs.THEME_VEDAT_PURPLE -> R.style.AppTheme_Vedat_Purple;
+			case MainActivityPrefs.THEME_VEDAT_ORANGE -> R.style.AppTheme_Vedat_Orange;
+			case MainActivityPrefs.THEME_VEDAT_RED -> R.style.AppTheme_Vedat_Red;
 			default -> R.style.AppTheme_Dark;
 		};
 		ctx.setTheme(theme);

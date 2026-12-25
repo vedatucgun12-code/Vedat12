@@ -55,7 +55,11 @@
     <string name="theme_star_wars">Star Wars</string>
     <string name="theme_purple">Purple</string>
     <string name="theme_classic">Classic</string>
-    <string name="theme_vedat">Vedat</string>
+    <string name="theme_vedat">Vedat Turkuaz</string>
+    <string name="theme_vedat_blue">Vedat Mavi</string>
+    <string name="theme_vedat_purple">Vedat Mor</string>
+    <string name="theme_vedat_orange">Vedat Turuncu</string>
+    <string name="theme_vedat_red">Vedat Kırmızı</string>
 
     <string name="nav_bar_pos">Navigation bar position</string>
     <string name="nav_bar_pos_sub">Current position: %1$s</string>

@@ -24,4 +24,36 @@
         <item name="colorControlNormal">#2DD4BF</item>
         <item name="colorControlActivated">#2DD4BF</item>
     </style>
+    <style name="AppTheme.Vedat.Blue">
+        <item name="colorAccent">#4DA3FF</item>
+        <item name="colorOnPrimary">#4DA3FF</item>
+        <item name="colorControlNormal">#4DA3FF</item>
+        <item name="colorControlActivated">#4DA3FF</item>
+        <item name="colorSecondaryVariant">#1B3A5C</item>
+        <item name="rippleColor">#1B3A5C</item>
+    </style>
+    <style name="AppTheme.Vedat.Purple">
+        <item name="colorAccent">#B38CFF</item>
+        <item name="colorOnPrimary">#B38CFF</item>
+        <item name="colorControlNormal">#B38CFF</item>
+        <item name="colorControlActivated">#B38CFF</item>
+        <item name="colorSecondaryVariant">#392B5C</item>
+        <item name="rippleColor">#392B5C</item>
+    </style>
+    <style name="AppTheme.Vedat.Orange">
+        <item name="colorAccent">#FF9F43</item>
+        <item name="colorOnPrimary">#FF9F43</item>
+        <item name="colorControlNormal">#FF9F43</item>
+        <item name="colorControlActivated">#FF9F43</item>
+        <item name="colorSecondaryVariant">#5C3A1B</item>
+        <item name="rippleColor">#5C3A1B</item>
+    </style>
+    <style name="AppTheme.Vedat.Red">
+        <item name="colorAccent">#FF5C6C</item>
+        <item name="colorOnPrimary">#FF5C6C</item>
+        <item name="colorControlNormal">#FF5C6C</item>
+        <item name="colorControlActivated">#FF5C6C</item>
+        <item name="colorSecondaryVariant">#5C232A</item>
+        <item name="rippleColor">#5C232A</item>
+    </style>
 </resources>

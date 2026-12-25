@@ -4,6 +4,7 @@ import static me.aap.utils.ui.activity.ActivityListener.FRAGMENT_CONTENT_CHANGED
 
 import android.graphics.Bitmap;
 import android.net.Uri;
+import android.util.TypedValue;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 
@@ -11,6 +12,8 @@ import androidx.annotation.NonNull;
 import androidx.webkit.WebResourceErrorCompat;
 import androidx.webkit.WebViewClientCompat;
 import androidx.webkit.WebViewFeature;
+
+import java.util.Locale;
 
 import me.aap.fermata.addon.web.yt.YoutubeFragment;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
@@ -52,6 +55,17 @@ public class FermataWebClient extends WebViewClientCompat {
 		super.onPageFinished(view, url);
 		((FermataWebView) view).hideKeyboard();
 		v.pageLoaded(url);
+
+		// Vedat: the home screen uses the accent color of the theme selected in settings
+		if (url.startsWith(WebBrowserAddon.HOME_URL)) {
+			TypedValue color = new TypedValue();
+			if (view.getContext().getTheme()
+					.resolveAttribute(androidx.appcompat.R.attr.colorAccent, color, true)) {
+				view.evaluateJavascript(String.format(Locale.ROOT,
+						"document.documentElement.style.setProperty('--accent','#%06X')",
+						color.data & 0xFFFFFF), null);
+			}
+		}
 		f.onSuccess(a -> a.fireBroadcastEvent(FRAGMENT_CONTENT_CHANGED));
 	}
 
