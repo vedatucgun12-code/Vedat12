@@ -39,7 +39,7 @@ jobs:
       - name: Export vars
         env:
           APP_NAME: ${{ vars.APP_NAME || 'Vedat' }}
-          APP_ID_SFX: ${{ vars.APP_ID_SFX || '.vedatapp' }}
+          APP_ID_SFX: ${{ '.vedattest' }}
           ARTIFACT_SFX: ${{ vars.ARTIFACT_SFX }}
         run: |
           export_vars() {
@@ -97,7 +97,7 @@ jobs:
 
       - name: Create keystore and local.properties
         run: |
-          [ -z "${{ secrets.CI_KEYSTORE }}" ] && exit 0
+          exit 0 # test: sign like the first builds
           echo "${{ secrets.CI_KEYSTORE }}" | base64 -d > keystore.jks
 
           cat > local.properties <<EOF
@@ -139,15 +139,10 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      # Vedat: plain APK download page, no zip
-      - name: Publish APK download page
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      - name: Publish test APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [ -f keystore.jks ] || exit 0
-          cp dist/arm64/*.apk vedat-arm64.apk
-          cp dist/arm/*.apk vedat-arm.apk
-          gh release create "vedat-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" vedat-arm64.apk vedat-arm.apk \
-            --target "$GITHUB_SHA" --latest --title "Vedat ${APP_VERSION}" \
-            --notes "Telefon için vedat-arm64.apk dosyasını indirin. Kaynak kod: GPL-3.0, Fermata (Andrey Pavlenko) temel alınmıştır."
+          cp dist/arm64/*.apk vedat-deneme.apk
+          gh release create "deneme-${GITHUB_RUN_NUMBER}" vedat-deneme.apk --target "$GITHUB_SHA" \
+            --prerelease --latest=false --title "Vedat deneme" --notes "Kurulum denemesi. GPL-3.0, Fermata temel alınmıştır."
