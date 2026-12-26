@@ -33,6 +33,11 @@ final class ProfileUpdates {
 	private static boolean checking;
 
 	static void check(MainActivity activity) {
+		// Vedat: automatic upstream profile update checks are disabled.
+		return;
+	}
+
+	private static void checkDisabled(MainActivity activity) {
 		if (REPO.isEmpty() || checking || !MainActivityPrefs.get().getBooleanPref(MainActivityPrefs.CHECK_UPDATES))
 			return;
 		var prefs = activity.getPreferences(0);
