@@ -29,6 +29,14 @@ import me.aap.utils.log.Log;
 public class FermataWebClient extends WebViewClientCompat {
 	BooleanConsumer loading;
 
+	private static void syncChrome(WebView view, String url) {
+		MainActivityDelegate.getActivityDelegate(view.getContext()).onSuccess(a -> {
+			if (a.getActiveFragment() instanceof WebBrowserFragment f) {
+				f.updateChrome(url);
+			}
+		});
+	}
+
 	@Override
 	public void onPageStarted(WebView view, String url, Bitmap favicon) {
 		if (loading != null) {
@@ -37,6 +45,7 @@ public class FermataWebClient extends WebViewClientCompat {
 			MainActivityDelegate.getActivityDelegate(view.getContext())
 					.onSuccess(a -> a.setContentLoading(new Promise<>()));
 		}
+		syncChrome(view, url);
 		super.onPageStarted(view, url, favicon);
 	}
 
@@ -55,9 +64,10 @@ public class FermataWebClient extends WebViewClientCompat {
 		super.onPageFinished(view, url);
 		((FermataWebView) view).hideKeyboard();
 		v.pageLoaded(url);
+		syncChrome(view, url);
 
-		// Vedat: the home screen uses the accent color of the theme selected in settings
-		if (url.startsWith("file:///android_asset/vedat/")) {
+		// Vedat: local screens use the accent color of the theme selected in settings
+		if ((url != null) && url.startsWith(WebBrowserAddon.VEDAT_PREFIX)) {
 			TypedValue color = new TypedValue();
 			if (view.getContext().getTheme()
 					.resolveAttribute(androidx.appcompat.R.attr.colorAccent, color, true)) {
@@ -73,15 +83,16 @@ public class FermataWebClient extends WebViewClientCompat {
 	public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
 		super.doUpdateVisitedHistory(view, url, isReload);
 		((FermataWebView) view).urlChanged(url);
+		syncChrome(view, url);
 	}
 
 	@Override
 	public boolean shouldOverrideUrlLoading(@NonNull WebView view,
 																					@NonNull WebResourceRequest request) {
-		// Vedat: home screen buttons that open app screens
+		// Vedat: local screen buttons that open app screens
 		if ("vedat".equals(request.getUrl().getScheme())) {
 			String page = view.getUrl();
-			if ((page != null) && page.startsWith(WebBrowserAddon.HOME_URL)) {
+			if ((page != null) && page.startsWith(WebBrowserAddon.VEDAT_PREFIX)) {
 				String host = request.getUrl().getHost();
 				int id = "settings".equals(host) ? me.aap.fermata.R.id.settings_fragment :
 						"tv".equals(host) ? me.aap.fermata.R.id.tv_fragment :

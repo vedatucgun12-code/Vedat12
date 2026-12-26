@@ -1,65 +1,289 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Harita</title>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="color-scheme" content="dark"><title>Harita</title>
 <style>
-:root{--accent:#2dd4bf}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body,#map{width:100%;height:100%;overflow:hidden;background:#090c12;color:#fff;font-family:sans-serif;touch-action:none}
-#tiles img{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none}
-#tiles.dim img{filter:invert(1) hue-rotate(180deg) brightness(.9)}
-#me{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;display:none;fill:var(--accent);stroke:#fff;stroke-width:1.5}
-.box{position:absolute;background:#141a24e8;border-radius:18px;padding:10px 14px}
-#speed{left:10px;bottom:28px;text-align:center;min-width:84px} #speed b{display:block;font-size:30px;color:var(--accent)}
-#msg{left:50%;top:10px;transform:translateX(-50%);font-size:13px;white-space:nowrap}
-.btns{position:absolute;right:10px;bottom:28px;display:flex;flex-direction:column;gap:8px}
-.btns *{width:52px;height:52px;border:0;border-radius:50%;background:#141a24;color:var(--accent);font-size:24px;display:flex;align-items:center;justify-content:center;text-decoration:none}
-#attr{position:absolute;right:4px;bottom:4px;font-size:10px;color:#aab;background:#000a;padding:2px 6px}
-#back{position:absolute;left:10px;top:10px;color:var(--accent);text-decoration:none;font-size:22px}
+:root{--accent:#2dd4bf;--bg:#090c12;--panel:#141a24ee;--text:#ffffff;--muted:#9aa6b8}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body,#map{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:sans-serif;touch-action:none}
+#map{position:relative}
+#tiles{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden}
+#tiles.dim{filter:invert(1) hue-rotate(180deg) brightness(.88) contrast(.94)}
+#tiles img{position:absolute;left:0;top:0;width:256px;height:256px;user-select:none;-webkit-user-drag:none;background:#101620;border:0}
+#me{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;display:none;pointer-events:none}
+#me svg{width:34px;height:34px;display:block;fill:var(--accent);stroke:#fff;stroke-width:1.6}
+#me.smooth{transition:transform .25s linear}
+.box{position:absolute;background:var(--panel);border:1px solid #263040;border-radius:16px;padding:8px 12px}
+#back{left:10px;top:10px;color:var(--accent);text-decoration:none;font-size:22px;width:46px;height:46px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#msg{left:64px;right:64px;top:12px;margin:auto;max-width:300px;text-align:center;font-size:12px;color:#e6eef8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#speed{left:10px;bottom:24px;text-align:center;min-width:82px;padding:8px 10px}
+#speed b{display:block;font-size:28px;line-height:1.05;color:var(--accent)}
+#speed span{font-size:11px;color:var(--muted)}
+#acc{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.btns{position:absolute;right:10px;bottom:24px;display:flex;flex-direction:column;gap:7px}
+.btns button,.btns a{width:46px;height:46px;border:1px solid #263040;border-radius:50%;background:var(--panel);color:var(--accent);font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.btns button.on{background:var(--accent);color:#04110f;border-color:var(--accent)}
+#attr{position:absolute;right:6px;bottom:4px;font-size:9px;color:#9aa6b8;background:#090c12c8;padding:2px 6px;border-radius:6px}
+#panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,340px);background:#121822;border:1px solid #2b374a;border-radius:20px;padding:16px;display:none;z-index:20}
+#panel.open{display:block}
+#panel h3{font-size:16px;color:var(--accent);margin-bottom:10px}
+#panel label{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;color:#e6eef8;border-bottom:1px solid #202a38}
+#panel input[type=text]{width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #304055;background:#0b1018;color:#fff;font-size:13px}
+#panel .hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.35}
+#panel .row{display:flex;gap:8px;margin-top:12px}
+#panel .row button{flex:1;padding:10px;border-radius:12px;border:1px solid #2b374a;background:#1c2533;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+#panel .row button.pri{background:var(--accent);color:#04110f;border-color:var(--accent)}
 </style></head><body>
 <div id="map"><div id="tiles"></div></div>
-<svg id="me" viewBox="0 0 24 24"><path d="M12 2l8 19-8-4-8 4z"/></svg>
+<div id="me"><svg viewBox="0 0 24 24"><path d="M12 2l8 19-8-4-8 4z"/></svg></div>
 <a id="back" class="box" href="home.html" aria-label="Ana ekran">&#8592;</a>
 <div id="msg" class="box">Konum bekleniyor…</div>
-<div id="speed" class="box"><b id="kmh">0</b>km/s</div>
-<div class="btns"><button id="in" aria-label="Yakınlaştır">+</button><button id="out" aria-label="Uzaklaştır">−</button><button id="follow" aria-label="Konumuma dön">◎</button><a href="https://www.google.com/maps" aria-label="Yol tarifi için Google Maps">➤</a><button id="key" aria-label="Harita anahtarı">⚙</button></div>
+<div id="speed" class="box"><b id="kmh">0</b><span>km/s</span><small id="acc">GPS</small></div>
+<div class="btns">
+<button id="in" aria-label="Yakınlaştır">+</button>
+<button id="out" aria-label="Uzaklaştır">−</button>
+<button id="follow" class="on" aria-label="Konumuma dön">◎</button>
+<button id="mode" aria-label="Karanlık veya gündüz">◐</button>
+<a href="https://www.google.com/maps" aria-label="Google Maps">➤</a>
+<button id="cfg" aria-label="Harita ayarları">⚙</button>
+</div>
 <div id="attr">© OpenStreetMap</div>
+<div id="panel" role="dialog" aria-label="Harita ayarları">
+<h3>Harita Ayarları</h3>
+<label><span>Karanlık görünüm filtresi</span><input type="checkbox" id="optDark"></label>
+<label><span>Hafif mod (düşük bellek)</span><input type="checkbox" id="optLite"></label>
+<input type="text" id="optKey" placeholder="CARTO ücretsiz anahtarı (isteğe bağlı)" autocomplete="off">
+<div class="hint">Anahtar girilirse filtre gerekmeden koyu harita yüklenir. Düşük bellekli araçlarda Hafif mod önerilir.</div>
+<div class="row"><button id="btnClear" type="button">Temizle</button><button id="btnClose" type="button">Kapat</button><button id="btnSave" class="pri" type="button">Kaydet</button></div>
+</div>
 <script>
-// Light moving map: only the visible 256px tiles are kept, no map library
-var z=16,lat=39.0,lon=35.0,follow=true,fixed=false,key='',cache={},box=document.getElementById('tiles');
-try{key=localStorage.getItem('cartoKey')||''}catch(e){}
-function el(i){return document.getElementById(i)}
-function px(a,o){var s=256*Math.pow(2,z),r=Math.sin(a*Math.PI/180);return{x:(o+180)/360*s,y:(.5-Math.log((1+r)/(1-r))/(4*Math.PI))*s}}
-function ll(x,y){var s=256*Math.pow(2,z),n=Math.PI-2*Math.PI*y/s;lon=x/s*360-180;lat=180/Math.PI*Math.atan(Math.sinh(n))}
-function url(x,y){return key?'https://a.basemaps.cartocdn.com/dark_all/'+z+'/'+x+'/'+y+'.png?key='+encodeURIComponent(key):'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'}
-function draw(){
- var c=px(lat,lon),w=innerWidth,h=innerHeight,max=Math.pow(2,z),keep={};
- for(var x=Math.floor((c.x-w/2)/256);x<=Math.floor((c.x+w/2)/256);x++)
-  for(var y=Math.floor((c.y-h/2)/256);y<=Math.floor((c.y+h/2)/256);y++){
+// Ultra-light moving map optimized for low-memory Android head units (no map library).
+(function(){
+var el=function(i){return document.getElementById(i)};
+var tileBox=el('tiles'),meEl=el('me'),msgEl=el('msg'),kmhEl=el('kmh'),accEl=el('acc');
+var followBtn=el('follow'),attrEl=el('attr'),panel=el('panel');
+
+var key='',darkPref=true,litePref=false;
+var autoLite=(typeof navigator.deviceMemory==='number'&&navigator.deviceMemory<=2)||Math.max(screen.width||0,screen.height||0)<=854;
+try{
+ key=localStorage.getItem('cartoKey')||'';
+ var d=localStorage.getItem('mapDark');
+ if(d!==null)darkPref=d==='1';
+ var l=localStorage.getItem('mapLite');
+ litePref=l!==null?(l==='1'):autoLite;
+}catch(e){litePref=autoLite}
+
+var z=6,lat=39.0,lon=35.0,follow=true,fixed=false,lastCoords=null;
+var cache={},cacheOrder=[],raf=0,watchId=null,lastTap=0;
+var minZ=4,maxZ=litePref?17:18;
+var pointers={},pinchDist=0;
+
+function maxTiles(){return litePref?12:18}
+function syncButtons(){
+ followBtn.className=follow?'on':'';
+ meEl.className=litePref?'':'smooth';
+ maxZ=litePref?17:18;
+ if(z>maxZ)z=maxZ;
+ var useFilter=!key&&darkPref&&!litePref;
+ tileBox.className=useFilter?'dim':'';
+ attrEl.textContent=key?'© OSM © CARTO':'© OpenStreetMap';
+}
+function px(a,o,zoom){
+ var s=256*Math.pow(2,zoom);
+ var r=Math.sin(Math.max(-85.05,Math.min(85.05,a))*Math.PI/180);
+ return{x:(o+180)/360*s,y:(0.5-Math.log((1+r)/(1-r))/(4*Math.PI))*s};
+}
+function ll(x,y,zoom){
+ var s=256*Math.pow(2,zoom),n=Math.PI-2*Math.PI*y/s;
+ lon=((x/s*360-180)+540)%360-180;
+ lat=Math.max(-85.05,Math.min(85.05,180/Math.PI*Math.atan(Math.sinh(n))));
+}
+function tileUrl(x,y){
+ return key?'https://a.basemaps.cartocdn.com/dark_all/'+z+'/'+x+'/'+y+'.png?key='+encodeURIComponent(key)
+  :'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png';
+}
+function dropTile(id){
+ var img=cache[id];
+ if(!img)return;
+ img.onload=null;img.onerror=null;
+ img.removeAttribute('src');
+ if(img.parentNode)img.parentNode.removeChild(img);
+ delete cache[id];
+ var idx=cacheOrder.indexOf(id);
+ if(idx!==-1)cacheOrder.splice(idx,1);
+}
+function clearTiles(){
+ for(var k in cache)dropTile(k);
+ cacheOrder=[];
+}
+function renderNow(){
+ raf=0;
+ var c=px(lat,lon,z),w=innerWidth,h=innerHeight,max=Math.pow(2,z),keep={};
+ var x0=Math.floor((c.x-w/2)/256),x1=Math.floor((c.x+w/2)/256);
+ var y0=Math.floor((c.y-h/2)/256),y1=Math.floor((c.y+h/2)/256);
+ for(var x=x0;x<=x1;x++){
+  for(var y=y0;y<=y1;y++){
    if(y<0||y>=max)continue;
-   var id=z+'/'+x+'/'+y,i=cache[id];
-   if(!i){i=new Image();i.src=url(((x%max)+max)%max,y);box.appendChild(i);cache[id]=i}
-   i.style.left=Math.round(x*256-c.x+w/2)+'px';i.style.top=Math.round(y*256-c.y+h/2)+'px';keep[id]=1}
- for(var k in cache)if(!keep[k]){box.removeChild(cache[k]);delete cache[k]}
- box.className=key?'':'dim';el('attr').textContent=key?'© OpenStreetMap © CARTO':'© OpenStreetMap';
- el('me').style.display=fixed&&follow?'block':'none'}
-function reset(){box.innerHTML='';cache={};draw()}
-var drag=null,m=el('map');
-m.onpointerdown=function(e){drag={x:e.clientX,y:e.clientY};m.setPointerCapture(e.pointerId)};
-m.onpointermove=function(e){if(!drag)return;var c=px(lat,lon);follow=false;ll(c.x-(e.clientX-drag.x),c.y-(e.clientY-drag.y));drag={x:e.clientX,y:e.clientY};draw()};
-m.onpointerup=m.onpointercancel=function(){drag=null};
-el('in').onclick=function(){if(z<19){z++;draw()}};
-el('out').onclick=function(){if(z>4){z--;draw()}};
-var last=null;
-el('follow').onclick=function(){follow=true;if(last){lat=last.latitude;lon=last.longitude}draw()};
-el('key').onclick=function(){var k=prompt('CARTO ücretsiz harita anahtarı (boş bırakılırsa OpenStreetMap)',key);if(k===null)return;key=k.trim();try{localStorage.setItem('cartoKey',key)}catch(e){}reset()};
+   var wx=((x%max)+max)%max;
+   var id=z+'/'+wx+'/'+y;
+   var img=cache[id];
+   if(!img){
+    img=new Image();
+    img.decoding='async';
+    img.alt='';
+    img.setAttribute('data-r','0');
+    img.onerror=function(){
+     if(this.getAttribute('data-r')==='0'){
+      this.setAttribute('data-r','1');
+      var self=this,src=this.src;
+      setTimeout(function(){if(self.parentNode)self.src=src},1200);
+     }
+    };
+    img.src=tileUrl(wx,y);
+    tileBox.appendChild(img);
+    cache[id]=img;
+    cacheOrder.push(id);
+   }
+   var tx=Math.round(x*256-c.x+w/2),ty=Math.round(y*256-c.y+h/2);
+   img.style.transform='translate3d('+tx+'px,'+ty+'px,0)';
+   keep[id]=1;
+  }
+ }
+ // Immediately evict off-screen tiles so low-RAM WebViews free bitmaps fast.
+ for(var i=cacheOrder.length-1;i>=0;i--){
+  var cid=cacheOrder[i];
+  if(!keep[cid])dropTile(cid);
+ }
+ var limit=maxTiles();
+ while(cacheOrder.length>limit)dropTile(cacheOrder[0]);
+ meEl.style.display=fixed&&follow?'block':'none';
+}
+function draw(){if(!raf)raf=requestAnimationFrame(renderNow)}
+function setZoom(nz){
+ nz=Math.max(minZ,Math.min(maxZ,nz));
+ if(nz===z)return;
+ z=nz;
+ clearTiles();
+ draw();
+}
+
+// Drag, pinch-to-zoom, and double-tap zoom using lightweight pointer tracking.
+var mapEl=el('map');
+function ptrIds(){return Object.keys(pointers)}
+function calcPinch(){
+ var ids=ptrIds();
+ if(ids.length<2)return 0;
+ var a=pointers[ids[0]],b=pointers[ids[1]];
+ return Math.hypot(a.x-b.x,a.y-b.y);
+}
+mapEl.addEventListener('pointerdown',function(e){
+ if(panel.className==='open')return;
+ pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+ if(mapEl.setPointerCapture)try{mapEl.setPointerCapture(e.pointerId)}catch(err){}
+ var ids=ptrIds();
+ if(ids.length===2){
+  pinchDist=calcPinch();
+ }else if(ids.length===1){
+  var now=Date.now();
+  if(now-lastTap<280){setZoom(z+1);lastTap=0}
+  else lastTap=now;
+ }
+});
+mapEl.addEventListener('pointermove',function(e){
+ var p=pointers[e.pointerId];
+ if(!p)return;
+ var ids=ptrIds();
+ if(ids.length>=2){
+  p.x=e.clientX;p.y=e.clientY;
+  var d=calcPinch();
+  if(pinchDist>0&&d>0){
+   if(d/pinchDist>1.35){setZoom(z+1);pinchDist=d}
+   else if(d/pinchDist<0.72){setZoom(z-1);pinchDist=d}
+  }
+  return;
+ }
+ var dx=e.clientX-p.x,dy=e.clientY-p.y;
+ if(Math.abs(dx)+Math.abs(dy)<2)return;
+ p.x=e.clientX;p.y=e.clientY;
+ if(follow){follow=false;syncButtons()}
+ var c=px(lat,lon,z);
+ ll(c.x-dx,c.y-dy,z);
+ draw();
+});
+function endPtr(e){delete pointers[e.pointerId];if(ptrIds().length<2)pinchDist=0}
+mapEl.addEventListener('pointerup',endPtr);
+mapEl.addEventListener('pointercancel',endPtr);
+
+el('in').onclick=function(){setZoom(z+1)};
+el('out').onclick=function(){setZoom(z-1)};
+followBtn.onclick=function(){
+ follow=true;
+ if(lastCoords){lat=lastCoords.latitude;lon=lastCoords.longitude}
+ syncButtons();draw();
+};
+el('mode').onclick=function(){
+ darkPref=!darkPref;
+ if(darkPref&&litePref&&!key){litePref=false}
+ try{localStorage.setItem('mapDark',darkPref?'1':'0');localStorage.setItem('mapLite',litePref?'1':'0')}catch(e){}
+ syncButtons();draw();
+};
+el('cfg').onclick=function(){
+ el('optDark').checked=darkPref;
+ el('optLite').checked=litePref;
+ el('optKey').value=key;
+ panel.className='open';
+};
+el('btnClose').onclick=function(){panel.className=''};
+el('btnClear').onclick=function(){clearTiles();draw();panel.className=''};
+el('btnSave').onclick=function(){
+ darkPref=el('optDark').checked;
+ litePref=el('optLite').checked;
+ key=el('optKey').value.trim();
+ try{
+  localStorage.setItem('mapDark',darkPref?'1':'0');
+  localStorage.setItem('mapLite',litePref?'1':'0');
+  localStorage.setItem('cartoKey',key);
+ }catch(e){}
+ panel.className='';
+ clearTiles();syncButtons();draw();
+};
+
+function startGeo(){
+ if(!navigator.geolocation){msgEl.textContent='Bu cihazda konum yok';return}
+ if(watchId!==null)return;
+ watchId=navigator.geolocation.watchPosition(function(p){
+  var c=p.coords;
+  if(c.accuracy&&c.accuracy>600&&fixed)return;
+  lastCoords=c;
+  if(!fixed){fixed=true;z=litePref?15:16;clearTiles()}
+  msgEl.style.display='none';
+  var sp=(c.speed&&c.speed>0)?c.speed*3.6:0;
+  kmhEl.textContent=sp<2.5?'0':String(Math.round(sp));
+  accEl.textContent=c.accuracy?('±'+Math.round(c.accuracy)+'m'):'GPS';
+  if(c.heading!==null&&!isNaN(c.heading)){
+   meEl.style.transform='rotate('+Math.round(c.heading)+'deg)';
+  }
+  if(follow){lat=c.latitude;lon=c.longitude}
+  draw();
+ },function(){
+  msgEl.style.display='';
+  msgEl.textContent='Konum izni verin ve GPS açık olsun';
+ },{enableHighAccuracy:!litePref,maximumAge:litePref?4000:2000,timeout:12000});
+}
+function stopGeo(){
+ if(watchId!==null&&navigator.geolocation){
+  navigator.geolocation.clearWatch(watchId);
+  watchId=null;
+ }
+}
 addEventListener('resize',draw);
-if(navigator.geolocation)navigator.geolocation.watchPosition(function(p){
- last=p.coords;fixed=true;el('msg').style.display='none';
- el('kmh').textContent=Math.round((last.speed||0)*3.6);
- if(last.heading!=null&&!isNaN(last.heading))el('me').style.transform='rotate('+last.heading+'deg)';
- if(follow){lat=last.latitude;lon=last.longitude}draw()
-},function(){el('msg').style.display='';el('msg').textContent='Konum izni verin ve GPS açık olsun'},{enableHighAccuracy:true,maximumAge:2000});
-else el('msg').textContent='Bu cihazda konum yok';
-if(!fixed)z=6;
-var first=navigator.geolocation&&setInterval(function(){if(fixed){z=16;draw();clearInterval(first)}},500);
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){stopGeo();clearTiles()}
+ else{startGeo();draw()}
+});
+addEventListener('pagehide',function(){stopGeo();clearTiles()});
+addEventListener('beforeunload',stopGeo);
+
+syncButtons();
+startGeo();
 draw();
+})();
 </script></body></html>

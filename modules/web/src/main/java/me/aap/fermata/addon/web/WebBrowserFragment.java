@@ -49,6 +49,62 @@ import me.aap.utils.ui.view.ToolBarView;
 public class WebBrowserFragment extends MainActivityFragment
 		implements OverlayMenu.SelectionHandler, MainActivityListener {
 	private boolean fullScreenOnResume;
+	private String currentUrl;
+
+	public static boolean isVedatUrl(@Nullable String url) {
+		return (url != null) && url.startsWith(WebBrowserAddon.VEDAT_PREFIX);
+	}
+
+	public boolean isVedatPage() {
+		if (getClass() != WebBrowserFragment.class) return false;
+		String url = getEffectiveUrl();
+		return (url == null) || isVedatUrl(url);
+	}
+
+	@Nullable
+	private String getEffectiveUrl() {
+		FermataWebView v = getWebView();
+		String u = (v != null) ? v.getUrl() : null;
+		if ((u != null) && !u.isEmpty()) return u;
+		if ((currentUrl != null) && !currentUrl.isEmpty()) return currentUrl;
+		WebBrowserAddon a = getAddon();
+		return (a != null) ? a.getLastUrl() : null;
+	}
+
+	void updateChrome(@Nullable String url) {
+		if (getClass() != WebBrowserFragment.class) return;
+		if ((url != null) && !url.isEmpty()) currentUrl = url;
+		if (isHidden() || (getContext() == null)) return;
+		String target = ((url != null) && !url.isEmpty()) ? url : getEffectiveUrl();
+		boolean vedat = isVedatUrl(target);
+		MainActivityDelegate.getActivityDelegate(getContext()).onSuccess(a -> {
+			if (isHidden() || (a.getActiveFragment() != this)) return;
+			View tb = a.getToolBar();
+			View nb = a.getNavBar();
+			View fb = a.getFloatingButton();
+			if (vedat) {
+				if (tb != null) tb.setVisibility(View.GONE);
+				if (nb != null) nb.setVisibility(View.GONE);
+				if (fb != null) fb.setVisibility(View.GONE);
+			} else {
+				boolean showBars = !a.isBarsHidden();
+				if (tb != null) tb.setVisibility(showBars ? View.VISIBLE : View.GONE);
+				if (nb != null) nb.setVisibility(showBars ? View.VISIBLE : View.GONE);
+				if (fb != null) fb.setVisibility(a.isVideoMode() ? View.GONE : View.VISIBLE);
+			}
+		});
+	}
+
+	private void restoreChrome() {
+		if ((getClass() != WebBrowserFragment.class) || (getContext() == null)) return;
+		MainActivityDelegate.getActivityDelegate(getContext()).onSuccess(a -> {
+			if ((a.getActiveFragment() instanceof WebBrowserFragment f) && f.isVedatPage()) return;
+			View nb = a.getNavBar();
+			View fb = a.getFloatingButton();
+			if (nb != null) nb.setVisibility(a.isBarsHidden() ? View.GONE : View.VISIBLE);
+			if (fb != null) fb.setVisibility(a.isVideoMode() ? View.GONE : View.VISIBLE);
+		});
+	}
 
 	@Override
 	public int getFragmentId() {
@@ -74,14 +130,25 @@ public class WebBrowserFragment extends MainActivityFragment
 		FermataWebClient webClient = new FermataWebClient();
 		FermataChromeClient chromeClient = new FermataChromeClient(webView, fullScreenView);
 		webView.init(addon, webClient, chromeClient);
-		webView.loadUrl(addon.getLastUrl());
+		String startUrl = addon.getLastUrl();
+		currentUrl = startUrl;
+		updateChrome(startUrl);
+		webView.loadUrl(startUrl);
 		MainActivityDelegate.getActivityDelegate(ctx).onSuccess(this::registerListeners);
 	}
 
 	@Override
 	public void onDestroyView() {
+		restoreChrome();
 		MainActivityDelegate.getActivityDelegate(requireContext()).onSuccess(this::unregisterListeners);
 		super.onDestroyView();
+	}
+
+	@Override
+	public void onHiddenChanged(boolean hidden) {
+		super.onHiddenChanged(hidden);
+		if (hidden) restoreChrome();
+		else updateChrome(getEffectiveUrl());
 	}
 
 	@Override
@@ -116,11 +183,12 @@ public class WebBrowserFragment extends MainActivityFragment
 	@Override
 	public void onResume() {
 		super.onResume();
+		updateChrome(getEffectiveUrl());
 		if (!BuildConfig.AUTO || !fullScreenOnResume) return;
 		FermataWebView v = getWebView();
 		if (v == null) return;
 		// Calling here onResume makes the video to not get freezed
-		// when you switch to another app and go back to Fermata
+		// when you switch to another app and go back to Vedat
 		v.onResume();
 		MainActivityDelegate.getActivityDelegate(getContext()).onSuccess(a -> a.post(() -> {
 			FermataChromeClient chrome = v.getWebChromeClient();

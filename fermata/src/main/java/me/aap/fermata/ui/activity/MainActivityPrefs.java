@@ -64,7 +64,7 @@ public interface MainActivityPrefs
 	Pref<DoubleSupplier> L_SPLIT_PERCENT_SUB = Pref.f("L_SPLIT_PERCENT_SUB", 0.5f);
 	Pref<Supplier<String>> SHOW_ADDON_ON_START = Pref.s("SHOW_ADDON_ON_START",
 			"me.aap.fermata.addon.web.WebBrowserAddon");
-	Pref<BooleanSupplier> CHECK_UPDATES = Pref.b("CHECK_UPDATES", true);
+	Pref<BooleanSupplier> CHECK_UPDATES = Pref.b("CHECK_UPDATES", false);
 	Pref<LongSupplier> CHECK_UPDATES_STAMP = Pref.l("CHECK_UPDATES_STAMP", 0);
 	Pref<BooleanSupplier> SYS_BARS_ON_VIDEO_TOUCH = Pref.b("SYS_BARS_ON_VIDEO_TOUCH", false);
 	Pref<BooleanSupplier> LANDSCAPE_VIDEO = Pref.b("LANDSCAPE_VIDEO", false);
@@ -114,12 +114,8 @@ public interface MainActivityPrefs
 	}
 
 	default boolean getCheckUpdatesPref() {
-		if (!getBooleanPref(CHECK_UPDATES)) return false;
-		var now = System.currentTimeMillis();
-		var stamp = getLongPref(CHECK_UPDATES_STAMP);
-		if ((now - stamp) < (24L * 3600000L)) return false;
-		applyLongPref(CHECK_UPDATES_STAMP, now);
-		return true;
+		// Vedat: Fermata upstream update checks are permanently disabled.
+		return false;
 	}
 
 	static boolean hasFullscreenPref(MainActivityDelegate a, List<Pref<?>> prefs) {

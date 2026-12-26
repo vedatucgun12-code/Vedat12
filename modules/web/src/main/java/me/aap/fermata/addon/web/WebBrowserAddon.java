@@ -36,7 +36,8 @@ import me.aap.utils.ui.fragment.ActivityFragment;
 @Keep
 @SuppressWarnings("unused")
 public class WebBrowserAddon implements FermataFragmentAddon, SharedPreferenceStore {
-	static final String HOME_URL = "file:///android_asset/vedat/home.html";
+	public static final String VEDAT_PREFIX = "file:///android_asset/vedat/";
+	public static final String HOME_URL = VEDAT_PREFIX + "home.html";
 	@NonNull
 	private static final AddonInfo info = FermataAddon.findAddonInfo(WebBrowserAddon.class.getName());
 	private static final Pref<Supplier<String>> LAST_URL = Pref.s("LAST_URL", HOME_URL);
