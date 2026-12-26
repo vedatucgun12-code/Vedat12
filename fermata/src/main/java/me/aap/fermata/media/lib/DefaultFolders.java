@@ -10,6 +10,7 @@ import static me.aap.utils.security.SecurityUtils.sha1String;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.Environment;
 
 import androidx.annotation.NonNull;
 
@@ -124,7 +125,9 @@ class DefaultFolders extends BrowsableItemBase implements Folders, FoldersPrefs 
 
 	protected FutureSupplier<List<Item>> listChildren() {
 		DefaultMediaLib lib = getLib();
-		String[] pref = getFoldersPref();
+		String[] stored = getFoldersPref();
+		// Vedat: show the usual phone folders until the user chooses folders
+		String[] pref = (stored.length != 0) ? stored : phoneFolders();
 		List<Item> children = new ArrayList<>(pref.length);
 		Set<String> names = new HashSet<>((int) (pref.length * 1.5));
 
@@ -156,6 +159,16 @@ class DefaultFolders extends BrowsableItemBase implements Folders, FoldersPrefs 
 					else Log.e("Unsupported resource: ", r);
 					return completedVoid();
 				}), pref).then(v -> completed(children));
+	}
+
+	private static String[] phoneFolders() {
+		List<String> dirs = new ArrayList<>(4);
+		for (String type : new String[]{Environment.DIRECTORY_MUSIC, Environment.DIRECTORY_DOWNLOADS,
+				Environment.DIRECTORY_MOVIES, Environment.DIRECTORY_DCIM}) {
+			java.io.File dir = Environment.getExternalStoragePublicDirectory(type);
+			if (dir.isDirectory()) dirs.add(Uri.fromFile(dir).toString());
+		}
+		return dirs.toArray(new String[0]);
 	}
 
 	@Override

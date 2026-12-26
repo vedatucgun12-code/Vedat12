@@ -1,28 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme.Vedat">
-        <item name="android:colorBackground">#090C12</item>
+        <item name="android:colorBackground">#0B0B0C</item>
         <item name="android:editTextColor">#FFFFFF</item>
-        <item name="colorPrimaryDark">#090C12</item>
-        <item name="colorPrimary">#090C12</item>
-        <item name="colorOnPrimary">#2DD4BF</item>
+        <item name="colorPrimaryDark">#0B0B0C</item>
+        <item name="colorPrimary">#0B0B0C</item>
+        <item name="colorOnPrimary">#E8B796</item>
         <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="colorSecondary">#161B24</item>
-        <item name="colorOnSecondary">#6B7688</item>
+        <item name="colorSecondary">#1C1C1E</item>
+        <item name="colorOnSecondary">#8A8A8E</item>
         <item name="android:textColorSecondary">#FFFFFF</item>
-        <item name="boxStrokeColor">#263040</item>
+        <item name="boxStrokeColor">#343438</item>
         <item name="alpha">0.7</item>
-        <item name="colorSecondaryVariant">#1D4A46</item>
+        <item name="colorSecondaryVariant">#4A382E</item>
         <item name="android:textColorTertiary">#FFFFFF</item>
-        <item name="colorSurface">#161B24</item>
+        <item name="colorSurface">#1C1C1E</item>
         <item name="colorOnSurface">#FFFFFF</item>
-        <item name="colorPrimarySurface">#090C12</item>
+        <item name="colorPrimarySurface">#0B0B0C</item>
         <item name="colorOnPrimarySurface">#FFFFFF</item>
-        <item name="colorAccent">#2DD4BF</item>
-        <item name="rippleColor">#1D4A46</item>
-        <item name="android:textColorHint">#8F9BB0</item>
-        <item name="colorControlNormal">#2DD4BF</item>
-        <item name="colorControlActivated">#2DD4BF</item>
+        <item name="colorAccent">#E8B796</item>
+        <item name="rippleColor">#4A382E</item>
+        <item name="android:textColorHint">#A8A8AC</item>
+        <item name="colorControlNormal">#E8B796</item>
+        <item name="colorControlActivated">#E8B796</item>
     </style>
     <style name="AppTheme.Vedat.Blue">
         <item name="colorAccent">#4DA3FF</item>

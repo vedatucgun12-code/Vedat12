@@ -55,7 +55,7 @@
     <string name="theme_star_wars">Star Wars</string>
     <string name="theme_purple">Purple</string>
     <string name="theme_classic">Classic</string>
-    <string name="theme_vedat">Vedat Turkuaz</string>
+    <string name="theme_vedat">Vedat Şeftali</string>
     <string name="theme_vedat_blue">Vedat Mavi</string>
     <string name="theme_vedat_purple">Vedat Mor</string>
     <string name="theme_vedat_orange">Vedat Turuncu</string>
@@ -404,4 +404,7 @@
     <string name="vedat_tv" translatable="false">TV</string>
     <string name="vedat_youtube" translatable="false">YouTube</string>
     <string name="vedat_media">Media</string>
+    <string name="vedat_music">Müzik</string>
+    <string name="vedat_radio">Radyo</string>
+    <string name="vedat_voice">Sesli komut</string>
 </resources>

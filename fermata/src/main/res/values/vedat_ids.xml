@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="vedat_music" type="id"/>
+    <item name="vedat_radio" type="id"/>
+    <item name="vedat_voice" type="id"/>
+</resources>

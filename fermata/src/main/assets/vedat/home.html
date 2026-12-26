@@ -1,70 +1,76 @@
 <!DOCTYPE html>
 <html lang="tr" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><meta name="color-scheme" content="dark"><title>Vedat</title>
 <style>
-:root{--bg:#090c12;--card:#161b24;--accent:#2dd4bf;--muted:#8f9bb0}
+:root{--bg:#0b0b0c;--card:#1c1c1e;--card2:#2a2a2d;--accent:#e8b796;--ink:#17110d;--muted:#a8a8ac}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:#fff;font-family:sans-serif;padding:12px;user-select:none;-webkit-user-select:none}
 a{color:inherit;text-decoration:none} button,input{font:inherit;color:inherit;border:0;background:none}
 .hide{display:none!important}
-header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,#121822),#121822);border-radius:24px;padding:14px 18px}
-#clock{font-size:46px;font-weight:800;line-height:1} #date,#hi{color:var(--muted);font-size:14px}
-#wx{text-align:right;margin-left:auto} #temp{font-size:34px;font-weight:800} #wtext{color:var(--muted);font-size:14px}
-#fore{display:flex;gap:6px;width:100%;overflow-x:auto} #fore div{flex:1;min-width:52px;text-align:center;background:#0006;border-radius:14px;padding:6px 2px;font-size:12px;color:var(--muted)} #fore b{display:block;color:#fff;font-size:14px}
-#cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px;grid-auto-flow:dense}
-.card{background:var(--card);border-radius:22px;position:relative;min-height:112px;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 4px 8px}
+header b{font-size:20px;letter-spacing:4px;color:var(--accent)}
+#now{text-align:right;line-height:1.2} #clock{font-size:18px;font-weight:800} #date{color:var(--muted);font-size:12px}
+h3{font-size:16px;margin:14px 4px 0}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;grid-auto-flow:dense}
+.card{background:var(--card);border-radius:22px;position:relative;min-height:126px;overflow:hidden}
 .card.wide{grid-column:span 2}
-.tile{display:flex;flex-direction:column;justify-content:space-between;padding:14px;height:100%;min-height:112px;width:100%;text-align:left}
-.tile i{width:42px;height:42px;border-radius:50%;background:var(--accent);color:#04110f;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px}
-.tile small{display:block;color:var(--muted);margin-top:8px} .tile b{font-size:20px}
-#map{min-height:170px} #map iframe{width:100%;height:100%;border:0;position:absolute;inset:0;pointer-events:none}
-#mapopen{position:absolute;inset:0;width:100%;display:flex;align-items:flex-start;justify-content:flex-end;padding:8px}
-#mapopen span{background:#141a24e8;color:var(--accent);border-radius:14px;padding:6px 10px;font-size:13px}
-#map.full{position:fixed;inset:0;z-index:20;border-radius:0;min-height:0} #map.full iframe{pointer-events:auto} #map.full #mapopen{display:none}
-#mapclose{display:none;position:absolute;left:10px;top:10px;z-index:2;width:52px;height:52px;border-radius:50%;background:#141a24;color:var(--accent);font-size:24px} #map.full #mapclose{display:block}
+.tile{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:12px;height:100%;min-height:126px;width:100%;text-align:left}
+.tile i{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--ink);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:18px;position:relative;z-index:1}
+.tile span{position:relative;z-index:1;text-shadow:0 1px 4px #000} .tile small{display:block;color:var(--muted);font-size:12px} .tile b{font-size:17px}
+.art{position:absolute;right:-6px;top:6px;width:104px;height:92px;pointer-events:none}
 .near{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px;height:100%;align-items:center} .near a{text-align:center;font-size:12px} .near span{display:block;font-size:24px;margin-bottom:4px}
-.ctl{display:flex;gap:10px;align-items:center} .round{width:52px;height:52px;border-radius:50%;background:#1f2734;color:var(--accent);font-size:18px;flex:none} .round.main{background:var(--accent);color:#04110f}
-#radiocard{padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
-#radiocard b{font-size:18px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #radiocard small{color:var(--muted)}
+/* the player is drawn as a radio receiver */
+.radio{position:relative;margin-top:30px;background:var(--card2);border:3px solid var(--accent);border-radius:30px;padding:14px}
+.radio:before{content:'';position:absolute;right:38px;top:-32px;width:4px;height:40px;background:var(--accent);transform:rotate(32deg);border-radius:4px}
+.radio .top{display:flex;gap:12px;align-items:center}
+.speaker{width:76px;height:76px;flex:none;border-radius:50%;background:radial-gradient(circle,#0b0b0c 2px,transparent 3px) 0 0/10px 10px,#4a382e;border:5px solid #0b0b0c}
+.dial{flex:1;min-width:0;background:#f4e4d6;color:var(--ink);border-radius:14px;padding:8px 10px}
+.dial small{font-size:10px;letter-spacing:1px} .dial b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scale{height:14px;margin-top:4px;position:relative;background:repeating-linear-gradient(90deg,#17110d 0 1px,transparent 1px 9px)}
+.scale:after{content:'';position:absolute;left:58%;top:-2px;width:3px;height:18px;background:#d0402f}
+.radio .ctl{justify-content:space-between;margin-top:12px}
+.knob{width:38px;height:38px;border-radius:50%;background:#0b0b0c;border:3px solid #55555a;position:relative;flex:none}
+.knob:after{content:'';position:absolute;left:50%;top:4px;width:3px;height:12px;margin-left:-1.5px;background:var(--accent)}
+.ctl{display:flex;gap:10px;align-items:center} .round{width:52px;height:52px;border-radius:50%;background:#0b0b0c;color:var(--accent);font-size:18px;flex:none} .round.main{background:var(--accent);color:var(--ink);width:64px;height:64px}
 #edit{display:block;margin:14px auto;padding:12px 22px;border-radius:20px;background:var(--card);color:var(--accent);font-weight:700}
-#speed{position:fixed;z-index:30;background:#141a24ee;border:2px solid var(--accent);border-radius:50%;width:82px;height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted);pointer-events:none}
+#speed{position:fixed;z-index:30;background:#1c1c1eee;border:2px solid var(--accent);border-radius:50%;width:82px;height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted);pointer-events:none}
 #speed b{font-size:28px;color:#fff;line-height:1}
 #speed.tl{left:8px;top:8px} #speed.tr{right:8px;top:8px} #speed.bl{left:8px;bottom:8px} #speed.br{right:8px;bottom:8px}
 /* keep the speed circle off the player bar and the map buttons */
-body.sub #speed.bl,body.sub #speed.br{bottom:96px} body.full #speed.br{right:72px;bottom:28px} body.full #speed.bl{bottom:28px}
+body.sub #speed.bl,body.sub #speed.br{bottom:96px}
 #panel{background:var(--card);border-radius:22px;padding:14px;margin-top:10px}
-#panel label{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #263040}
+#panel label{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #343438}
 #panel input[type=checkbox]{width:26px;height:26px;accent-color:var(--accent)}
-.corners{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0} .corners button{padding:12px;border-radius:14px;background:#1f2734} .corners button.on{background:var(--accent);color:#04110f}
+.corners{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0} .corners button{padding:12px;border-radius:14px;background:#2a2a2d} .corners button.on{background:var(--accent);color:#17110d}
 .editing .card{outline:2px dashed var(--accent);touch-action:none} .editing .card>:not(.tools){pointer-events:none;opacity:.55}
 .tools{display:none;position:absolute;inset:0;z-index:3;align-items:center;justify-content:center;gap:10px;cursor:move} .editing .tools{display:flex}
-.tools button{background:var(--accent);color:#04110f;border-radius:14px;padding:10px 12px;font-weight:700;font-size:13px}
+.tools button{background:var(--accent);color:#17110d;border-radius:14px;padding:10px 12px;font-weight:700;font-size:13px}
 .card.drag{opacity:.6}
 #radio h2{display:flex;align-items:center;gap:10px;font-size:22px} 
 #q{width:100%;background:var(--card);border-radius:18px;padding:14px;margin:10px 0;user-select:text;-webkit-user-select:text}
 #list{padding-bottom:100px} .st{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;margin-bottom:8px}
 .st button.n{flex:1;text-align:left;padding:16px 14px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .st.on{outline:2px solid var(--accent)}
 .st button.f{padding:14px 18px;font-size:22px;color:var(--accent)}
-#bar{position:fixed;left:8px;right:8px;bottom:8px;background:#141a24;border-radius:28px;padding:10px 14px;display:flex;gap:10px;align-items:center}
+#bar{position:fixed;left:8px;right:8px;bottom:8px;background:#1c1c1e;border-radius:28px;border:3px solid var(--accent);padding:10px 14px;display:flex;gap:10px;align-items:center}
 #bar div{flex:1;min-width:0} #bar b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #bar small{color:var(--muted)}
-@media (min-width:640px){#cards{grid-template-columns:repeat(4,1fr)} body{padding:10px}}
+@media (min-width:640px){#cards{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:6px} body{padding:10px} header{padding-bottom:4px}
+ .radio{margin-top:24px;display:flex;gap:16px;align-items:center;padding:10px 14px} .radio .top{flex:1;min-width:0} .radio .ctl{margin:0;gap:8px} .knob{display:none} h3{margin-top:8px} .card[data-id=near].wide{grid-column:1/-1;min-height:84px}}
 </style></head><body>
 
 <div id="home">
-<header>
- <div><div id="clock">--:--</div><div id="date"></div><div id="hi"></div></div>
- <div id="wx"><div id="temp">--°</div><div id="wtext">Hava durumu için konum bekleniyor</div></div>
- <div id="fore"></div>
-</header>
+<header><b>VEDAT</b><div id="now"><div id="clock">--:--</div><div id="date"></div></div></header>
+<div class="radio">
+ <div class="top"><div class="speaker"></div><a class="dial" href="#radio"><small>RADYO · <span class="rst">HAZIR</span> · liste ›</small><b class="rname">Kanal seçilmedi</b><div class="scale"></div></a></div>
+ <div class="ctl"><span class="knob"></span><button class="round rprev" aria-label="Önceki radyo">⏮</button><button class="round main rplay" aria-label="Çal veya durdur">▶</button><button class="round rnext" aria-label="Sonraki radyo">⏭</button><span class="knob"></span></div>
+</div>
+<h3>Hızlı erişim</h3>
 <div id="cards">
- <div id="map" class="card wide" data-id="map" data-name="Harita"><iframe id="mapframe" src="map.html" title="Harita"></iframe><button id="mapopen" aria-label="Haritayı büyüt"><span>Büyüt ⤢</span></button><button id="mapclose" aria-label="Haritayı küçült">✕</button></div>
- <div class="card wide" data-id="radio" data-name="Radyo"><div id="radiocard">
-  <a href="#radio"><small>RADYO · listeyi aç ›</small><b class="rname">Kanal seçilmedi</b></a>
-  <div class="ctl"><button class="round rprev" aria-label="Önceki radyo">⏮</button><button class="round main rplay" aria-label="Çal veya durdur">▶</button><button class="round rnext" aria-label="Sonraki radyo">⏭</button></div></div></div>
- <div class="card" data-id="tv" data-name="TV"><a class="tile" href="vedat://tv"><i>▭</i><span><small>Kanallar</small><b>TV</b></span></a></div>
- <div class="card" data-id="youtube" data-name="YouTube"><a class="tile" href="https://m.youtube.com"><i>▶</i><span><small>Video</small><b>YouTube</b></span></a></div>
- <div class="card" data-id="music" data-name="YouTube Music"><a class="tile" href="https://music.youtube.com"><i>♫</i><span><small>YouTube</small><b>Music</b></span></a></div>
- <div class="card" data-id="media" data-name="Telefon medya"><a class="tile" href="vedat://media"><i>▤</i><span><small>Telefon</small><b>Medya</b></span></a></div>
- <div class="card" data-id="web" data-name="İnternet"><a class="tile" href="https://www.google.com"><i>⌕</i><span><small>İnternet</small><b>Web</b></span></a></div>
+ <div class="card" data-id="youtube" data-name="YouTube"><a class="tile" href="https://m.youtube.com"><svg class="art" viewBox="0 0 112 92"><rect x="14" y="14" width="80" height="54" rx="10" fill="#4a382e"/><rect x="22" y="22" width="64" height="38" rx="6" fill="#0b0b0c"/><path d="M47 31v20l18-10z" fill="#e8b796"/><rect x="30" y="74" width="48" height="6" rx="3" fill="#55555a"/></svg><i>▶</i><span><small>Video</small><b>YouTube</b></span></a></div>
+ <div class="card" data-id="music" data-name="Müzik"><a class="tile" href="https://music.youtube.com"><svg class="art" viewBox="0 0 112 92"><circle cx="56" cy="46" r="40" fill="#000" stroke="#55555a" stroke-width="2"/><circle cx="56" cy="46" r="30" fill="none" stroke="#343438" stroke-width="2"/><circle cx="56" cy="46" r="22" fill="none" stroke="#343438" stroke-width="2"/><circle cx="56" cy="46" r="13" fill="#e8b796"/><circle cx="56" cy="46" r="3" fill="#0b0b0c"/><path d="M96 8L74 34" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><i>♫</i><span><small>YouTube Music</small><b>Müzik</b></span></a></div>
+ <div class="card" data-id="media" data-name="Telefon medya"><a class="tile" href="vedat://media"><svg class="art" viewBox="0 0 112 92"><g transform="rotate(-10 56 46)"><rect x="6" y="18" width="100" height="56" rx="6" fill="#4a382e"/><path d="M12 24h88" stroke="#0b0b0c" stroke-width="6" stroke-dasharray="7 6"/><path d="M12 68h88" stroke="#0b0b0c" stroke-width="6" stroke-dasharray="7 6"/><rect x="14" y="32" width="26" height="28" fill="#e8b796"/><rect x="44" y="32" width="26" height="28" fill="#f4e4d6"/><rect x="74" y="32" width="26" height="28" fill="#e8b796"/></g></svg><i>▤</i><span><small>Telefon</small><b>Medya</b></span></a></div>
+ <div class="card" data-id="radio" data-name="İnternet radyo"><a class="tile" href="#radio"><svg class="art" viewBox="0 0 112 92"><path d="M36 26L84 4" stroke="#e8b796" stroke-width="3"/><rect x="14" y="26" width="86" height="52" rx="10" fill="#4a382e"/><circle cx="36" cy="52" r="16" fill="#0b0b0c"/><circle cx="36" cy="52" r="7" fill="#55555a"/><rect x="58" y="34" width="34" height="14" rx="3" fill="#f4e4d6"/><path d="M76 34v14" stroke="#d0402f" stroke-width="3"/><circle cx="65" cy="63" r="6" fill="#e8b796"/><circle cx="85" cy="63" r="6" fill="#e8b796"/></svg><i>◉</i><span><small>İnternet</small><b>Radyo</b></span></a></div>
+ <div class="card" data-id="tv" data-name="TV"><a class="tile" href="vedat://tv"><svg class="art" viewBox="0 0 112 92"><path d="M40 6l16 16L76 4" stroke="#e8b796" stroke-width="3" fill="none"/><rect x="14" y="22" width="86" height="58" rx="12" fill="#4a382e"/><rect x="22" y="30" width="56" height="42" rx="8" fill="#0b0b0c"/><path d="M28 62l16-20M36 66l10-12" stroke="#55555a" stroke-width="3"/><circle cx="89" cy="40" r="5" fill="#e8b796"/><circle cx="89" cy="58" r="5" fill="#e8b796"/></svg><i>▭</i><span><small>Kanallar</small><b>TV</b></span></a></div>
+ <div class="card" data-id="map" data-name="Harita"><a class="tile" href="https://www.google.com/maps"><svg class="art" viewBox="0 0 112 92"><path d="M20 90L52 20h16L104 90z" fill="#343438"/><path d="M60 26v64" stroke="#fff" stroke-width="3" stroke-dasharray="9 8"/><path d="M76 4a18 18 0 0 1 18 18c0 12-18 30-18 30S58 34 58 22A18 18 0 0 1 76 4z" fill="#e8b796"/><circle cx="76" cy="22" r="6" fill="#17110d"/></svg><i>➤</i><span><small>Google</small><b>Haritalar</b></span></a></div>
+ <div class="card" data-id="web" data-name="İnternet"><a class="tile" href="https://www.google.com"><svg class="art" viewBox="0 0 112 92"><g fill="none" stroke="#e8b796" stroke-width="2.5"><circle cx="60" cy="44" r="36"/><ellipse cx="60" cy="44" rx="16" ry="36"/><path d="M24 44h72M29 26h62M29 62h62"/></g></svg><i>⌕</i><span><small>İnternet</small><b>Web</b></span></a></div>
  <div class="card" data-id="settings" data-name="Ayarlar"><a class="tile" href="vedat://settings"><i>⚙</i><span><small>Renk ve ekran</small><b>Ayarlar</b></span></a></div>
  <div class="card wide" data-id="near" data-name="Yakınımda"><div class="near"><a href="https://www.google.com/maps/search/benzin+istasyonu"><span>⛽</span>Benzin</a><a href="https://www.google.com/maps/search/otopark"><span>🅿️</span>Otopark</a><a href="https://www.google.com/maps/search/%C5%9Farj+istasyonu"><span>⚡</span>Şarj</a><a href="https://www.google.com/maps/search/kafe"><span>☕</span>Kafe</a><a href="https://www.google.com/maps/search/n%C3%B6bet%C3%A7i+eczane"><span>💊</span>Eczane</a></div></div>
 </div>
@@ -84,7 +90,7 @@ body.sub #speed.bl,body.sub #speed.br{bottom:96px} body.full #speed.br{right:72p
  <div id="bar"><div><b class="rname">Kanal seçilmedi</b><small id="rstate">Hazır</small></div><button class="round rprev" aria-label="Önceki radyo">⏮</button><button class="round main rplay" aria-label="Çal veya durdur">▶</button><button class="round rnext" aria-label="Sonraki radyo">⏭</button></div>
 </div>
 
-<div id="speed" class="br"><b id="kmh">--</b>km/s</div>
+<div id="speed" class="br"><b id="kmh">--</b>km/sa</div>
 <audio id="audio"></audio>
 
 <script>
@@ -94,44 +100,25 @@ function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
 /* clock */
-function tick(){var d=new Date(),h=d.getHours();
- $('hi').textContent=h<6?'İyi geceler':h<12?'Günaydın':h<18?'İyi günler':h<23?'İyi akşamlar':'İyi geceler';
+function tick(){var d=new Date();
  $('clock').textContent=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
- $('date').textContent=d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})}
-tick();setInterval(tick,5000);
+ $('date').textContent=d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'})}
+tick();setInterval(tick,10000);
 
-/* weather (open-meteo, no key) */
-function sky(c){return c===0?['☀️','Açık']:c<3?['🌤️','Az bulutlu']:c===3?['☁️','Bulutlu']:c<50?['🌫️','Sisli']:c<70?['🌧️','Yağmurlu']:c<80?['❄️','Karlı']:c<83?['🌦️','Sağanak']:c<90?['❄️','Kar sağanağı']:['⛈️','Fırtına']}
-var wxAt=0,wxBusy=false;
-function cell(a,b){var d=document.createElement('div'),s=document.createElement('b');s.textContent=b;d.append(a,s);return d}
-function showWx(j){
- var c=sky(j.current.weather_code);$('temp').textContent=c[0]+' '+Math.round(j.current.temperature_2m)+'°';$('wtext').textContent=c[1];
- var f=$('fore');f.textContent='';var now=j.current.time.slice(0,13),i=j.hourly.time.findIndex(function(t){return t.slice(0,13)===now});
- for(var k=1;i>=0&&k<=3;k++){var n=i+k*2;if(n<j.hourly.time.length)f.appendChild(cell(j.hourly.time[n].slice(11,16),sky(j.hourly.weather_code[n])[0]+' '+Math.round(j.hourly.temperature_2m[n])+'°'))}
- for(var x=1;x<j.daily.time.length;x++)f.appendChild(cell(new Date(j.daily.time[x]+'T12:00').toLocaleDateString('tr-TR',{weekday:'short'}),sky(j.daily.weather_code[x])[0]+' '+Math.round(j.daily.temperature_2m_max[x])+'°/'+Math.round(j.daily.temperature_2m_min[x])+'°'))}
-function weather(p){
- if(wxBusy||Date.now()-wxAt<18e5)return;wxBusy=true;
- fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.latitude.toFixed(2)+'&longitude='+p.longitude.toFixed(2)+'&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4')
- .then(function(r){return r.json()}).then(function(j){showWx(j);save('wx',j);wxAt=Date.now()})
- .catch(function(){$('wtext').textContent='Hava durumu alınamadı';wxAt=Date.now()-174e4}).then(function(){wxBusy=false})}
-var oldWx=load('wx',null);if(oldWx)try{showWx(oldWx)}catch(e){}
-
-/* GPS: speed, weather and the small map share one watcher */
-var pos=null,frame=$('mapframe');
-function toMap(m){frame.contentWindow.postMessage(m,'*')}
-function accent(){toMap({accent:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()})}
-addEventListener('message',function(e){if(e.source===frame.contentWindow&&e.data==='mapready'){accent();toMap({mini:!$('mapframe').parentNode.classList.contains('full')});if(pos)toMap({pos:pos})}});
-if(navigator.geolocation)navigator.geolocation.watchPosition(function(p){
- var c=p.coords;pos={latitude:c.latitude,longitude:c.longitude,speed:c.speed,heading:c.heading};
- $('kmh').textContent=Math.round((c.speed||0)*3.6);toMap({pos:pos});weather(pos)
-},function(){$('kmh').textContent='--';if(!pos)$('wtext').textContent='Konum izni verin ve GPS açık olsun'},{enableHighAccuracy:true,maximumAge:2000});
-function fullMap(on){frame.parentNode.classList.toggle('full',on);document.body.classList.toggle('full',on);accent();toMap({mini:!on})}
-$('mapopen').onclick=function(){fullMap(true)};$('mapclose').onclick=function(){fullMap(false)};
+/* GPS is only used for the speed circle and to open the map at the car */
+var pos=null,watch=null;
+function gps(on){
+ if(!navigator.geolocation)return;
+ if(on&&watch===null)watch=navigator.geolocation.watchPosition(function(p){
+  pos=p.coords;var v=String(Math.round((pos.speed||0)*3.6));if($('kmh').textContent!==v)$('kmh').textContent=v
+ },function(){$('kmh').textContent='--'},{enableHighAccuracy:true,maximumAge:3000});
+ else if(!on&&watch!==null){navigator.geolocation.clearWatch(watch);watch=null}}
+addEventListener('visibilitychange',function(){gps(!document.hidden&&cfg.speed)});
 
 /* radio */
 var audio=$('audio'),stations=[],favs=load('favs',[]),cur=load('station',null);
 function names(){all('.rname').forEach(function(e){e.textContent=cur?cur.name:'Kanal seçilmedi'})}
-function state(t,playing){$('rstate').textContent=t;all('.rplay').forEach(function(b){b.textContent=playing?'⏸':'▶'})}
+function state(t,playing){$('rstate').textContent=t;all('.rst').forEach(function(e){e.textContent=t.toLocaleUpperCase('tr')});all('.rplay').forEach(function(b){b.textContent=playing?'⏸':'▶'})}
 function play(s){cur=s;save('station',s);names();audio.src=s.url;state('Bağlanıyor…',true);audio.play().catch(function(){state('Çalınamadı',false)});list()}
 audio.onplaying=function(){state('● Canlı',true)};audio.onpause=function(){state('Durdu',false)};audio.onerror=function(){if(audio.getAttribute('src'))state('Bu yayın açılamadı',false)};
 function sorted(){var q=$('q').value.toLocaleLowerCase('tr');var f=favs.slice(),ids=f.map(function(s){return s.url});
@@ -160,11 +147,11 @@ $('q').oninput=list;names();
 /* pages */
 function route(){var r=location.hash==='#radio';$('radio').classList.toggle('hide',!r);$('home').classList.toggle('hide',r);document.body.classList.toggle('sub',r);if(r){need();list();scrollTo(0,0)}}
 addEventListener('hashchange',route);route();need();
-window.vedatHome=function(){fullMap(false);setEdit(false);location.hash='';route();scrollTo(0,0)};
+window.vedatHome=function(){gps(cfg.speed);setEdit(false);location.hash='';route();scrollTo(0,0)};
 window.vedatPause=function(){audio.pause()};
 
 /* arrange the screen */
-var cfg=load('cfg',{order:[],wide:{},off:{},speed:true,corner:'br'}),cards=$('cards'),editing=false;
+var cfg=load('cfg2',{order:[],wide:{},off:{},speed:true,corner:'br'}),cards=$('cards'),editing=false;
 function card(id){return cards.querySelector('[data-id="'+id+'"]')}
 function ordered(){var ids=all('.card').map(function(x){return x.dataset.id});
  return cfg.order.filter(function(i){return ids.indexOf(i)>=0}).concat(ids.filter(function(i){return cfg.order.indexOf(i)<0}))}
@@ -175,10 +162,10 @@ function apply(){
  all('.corners button').forEach(function(b){b.classList.toggle('on',b.dataset.c===cfg.corner)});
  var h=$('hidden');h.textContent='';
  all('.card.hide').forEach(function(c){var l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';x.onchange=function(){delete cfg.off[c.dataset.id];commit()};l.append(c.dataset.name+' (gizli, göstermek için işaretle)',x);h.appendChild(l)})}
-function commit(){save('cfg',cfg);apply()}
+function commit(){save('cfg2',cfg);apply()}
 function setEdit(on){editing=on;document.body.classList.toggle('editing',on);$('panel').classList.toggle('hide',!on);$('edit').textContent=on?'Bitti':'Ekranı düzenle'}
 $('edit').onclick=function(){setEdit(!editing)};
-$('spon').onchange=function(){cfg.speed=this.checked;commit()};
+$('spon').onchange=function(){cfg.speed=this.checked;gps(cfg.speed);commit()};
 all('.corners button').forEach(function(b){b.onclick=function(){cfg.corner=b.dataset.c;commit()}});
 all('.card').forEach(function(c){
  var t=document.createElement('div');t.className='tools';
@@ -192,6 +179,8 @@ all('.card').forEach(function(c){
   var o=all('.card').find(function(x){var r=x.getBoundingClientRect();return x!==c&&e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});
   if(!o)return;var ids=ordered(),from=ids.indexOf(c.dataset.id),to=ids.indexOf(o.dataset.id);
   ids.splice(from,1);ids.splice(to,0,c.dataset.id);cfg.order=ids;apply()};
- t.onpointerup=t.onpointercancel=function(){if(!active)return;active=false;c.classList.remove('drag');save('cfg',cfg)}});
-apply();
+ t.onpointerup=t.onpointercancel=function(){if(!active)return;active=false;c.classList.remove('drag');save('cfg2',cfg)}});
+apply();gps(cfg.speed);
+var mapCard=card('map').querySelector('a');
+mapCard.addEventListener('click',function(){if(pos)mapCard.href='https://www.google.com/maps/@'+pos.latitude+','+pos.longitude+',16z'});
 </script></body></html>

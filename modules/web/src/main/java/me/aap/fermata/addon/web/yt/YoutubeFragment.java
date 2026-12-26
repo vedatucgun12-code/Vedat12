@@ -38,6 +38,7 @@ import me.aap.utils.ui.view.ToolBarView;
 @Keep
 @SuppressWarnings("unused")
 public class YoutubeFragment extends WebBrowserFragment implements FermataServiceUiBinder.Listener {
+	private String pendingUrl;
 	private static final String DEFAULT_URL = "https://m.youtube.com";
 	private static final Set<String> DEFAULT_URLS = new HashSet<>(Arrays.asList(DEFAULT_URL, DEFAULT_URL + '/'));
 	private static final Pref<LongSupplier> RESUME_POS = Pref.l("YT_RESUME_POS", 0L);
@@ -83,7 +84,8 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 				}
 			}
 			YoutubeWebView.Video video = v;
-			webView.loadUrl(DEFAULT_URL);
+			webView.loadUrl((pendingUrl != null) ? pendingUrl : DEFAULT_URL);
+			pendingUrl = null;
 			if ((video != null) && !DEFAULT_URL.equals(video.url())) a.post(() -> webView.reopen(video));
 		});
 	}
@@ -159,6 +161,7 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 	public void loadUrl(String url) {
 		FermataWebView v = getWebView();
 		if (v != null) v.loadUrl(url);
+		else pendingUrl = url;
 	}
 
 	@Override

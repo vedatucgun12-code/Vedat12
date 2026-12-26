@@ -60,26 +60,30 @@ public class NavBarMediator extends PrefNavBarMediator
 	private static final Pref<Supplier<String[]>> PREF_R =
 			Pref.sa("NAV_BAR_ITEMS_R", (String[]) null);
 
-	// Vedat: one fixed menu: home, TV, YouTube, media, settings and the screen options
+	// Vedat: one fixed menu: home, TV, video, music, media, radio, settings and microphone
 	@Override
 	protected Collection<NavBarItem> getItems(NavBarView nb) {
-		List<NavBarItem> items = new ArrayList<>(6);
+		List<NavBarItem> items = new ArrayList<>(8);
 		AddonManager amgr = getAddonManager();
 		Context ctx = nb.getContext();
+		boolean web = amgr.hasAddon(R.id.web_browser_fragment);
+		boolean yt = amgr.hasAddon(R.id.youtube_fragment);
 
-		if (amgr.hasAddon(R.id.web_browser_fragment))
-			items.add(create(ctx, R.id.web_browser_fragment, R.drawable.vedat_nav_home, R.string.vedat_home,
-					true));
+		if (web) items.add(create(ctx, R.id.web_browser_fragment, R.drawable.vedat_nav_home,
+				R.string.vedat_home, true));
 		if (amgr.hasAddon(R.id.tv_fragment))
 			items.add(create(ctx, R.id.tv_fragment, R.drawable.vedat_nav_tv, R.string.vedat_tv, true));
-		if (amgr.hasAddon(R.id.youtube_fragment))
-			items.add(create(ctx, R.id.youtube_fragment, R.drawable.vedat_nav_youtube,
-					R.string.vedat_youtube, true));
+		if (yt) items.add(create(ctx, R.id.youtube_fragment, R.drawable.vedat_nav_youtube,
+				R.string.vedat_youtube, true));
+		if (web && yt) items.add(create(ctx, R.id.vedat_music, R.drawable.vedat_nav_music,
+				R.string.vedat_music, true));
 		items.add(create(ctx, R.id.folders_fragment, R.drawable.vedat_nav_media, R.string.vedat_media,
 				true));
+		if (web) items.add(create(ctx, R.id.vedat_radio, R.drawable.vedat_nav_radio,
+				R.string.vedat_radio, true));
 		items.add(create(ctx, R.id.settings_fragment, R.drawable.vedat_nav_settings, R.string.settings,
 				true));
-		items.add(create(ctx, R.id.menu, me.aap.utils.R.drawable.menu, R.string.menu, true));
+		items.add(create(ctx, R.id.vedat_voice, R.drawable.vedat_nav_mic, R.string.vedat_voice, true));
 		return items;
 	}
 
@@ -127,6 +131,14 @@ public class NavBarMediator extends PrefNavBarMediator
 	public void itemSelected(View item, int id, ActivityDelegate a) {
 		if (id == R.id.menu) {
 			showMenu(MainActivityDelegate.get(item.getContext()));
+		} else if (id == R.id.vedat_voice) {
+			((MainActivityDelegate) a).startVoiceAssistant();
+		} else if (id == R.id.vedat_music) {
+			MainActivityDelegate d = (MainActivityDelegate) a;
+			d.showFragment(R.id.youtube_fragment).setInput("https://music.youtube.com");
+		} else if (id == R.id.vedat_radio) {
+			MainActivityDelegate d = (MainActivityDelegate) a;
+			d.showFragment(R.id.web_browser_fragment).setInput("vedat:radio");
 		} else {
 			super.itemSelected(item, id, a);
 			if (id == R.id.web_browser_fragment) goHome(a);
@@ -159,6 +171,11 @@ public class NavBarMediator extends PrefNavBarMediator
 	public void itemReselected(View item, int id, ActivityDelegate a) {
 		BodyLayout b = ((MainActivityDelegate) a).getBody();
 		if (b.isVideoMode()) b.setMode(BodyLayout.Mode.BOTH);
+		else if ((id == R.id.vedat_voice) || (id == R.id.vedat_radio) || (id == R.id.vedat_music))
+			itemSelected(item, id, a);
+		// Vedat: tapping Media or TV again opens the screen options (add folder, sort...)
+		else if ((id == R.id.folders_fragment) || (id == R.id.tv_fragment))
+			showMenu((MainActivityDelegate) a);
 		else if (id == R.id.web_browser_fragment) itemSelected(item, id, a);
 		else super.itemReselected(item, id, a);
 	}

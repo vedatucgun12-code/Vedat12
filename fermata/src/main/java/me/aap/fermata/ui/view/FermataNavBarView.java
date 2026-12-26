@@ -1,14 +1,21 @@
 package me.aap.fermata.ui.view;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
+import android.view.View;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.GestureDetectorCompat;
+import androidx.core.widget.ImageViewCompat;
 
+import me.aap.fermata.R;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
+import me.aap.utils.ui.UiUtils;
+import me.aap.utils.ui.view.NavButtonView;
 import me.aap.utils.ui.view.GestureListener;
 import me.aap.utils.ui.view.NavBarView;
 
@@ -26,6 +33,28 @@ public class FermataNavBarView extends NavBarView implements GestureListener {
 	public FermataNavBarView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
 		super(context, attrs, defStyleAttr);
 		gestureDetector = new GestureDetectorCompat(context, this);
+	}
+
+	// Vedat: rounded bar, highlighted active button and a round microphone button
+	@Override
+	public void onViewAdded(View child) {
+		super.onViewAdded(child);
+		if (!(child instanceof NavButtonView b)) return;
+		child.post(() -> {
+			ImageView icon = b.getIcon();
+			int pad = UiUtils.toIntPx(getContext(), 4);
+			if (child.getId() == R.id.vedat_voice) {
+				child.setBackgroundResource(R.drawable.vedat_mic_bg);
+				ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(0xFF17110D));
+				icon.setAlpha(1f);
+			} else {
+				child.setBackgroundResource(R.drawable.vedat_item_bg);
+				ImageViewCompat.setImageTintList(icon, new ColorStateList(
+						new int[][]{{android.R.attr.state_selected}, {}},
+						new int[]{0xFF17110D, 0xFFFFFFFF}));
+			}
+			child.setPadding(pad, pad, pad, pad);
+		});
 	}
 
 	protected boolean interceptTouchEvent(MotionEvent e) {

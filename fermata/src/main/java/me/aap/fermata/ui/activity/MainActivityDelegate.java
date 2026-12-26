@@ -1050,7 +1050,12 @@ public class MainActivityDelegate extends ActivityDelegate
 
 	private static String[] getRequiredPermissions() {
 		List<String> perms = new ArrayList<>();
-		perms.add(permission.READ_EXTERNAL_STORAGE);
+		if (VERSION.SDK_INT >= VERSION_CODES.TIRAMISU) {
+			perms.add(permission.READ_MEDIA_AUDIO);
+			perms.add(permission.READ_MEDIA_VIDEO);
+		} else {
+			perms.add(permission.READ_EXTERNAL_STORAGE);
+		}
 		if (VERSION.SDK_INT >= VERSION_CODES.P) {
 			perms.add(permission.FOREGROUND_SERVICE);
 		}

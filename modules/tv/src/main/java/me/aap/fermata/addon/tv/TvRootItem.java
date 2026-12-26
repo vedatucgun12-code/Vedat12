@@ -121,6 +121,7 @@ public class TvRootItem extends ItemContainer<TvM3uItem> implements TvItem {
 			return completedVoid();
 
 		return TvM3uFileSystem.getInstance().loadDefault("Türk TV", DEFAULT_PLAYLIST)
+				.timeout(12000)
 				.<Void>map(m3u -> {
 					int counter = getIntPref(SOURCE_COUNTER) + 1;
 					Pref<Supplier<String>> id = Pref.s("M3UID#" + counter);
@@ -146,8 +147,12 @@ public class TvRootItem extends ItemContainer<TvM3uItem> implements TvItem {
 		List<Item> children = new ArrayList<>(ids.length);
 		return forEach(id -> {
 			FutureSupplier<TvM3uItem> f = create(id);
-			if (f != null) return f.onSuccess(i -> {
+			// Vedat: a source that does not answer must not freeze the TV screen
+			if (f != null) return f.timeout(12000).onSuccess(i -> {
 				if (i != null) children.add(i);
+			}).ifFail(err -> {
+				Log.e(err, "Failed to load a TV source");
+				return null;
 			});
 			return completedVoid();
 		}, idList).map(v -> children);

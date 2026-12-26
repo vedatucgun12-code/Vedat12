@@ -92,6 +92,12 @@ public class FermataWebClient extends WebViewClientCompat {
 			return true;
 		}
 
+		// Vedat: Google Maps tries to open other apps; stay on the web page
+		String scheme = request.getUrl().getScheme();
+		if ("intent".equals(scheme) || "market".equals(scheme) || "comgooglemaps".equals(scheme)) {
+			return true;
+		}
+
 		if (isYoutubeUri(request.getUrl())) {
 			try {
 				MainActivityDelegate a =

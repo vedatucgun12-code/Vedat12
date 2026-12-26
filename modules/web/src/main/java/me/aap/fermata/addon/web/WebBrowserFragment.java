@@ -148,6 +148,15 @@ public class WebBrowserFragment extends MainActivityFragment
 	public void setInput(Object input) {
 		if ("vedat:home".equals(input)) {
 			showHomePage();
+		} else if ("vedat:radio".equals(input)) {
+			FermataWebView v = getWebView();
+			String url = WebBrowserAddon.HOME_URL + "#radio";
+			if (v != null) {
+				v.loadUrl(url);
+			} else {
+				WebBrowserAddon addon = AddonManager.get().getAddon(WebBrowserAddon.class);
+				if (addon != null) addon.setLastUrl(url);
+			}
 		} else {
 			loadUrl(input.toString());
 		}

@@ -68,7 +68,7 @@ public class NavBarView extends LinearLayoutCompat implements ActivityListener {
 		position = ta.getInt(R.styleable.NavBarView_position, POSITION_BOTTOM);
 		bgColor = ta.getColor(R.styleable.NavBarView_android_colorBackground, Color.TRANSPARENT);
 		ta.recycle();
-		setBackgroundColor(bgColor);
+		if (getBackground() == null) setBackgroundColor(bgColor);
 		if (position != POSITION_BOTTOM) setOrientation(VERTICAL);
 
 		ActivityDelegate a = getActivity();
@@ -97,7 +97,7 @@ public class NavBarView extends LinearLayoutCompat implements ActivityListener {
 			for (int i = 0, n = getChildCount(); i < n; i++) {
 				((NavButtonView) getChildAt(i)).setTextSize(ts);
 			}
-			lp.width = MATCH_PARENT;
+			if (lp.width != 0) lp.width = MATCH_PARENT;
 			lp.height = s;
 		} else {
 			lp.width = s;
