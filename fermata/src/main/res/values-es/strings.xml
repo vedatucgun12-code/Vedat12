@@ -368,16 +368,14 @@ Por favor, reinicie la aplicación.</string>
     <string name="open_log">Abrir archivo de registro</string>
     <string name="unlock_phone_and_grant">Desbloquee el teléfono y otorgue los permisos solicitados.</string>
     <string name="screen_capture_rejected">Solicitud de captura de pantalla rechazada.</string>
-    <string name="accessibility_dsc">El servicio de accesibilidad es utilizado por Fermata Mirror para simular eventos de pantalla táctil.</string>
+    <string name="accessibility_dsc">El servicio de accesibilidad es utilizado por Vedat Mirror para simular eventos de pantalla táctil.</string>
     <string name="media_projection_action_text">Empieza ahora</string>
 
     <string name="about">Acerca de</string>
-    <string name="about_html"><![CDATA[<H1 align="center">Fermata Media Player</H1>
-        <p>Fermata Media Player es un reproductor de audio y vídeo gratuito y de código abierto con
-        una interfaz sencilla e intuitiva.</p>
-        <p><b>Autor:</b> Andrey Pavlenko</p>
-        <p><b>Versión:</b> %1$s (%2$d)</p>
-        <p><b>Página principal:</b> <a href="%3$s">%3$s</a></p>
+    <string name="about_html"><![CDATA[<H1 align="center">Vedat</H1>
+        <p><b>%1$s</b> (%2$d)</p>
+        <p>GPL-3.0. Fermata Media Player (Andrey Pavlenko)</p>
+        <p><a href="%3$s">%3$s</a></p>
         ]]></string>
 
     <string name="err_failed_to_play">No se pudo reproducir %s</string>
@@ -394,9 +392,9 @@ Por favor, reinicie la aplicación.</string>
     <string name="nothing_to_resume">Nada que reanudar</string>
     <string name="resume_previous_app">Reanudar la aplicación multimedia anterior</string>
     <string name="resume_previous_app_sub">Si se solicita reproducir y no hay contenido pendiente, por ejemplo al iniciar Android Auto, reanuda la aplicación anterior a Fermata. Requiere acceso a las notificaciones.</string>
-    <string name="resume_previous_app_on_leave">Volver a la aplicación anterior al salir de Fermata en el coche</string>
+    <string name="resume_previous_app_on_leave">Volver a la aplicación anterior al salir de Vedat en el coche</string>
     <string name="resume_previous_app_on_leave_sub">Al cerrar la pantalla del coche sin contenido pendiente, reanuda la aplicación anterior si está en pausa. Requiere la opción anterior.</string>
     <string name="notification_access">Acceso a las notificaciones</string>
-    <string name="notification_access_sub">Permite controlar otras sesiones multimedia. Activa solo el interruptor principal y deja desactivados todos los tipos de notificación. Fermata no lee notificaciones. Si el interruptor está bloqueado, permite los ajustes restringidos en la información de la aplicación (⋮) o usa ADB.</string>
+    <string name="notification_access_sub">Permite controlar otras sesiones multimedia. Activa solo el interruptor principal y deja desactivados todos los tipos de notificación. Vedat no lee notificaciones. Si el interruptor está bloqueado, permite los ajustes restringidos en la información de la aplicación (⋮) o usa ADB.</string>
     <string name="restart">Reiniciar</string>
 </resources>

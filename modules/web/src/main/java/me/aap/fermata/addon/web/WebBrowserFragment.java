@@ -146,7 +146,36 @@ public class WebBrowserFragment extends MainActivityFragment
 
 	@Override
 	public void setInput(Object input) {
-		loadUrl(input.toString());
+		if ("vedat:home".equals(input)) {
+			showHomePage();
+		} else {
+			loadUrl(input.toString());
+		}
+	}
+
+	private void showHomePage() {
+		FermataWebView v = getWebView();
+
+		if (v == null) {
+			WebBrowserAddon addon = AddonManager.get().getAddon(WebBrowserAddon.class);
+			if (addon != null) addon.setLastUrl(WebBrowserAddon.HOME_URL);
+			return;
+		}
+
+		String url = v.getUrl();
+		if ((url != null) && url.startsWith(WebBrowserAddon.HOME_URL)) {
+			v.evaluateJavascript("window.vedatHome && vedatHome()", null);
+		} else {
+			v.loadUrl(WebBrowserAddon.HOME_URL);
+		}
+	}
+
+	@Override
+	public void onHiddenChanged(boolean hidden) {
+		super.onHiddenChanged(hidden);
+		FermataWebView v = getWebView();
+		// The radio must not keep playing over TV or other players
+		if (hidden && (v != null)) v.evaluateJavascript("window.vedatPause && vedatPause()", null);
 	}
 
 	public void loadUrl(String url) {
@@ -207,7 +236,8 @@ public class WebBrowserFragment extends MainActivityFragment
 
 	@Override
 	public ToolBarView.Mediator getToolBarMediator() {
-		return WebToolBarMediator.getInstance();
+		// Vedat: no address bar
+		return ToolBarView.Mediator.Invisible.instance;
 	}
 
 	@Nullable

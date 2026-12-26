@@ -50,6 +50,7 @@
 
     <me.aap.utils.ui.view.FloatingButton
         android:id="@+id/floating_button"
+        android:translationX="3000dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="15dp"

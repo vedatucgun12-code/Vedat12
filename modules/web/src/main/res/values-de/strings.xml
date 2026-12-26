@@ -21,7 +21,7 @@
     <string name="no_limit">Unbegrenzt</string>
     <string name="auto_highest_video_quality">Höchste Videoqualität automatisch wählen</string>
     <string name="youtube_player_controls">YouTube-Steuerung im Vollbild verwenden</string>
-    <string name="youtube_player_controls_sub">Fortschrittsleiste, Untertitel, Einstellungen und Spulen per Doppeltipp anstelle der Fermata-Steuerung.</string>
+    <string name="youtube_player_controls_sub">Fortschrittsleiste, Untertitel, Einstellungen und Spulen per Doppeltipp anstelle der Vedat-Steuerung.</string>
     <string name="sponsorblock_sub">Von der Community markierte Abschnitte auf YouTube überspringen.</string>
     <string name="sponsorblock_enable">SponsorBlock aktivieren</string>
     <string name="sponsorblock_enable_sub">Ruft die Abschnittsdaten für das aktuelle Video von sponsor.ajay.app ab.</string>
@@ -36,7 +36,7 @@
     <string name="sponsorblock_cat_filler">Füllmaterial</string>
     <string name="sponsorblock_cat_filler_sub">Weit gefasste Kategorie, standardmäßig deaktiviert.</string>
     <string name="youtube_pause_on_leave">Beim Verlassen der Ansicht pausieren</string>
-    <string name="youtube_pause_on_leave_sub">Pausiert, wenn Fermata den Vordergrund verlässt, und setzt die Wiedergabe bei der Rückkehr fort. Ausgeschaltet läuft das Video im Hintergrund weiter.</string>
+    <string name="youtube_pause_on_leave_sub">Pausiert, wenn Vedat den Vordergrund verlässt, und setzt die Wiedergabe bei der Rückkehr fort. Ausgeschaltet läuft das Video im Hintergrund weiter.</string>
     <string name="minutes_10">10 Minuten</string>
     <string name="minutes_30">30 Minuten</string>
     <string name="hours_1">1 Stunde</string>

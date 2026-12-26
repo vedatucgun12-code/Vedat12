@@ -14,13 +14,16 @@ html,body,#map{width:100%;height:100%;overflow:hidden;background:#090c12;color:#
 .btns *{width:52px;height:52px;border:0;border-radius:50%;background:#141a24;color:var(--accent);font-size:24px;display:flex;align-items:center;justify-content:center;text-decoration:none}
 #attr{position:absolute;right:4px;bottom:4px;font-size:10px;color:#aab;background:#000a;padding:2px 6px}
 #back{position:absolute;left:10px;top:10px;color:var(--accent);text-decoration:none;font-size:22px}
+.mini #back,.mini #msg,.mini #speed,.mini .btns{display:none}
+.mini #me{width:26px;height:26px;margin:-13px}
+.embed #back,.embed #speed{display:none}
 </style></head><body>
 <div id="map"><div id="tiles"></div></div>
 <svg id="me" viewBox="0 0 24 24"><path d="M12 2l8 19-8-4-8 4z"/></svg>
 <a id="back" class="box" href="home.html" aria-label="Ana ekran">&#8592;</a>
 <div id="msg" class="box">Konum bekleniyor…</div>
 <div id="speed" class="box"><b id="kmh">0</b>km/s</div>
-<div class="btns"><button id="in" aria-label="Yakınlaştır">+</button><button id="out" aria-label="Uzaklaştır">−</button><button id="follow" aria-label="Konumuma dön">◎</button><a href="https://www.google.com/maps" aria-label="Yol tarifi için Google Maps">➤</a><button id="key" aria-label="Harita anahtarı">⚙</button></div>
+<div class="btns"><button id="in" aria-label="Yakınlaştır">+</button><button id="out" aria-label="Uzaklaştır">−</button><button id="follow" aria-label="Konumuma dön">◎</button><a target="_top" href="https://www.google.com/maps" aria-label="Yol tarifi için Google Maps">➤</a><button id="key" aria-label="Harita anahtarı">⚙</button></div>
 <div id="attr">© OpenStreetMap</div>
 <script>
 // Light moving map: only the visible 256px tiles are kept, no map library
@@ -52,14 +55,25 @@ var last=null;
 el('follow').onclick=function(){follow=true;if(last){lat=last.latitude;lon=last.longitude}draw()};
 el('key').onclick=function(){var k=prompt('CARTO ücretsiz harita anahtarı (boş bırakılırsa OpenStreetMap)',key);if(k===null)return;key=k.trim();try{localStorage.setItem('cartoKey',key)}catch(e){}reset()};
 addEventListener('resize',draw);
-if(navigator.geolocation)navigator.geolocation.watchPosition(function(p){
- last=p.coords;fixed=true;el('msg').style.display='none';
- el('kmh').textContent=Math.round((last.speed||0)*3.6);
- if(last.heading!=null&&!isNaN(last.heading))el('me').style.transform='rotate('+last.heading+'deg)';
- if(follow){lat=last.latitude;lon=last.longitude}draw()
-},function(){el('msg').style.display='';el('msg').textContent='Konum izni verin ve GPS açık olsun'},{enableHighAccuracy:true,maximumAge:2000});
+// Inside the home screen the position comes from the home page, so GPS is read only once
+var embedded=window!==parent;
+function onPos(c){
+ last=c;var was=fixed;fixed=true;el('msg').style.display='none';
+ if(!was)z=16;
+ el('kmh').textContent=Math.round((c.speed||0)*3.6);
+ if(c.heading!=null&&!isNaN(c.heading))el('me').style.transform='rotate('+c.heading+'deg)';
+ if(follow){lat=c.latitude;lon=c.longitude}draw()}
+function onErr(){el('msg').style.display='';el('msg').textContent='Konum izni verin ve GPS açık olsun'}
+z=6;
+if(embedded){
+ document.documentElement.classList.add('embed','mini');
+ addEventListener('message',function(e){
+  if(e.source!==parent)return;var d=e.data||{};
+  if(d.pos)onPos(d.pos);
+  if('mini'in d){document.documentElement.classList.toggle('mini',d.mini);if(d.mini){follow=true;if(last){lat=last.latitude;lon=last.longitude}}setTimeout(draw,50)}
+  if(d.accent)document.documentElement.style.setProperty('--accent',d.accent)});
+ parent.postMessage('mapready','*');
+}else if(navigator.geolocation)navigator.geolocation.watchPosition(function(p){onPos(p.coords)},onErr,{enableHighAccuracy:true,maximumAge:2000});
 else el('msg').textContent='Bu cihazda konum yok';
-if(!fixed)z=6;
-var first=navigator.geolocation&&setInterval(function(){if(fixed){z=16;draw();clearInterval(first)}},500);
 draw();
 </script></body></html>

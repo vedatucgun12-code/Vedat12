@@ -19,7 +19,7 @@
     <string name="no_limit">بلا حد</string>
     <string name="auto_highest_video_quality">اختيار أعلى جودة للفيديو تلقائيًا</string>
     <string name="youtube_player_controls">استخدام عناصر تحكم YouTube في وضع ملء الشاشة</string>
-    <string name="youtube_player_controls_sub">استبدل لوحة Fermata بشريط التقدم والترجمة والإعدادات والتنقل بالنقر المزدوج.</string>
+    <string name="youtube_player_controls_sub">استبدل لوحة Vedat بشريط التقدم والترجمة والإعدادات والتنقل بالنقر المزدوج.</string>
     <string name="sponsorblock_sub">تخطَّ المقاطع التي حدّدها المجتمع عند مشاهدة YouTube.</string>
     <string name="sponsorblock_enable">تفعيل SponsorBlock</string>
     <string name="sponsorblock_enable_sub">يجلب بيانات مقاطع الفيديو الحالي من sponsor.ajay.app.</string>
@@ -34,7 +34,7 @@
     <string name="sponsorblock_cat_filler">محتوى حشو</string>
     <string name="sponsorblock_cat_filler_sub">فئة واسعة النطاق ومعطّلة افتراضيًا.</string>
     <string name="youtube_pause_on_leave">إيقاف مؤقت عند مغادرة الشاشة</string>
-    <string name="youtube_pause_on_leave_sub">يتوقف التشغيل مؤقتًا عند مغادرة Fermata ويُستأنف عند العودة. عند التعطيل يستمر التشغيل في الخلفية.</string>
+    <string name="youtube_pause_on_leave_sub">يتوقف التشغيل مؤقتًا عند مغادرة Vedat ويُستأنف عند العودة. عند التعطيل يستمر التشغيل في الخلفية.</string>
     <string name="minutes_10">١٠ دقائق</string>
     <string name="minutes_30">٣٠ دقيقة</string>
     <string name="hours_1">ساعة واحدة</string>

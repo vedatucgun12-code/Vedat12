@@ -365,16 +365,14 @@
     <string name="open_log">Ouvrir le fichier de log</string>
     <string name="unlock_phone_and_grant">Déverrouillez le téléphone et accordez les autorisations demandées.</string>
     <string name="screen_capture_rejected">Demande de capture d\'écran rejetée.</string>
-    <string name="accessibility_dsc">Le service d\'accessibilité est utilisé par Fermata Mirror pour simuler des événements de toucher à l\'écran.</string>
+    <string name="accessibility_dsc">Le service d\'accessibilité est utilisé par Vedat Mirror pour simuler des événements de toucher à l\'écran.</string>
     <string name="media_projection_action_text">Commencer maintenant</string>
 
     <string name="about">À propos</string>
-    <string name="about_html"><![CDATA[<H1 align="center">Fermata Media Player</H1>
-        <p>Fermata Media Player est un lecteur audio et vidéo gratuit et open source avec une interface simple et
-        intuitive.</p>
-        <p><b>Auteur :</b> Andrey Pavlenko</p>
-        <p><b>Version :</b> %1$s (%2$d)</p>
-        <p><b>Page d\'accueil :</b> <a href="%3$s">%3$s</a></p>
+    <string name="about_html"><![CDATA[<H1 align="center">Vedat</H1>
+        <p><b>%1$s</b> (%2$d)</p>
+        <p>GPL-3.0. Fermata Media Player (Andrey Pavlenko)</p>
+        <p><a href="%3$s">%3$s</a></p>
         ]]></string>
 
     <string name="err_failed_to_play">Impossible de lire %s</string>
@@ -391,9 +389,9 @@
     <string name="nothing_to_resume">Rien à reprendre</string>
     <string name="resume_previous_app">Reprendre l’application multimédia précédente</string>
     <string name="resume_previous_app_sub">Si une lecture est demandée sans contenu à reprendre, par exemple au démarrage d’Android Auto, reprendre l’application utilisée avant Fermata. Nécessite l’accès aux notifications.</string>
-    <string name="resume_previous_app_on_leave">Passer le relais en quittant Fermata en voiture</string>
+    <string name="resume_previous_app_on_leave">Passer le relais en quittant Vedat en voiture</string>
     <string name="resume_previous_app_on_leave_sub">En quittant l’écran voiture sans contenu à lire, reprendre l’application précédente si elle est en pause. Activer d’abord le relais ci-dessus.</string>
     <string name="notification_access">Accès aux notifications</string>
-    <string name="notification_access_sub">Autorise le contrôle des autres sessions multimédias. Activez uniquement le commutateur principal et laissez les types de notification désactivés. Fermata ne lit aucune notification. Si le commutateur est grisé, autorisez les paramètres restreints dans les infos de l’application (⋮) ou utilisez ADB.</string>
+    <string name="notification_access_sub">Autorise le contrôle des autres sessions multimédias. Activez uniquement le commutateur principal et laissez les types de notification désactivés. Vedat ne lit aucune notification. Si le commutateur est grisé, autorisez les paramètres restreints dans les infos de l’application (⋮) ou utilisez ADB.</string>
     <string name="restart">Redémarrer</string>
 </resources>

@@ -358,16 +358,14 @@
     <string name="open_log">Otwórz plik dziennika</string>
     <string name="unlock_phone_and_grant">Odblokuj telefon i udziel żądanych uprawnień.</string>
     <string name="screen_capture_rejected">Żądanie przechwycenia ekranu zostało odrzucone.</string>
-    <string name="accessibility_dsc">Usługa dostępności jest wykorzystywana przez Fermata Mirror do symulacji zdarzeń na ekranie dotykowym.</string>
+    <string name="accessibility_dsc">Usługa dostępności jest wykorzystywana przez Vedat Mirror do symulacji zdarzeń na ekranie dotykowym.</string>
     <string name="media_projection_action_text">Zacząć teraz</string>
 
     <string name="about">O programie</string>
-    <string name="about_html"><![CDATA[<H1 align="center">Fermata Media Player</H1>
-        <p>Fermata Media Player to darmowy odtwarzacz audio i wideo typu open source z prostym i
-         intuicyjny interfejsem.</p>
-        <p><b>Author:</b> Andrey Pavlenko</p>
-        <p><b>Version:</b> %1$s (%2$d)</p>
-        <p><b>Home page:</b> <a href="%3$s">%3$s</a></p>
+    <string name="about_html"><![CDATA[<H1 align="center">Vedat</H1>
+        <p><b>%1$s</b> (%2$d)</p>
+        <p>GPL-3.0. Fermata Media Player (Andrey Pavlenko)</p>
+        <p><a href="%3$s">%3$s</a></p>
         ]]></string>
 
     <string name="err_failed_to_play">Nie udało się odtworzyć %s</string>
@@ -382,11 +380,11 @@
     <string name="err_no_audio_record_perm">Pozwolenie na nagrywanie dźwięku nie zostało udzielone</string>
     <string name="nothing_to_resume">Brak treści do wznowienia</string>
     <string name="resume_previous_app">Wznów poprzednią aplikację multimedialną</string>
-    <string name="resume_previous_app_sub">Gdy np. Android Auto zażąda odtwarzania, a Fermata nie ma czego wznowić, wznów poprzednią aplikację. Wymaga dostępu do powiadomień.</string>
+    <string name="resume_previous_app_sub">Gdy np. Android Auto zażąda odtwarzania, a Vedat nie ma czego wznowić, wznów poprzednią aplikację. Wymaga dostępu do powiadomień.</string>
     <string name="resume_previous_app_on_leave">Wznów poprzednią aplikację po wyjściu z Fermaty w samochodzie</string>
     <string name="resume_previous_app_on_leave_sub">Po zamknięciu ekranu samochodowego bez treści do odtworzenia wznów poprzednią aplikację, jeśli jest wstrzymana. Wymaga opcji powyżej.</string>
     <string name="notification_access">Dostęp do powiadomień</string>
-    <string name="notification_access_sub">Umożliwia sterowanie innymi sesjami multimedialnymi. Włącz tylko główny przełącznik i pozostaw wyłączone wszystkie typy powiadomień. Fermata nie czyta powiadomień. Jeśli przełącznik jest zablokowany, zezwól na ustawienia z ograniczeniami w informacjach o aplikacji (⋮) lub użyj ADB.</string>
+    <string name="notification_access_sub">Umożliwia sterowanie innymi sesjami multimedialnymi. Włącz tylko główny przełącznik i pozostaw wyłączone wszystkie typy powiadomień. Vedat nie czyta powiadomień. Jeśli przełącznik jest zablokowany, zezwól na ustawienia z ograniczeniami w informacjach o aplikacji (⋮) lub użyj ADB.</string>
     <string name="restart">Uruchom ponownie</string>
     <string name="action_prev_folder">Odtwórz poprzedni folder</string>
     <string name="action_next_folder">Odtwórz następny folder</string>

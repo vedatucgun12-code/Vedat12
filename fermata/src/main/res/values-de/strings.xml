@@ -365,16 +365,14 @@
     <string name="open_log">Protokolldatei öffnen</string>
     <string name="unlock_phone_and_grant">Entsperren Sie das Telefon und erteilen Sie die angeforderten Berechtigungen.</string>
     <string name="screen_capture_rejected">Anfrage zur Bildschirmaufnahme abgelehnt.</string>
-    <string name="accessibility_dsc">Der Barrierefreiheitsdienst wird von Fermata Mirror verwendet, um Touchscreen-Ereignisse zu simulieren.</string>
+    <string name="accessibility_dsc">Der Barrierefreiheitsdienst wird von Vedat Mirror verwendet, um Touchscreen-Ereignisse zu simulieren.</string>
     <string name="media_projection_action_text">Jetzt starten</string>
 
-    <string name="about">Über Fermata</string>
-    <string name="about_html"><![CDATA[<H1 align="center">Fermata Media Player</H1>
-        <p>Fermata Media Player ist ein kostenloser Open-Source-Audio- und Videoplayer mit einer
-        einfachen und intuitiven Benutzeroberfläche.</p>
-        <p><b>Autor:</b> Andrey Pavlenko</p>
-        <p><b>Version:</b> %1$s (%2$d)</p>
-        <p><b>Homepage:</b> <a href="%3$s">%3$s</a></p>
+    <string name="about">Über Vedat</string>
+    <string name="about_html"><![CDATA[<H1 align="center">Vedat</H1>
+        <p><b>%1$s</b> (%2$d)</p>
+        <p>GPL-3.0. Fermata Media Player (Andrey Pavlenko)</p>
+        <p><a href="%3$s">%3$s</a></p>
         ]]></string>
 
     <string name="err_failed_to_play">Abspielen fehlgeschlagen %s</string>
@@ -390,10 +388,10 @@
     <string name="err_failed_start_service">Dienst konnte nicht gestartet werden: %s</string>
     <string name="nothing_to_resume">Nichts zum Fortsetzen</string>
     <string name="resume_previous_app">Vorherige Medien-App fortsetzen</string>
-    <string name="resume_previous_app_sub">Fordert etwa Android Auto die Wiedergabe an und hat Fermata keinen offenen Titel, wird die zuvor verwendete Medien-App gestartet. Erfordert Benachrichtigungszugriff.</string>
-    <string name="resume_previous_app_on_leave">Beim Verlassen von Fermata im Auto übergeben</string>
+    <string name="resume_previous_app_sub">Fordert etwa Android Auto die Wiedergabe an und hat Vedat keinen offenen Titel, wird die zuvor verwendete Medien-App gestartet. Erfordert Benachrichtigungszugriff.</string>
+    <string name="resume_previous_app_on_leave">Beim Verlassen von Vedat im Auto übergeben</string>
     <string name="resume_previous_app_on_leave_sub">Beim Schließen der Autoansicht ohne offenen Titel die vorherige App fortsetzen, sofern sie pausiert. Erfordert die Übergabe oben.</string>
     <string name="notification_access">Benachrichtigungszugriff</string>
-    <string name="notification_access_sub">Erlaubt die Steuerung anderer Mediensitzungen. Nur den Hauptschalter aktivieren. Fermata liest keine Benachrichtigungen. Alle Benachrichtigungstypen ausgeschaltet lassen. Ist der Hauptschalter gesperrt, eingeschränkte Einstellungen in der App-Info (⋮) erlauben oder ADB verwenden.</string>
+    <string name="notification_access_sub">Erlaubt die Steuerung anderer Mediensitzungen. Nur den Hauptschalter aktivieren. Vedat liest keine Benachrichtigungen. Alle Benachrichtigungstypen ausgeschaltet lassen. Ist der Hauptschalter gesperrt, eingeschränkte Einstellungen in der App-Info (⋮) erlauben oder ADB verwenden.</string>
     <string name="restart">Neu starten</string>
 </resources>

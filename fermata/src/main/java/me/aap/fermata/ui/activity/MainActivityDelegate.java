@@ -259,6 +259,12 @@ public class MainActivityDelegate extends ActivityDelegate
 						". Result: " + Arrays.toString(result));
 			}
 
+			// Vedat: a normal launch always starts on the Vedat home screen
+			if ((state == null) && ((intent == null) || Intent.ACTION_MAIN.equals(intent.getAction()))) {
+				showHome();
+				return;
+			}
+
 			if (fragmentId != ID_NULL) {
 				setActiveNavItemId(navId);
 				showFragment(fragmentId);
@@ -358,11 +364,21 @@ public class MainActivityDelegate extends ActivityDelegate
 		}
 	}
 
+	private void showHome() {
+		AddonManager.get().getOrInstallAddon("me.aap.fermata.addon.web.WebBrowserAddon")
+				.onCompletion((addon, err) -> {
+					if (addon instanceof FermataFragmentAddon fa) {
+						setActiveNavItemId(fa.getAddonId());
+						showFragment(fa.getAddonId());
+					} else {
+						if (err != null) Log.e(err, "Failed to load the home screen");
+						defaultIntent();
+					}
+				});
+	}
+
+	// Vedat: updates of the original app must never be offered
 	private void checkUpdates() {
-		if (!AUTO) return;
-		if (getAppActivity() instanceof MainActivity a) a.uninstallControl().thenRun(() -> {
-			if (getPrefs().getCheckUpdatesPref()) a.checkUpdates();
-		});
 	}
 
 	@Override

@@ -185,6 +185,7 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 
 	@Override
 	public ToolBarView.Mediator getToolBarMediator() {
+		// Vedat: no address bar
 		return ToolBarView.Mediator.Invisible.instance;
 	}
 

@@ -358,16 +358,14 @@
     <string name="open_log">Apri il file di registro</string>
     <string name="unlock_phone_and_grant">Sblocca il telefono e concedi le autorizzazioni richieste.</string>
     <string name="screen_capture_rejected">Richiesta di acquisizione schermo respinta.</string>
-    <string name="accessibility_dsc">Il servizio di accessibilità viene utilizzato da Fermata Mirror per simulare eventi touch screen.</string>
+    <string name="accessibility_dsc">Il servizio di accessibilità viene utilizzato da Vedat Mirror per simulare eventi touch screen.</string>
     <string name="media_projection_action_text">Avvia adesso</string>
 
     <string name="about">Info</string>
-    <string name="about_html"><![CDATA[<H1 align="center">Fermata Media Player</H1>
-        <p>Fermata Media Player è un riproduttore audio e video gratuito,
-		open source con un\'interfaccia semplice ed intuitiva.</p>
-        <p><b>Autore:</b> Andrey Pavlenko</p>
-        <p><b>Versione:</b> %1$s (%2$d)</p>
-        <p><b>Sito web:</b> <a href="%3$s">%3$s</a></p>
+    <string name="about_html"><![CDATA[<H1 align="center">Vedat</H1>
+        <p><b>%1$s</b> (%2$d)</p>
+        <p>GPL-3.0. Fermata Media Player (Andrey Pavlenko)</p>
+        <p><a href="%3$s">%3$s</a></p>
         ]]></string>
 
     <string name="err_failed_to_play">Impossibile riprodurre %s</string>
@@ -383,10 +381,10 @@
     <string name="nothing_to_resume">Nulla da riprendere</string>
     <string name="resume_previous_app">Riprendi l’app multimediale precedente</string>
     <string name="resume_previous_app_sub">Quando viene richiesta la riproduzione senza contenuti da riprendere, ad esempio all’avvio di Android Auto, riprendi l’app usata prima di Fermata. Richiede l’accesso alle notifiche.</string>
-    <string name="resume_previous_app_on_leave">Passa all’app precedente uscendo da Fermata in auto</string>
+    <string name="resume_previous_app_on_leave">Passa all’app precedente uscendo da Vedat in auto</string>
     <string name="resume_previous_app_on_leave_sub">Se chiudi la schermata auto senza contenuti da riprodurre, riprendi l’app precedente se è in pausa. Richiede l’opzione sopra.</string>
     <string name="notification_access">Accesso alle notifiche</string>
-    <string name="notification_access_sub">Consente di controllare le altre sessioni multimediali. Attiva solo l’interruttore principale e lascia disattivati tutti i tipi di notifica. Fermata non legge le notifiche. Se l’interruttore è bloccato, consenti le impostazioni con limitazioni nelle informazioni app (⋮) o usa ADB.</string>
+    <string name="notification_access_sub">Consente di controllare le altre sessioni multimediali. Attiva solo l’interruttore principale e lascia disattivati tutti i tipi di notifica. Vedat non legge le notifiche. Se l’interruttore è bloccato, consenti le impostazioni con limitazioni nelle informazioni app (⋮) o usa ADB.</string>
     <string name="restart">Riavvia</string>
     <string name="action_prev_folder">Riproduci cartella precedente</string>
     <string name="action_next_folder">Riproduci cartella successiva</string>

@@ -1,56 +1,197 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Vedat</title>
+<html lang="tr" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><meta name="color-scheme" content="dark"><title>Vedat</title>
 <style>
 :root{--bg:#090c12;--card:#161b24;--accent:#2dd4bf;--muted:#8f9bb0}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:#fff;font-family:sans-serif;padding:14px 14px 96px;max-width:1100px;margin:auto}
-a{color:inherit;text-decoration:none} .i{width:1.4em;height:1.4em;display:block}
-.hero,.player{border-radius:28px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 30%,#121822),#121822);position:relative;display:block}
-.hero{height:190px;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:900;letter-spacing:2px;color:var(--accent)}
-.round{border:0;border-radius:50%;width:58px;height:58px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#04110f;font-size:18px}
-.hero .round{position:absolute;right:14px;bottom:14px}
-.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
-.chips a{background:var(--card);border:1px solid #263040;border-radius:22px;padding:22px 4px;text-align:center;font-weight:800;color:var(--accent)}
-.player{padding:24px 20px;background:radial-gradient(circle at 75% 35%,color-mix(in srgb,var(--accent) 42%,#121822),#0c1016 65%)}
-.player small{color:var(--accent);letter-spacing:3px} .player h1{font-size:38px;margin:6px 0} .player p{color:var(--muted);letter-spacing:2px;font-size:13px}
-.ctl{display:flex;gap:14px;align-items:center;margin-top:18px} .ctl button{background:#1f2734;color:var(--accent);cursor:pointer} .ctl a{width:76px;height:76px}
-.all{display:block;margin-top:12px;padding:18px;border-radius:22px;background:var(--card);color:var(--accent);font-weight:800;text-align:center}
-header{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 14px} header h3{font-size:22px} header small{color:var(--muted)} header b{font-size:30px}
-.near{display:grid;grid-template-columns:repeat(5,1fr);gap:8px} .near a{background:var(--card);border-radius:18px;padding:12px 2px;text-align:center;font-size:12px} .near span{display:block;font-size:22px;color:var(--accent);margin-bottom:4px}
-h2{font-size:20px;margin:22px 0 12px} .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{background:var(--card);border-radius:24px;padding:14px;position:relative;overflow:hidden;min-height:124px;display:flex;flex-direction:column;justify-content:space-between}
-.dot{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#04110f;display:flex;align-items:center;justify-content:center}
-.tile small{display:block;color:var(--muted);margin-top:10px} .tile b{font-size:20px}
-.art{position:absolute;right:-8px;top:10px;font-size:52px;color:var(--accent);opacity:.22}
-nav{position:fixed;left:8px;right:8px;bottom:8px;max-width:760px;margin:auto;background:#141a24;border-radius:36px;padding:7px;display:flex;justify-content:space-between;align-items:center;color:var(--accent)}
-nav a{width:40px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:18px;font-size:17px}
-nav a.on{background:color-mix(in srgb,var(--accent) 32%,#121822)} nav a.last{width:52px;border-radius:50%;background:var(--accent);color:#04110f}
-@media (orientation:landscape) and (min-width:640px){
- .top{display:grid;grid-template-columns:1fr 1fr;gap:12px} .grid{grid-template-columns:repeat(4,1fr)} .hero{height:150px} }
+body{background:var(--bg);color:#fff;font-family:sans-serif;padding:12px;user-select:none;-webkit-user-select:none}
+a{color:inherit;text-decoration:none} button,input{font:inherit;color:inherit;border:0;background:none}
+.hide{display:none!important}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,#121822),#121822);border-radius:24px;padding:14px 18px}
+#clock{font-size:46px;font-weight:800;line-height:1} #date,#hi{color:var(--muted);font-size:14px}
+#wx{text-align:right;margin-left:auto} #temp{font-size:34px;font-weight:800} #wtext{color:var(--muted);font-size:14px}
+#fore{display:flex;gap:6px;width:100%;overflow-x:auto} #fore div{flex:1;min-width:52px;text-align:center;background:#0006;border-radius:14px;padding:6px 2px;font-size:12px;color:var(--muted)} #fore b{display:block;color:#fff;font-size:14px}
+#cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px;grid-auto-flow:dense}
+.card{background:var(--card);border-radius:22px;position:relative;min-height:112px;overflow:hidden}
+.card.wide{grid-column:span 2}
+.tile{display:flex;flex-direction:column;justify-content:space-between;padding:14px;height:100%;min-height:112px;width:100%;text-align:left}
+.tile i{width:42px;height:42px;border-radius:50%;background:var(--accent);color:#04110f;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px}
+.tile small{display:block;color:var(--muted);margin-top:8px} .tile b{font-size:20px}
+#map{min-height:170px} #map iframe{width:100%;height:100%;border:0;position:absolute;inset:0;pointer-events:none}
+#mapopen{position:absolute;inset:0;width:100%;display:flex;align-items:flex-start;justify-content:flex-end;padding:8px}
+#mapopen span{background:#141a24e8;color:var(--accent);border-radius:14px;padding:6px 10px;font-size:13px}
+#map.full{position:fixed;inset:0;z-index:20;border-radius:0;min-height:0} #map.full iframe{pointer-events:auto} #map.full #mapopen{display:none}
+#mapclose{display:none;position:absolute;left:10px;top:10px;z-index:2;width:52px;height:52px;border-radius:50%;background:#141a24;color:var(--accent);font-size:24px} #map.full #mapclose{display:block}
+.near{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px;height:100%;align-items:center} .near a{text-align:center;font-size:12px} .near span{display:block;font-size:24px;margin-bottom:4px}
+.ctl{display:flex;gap:10px;align-items:center} .round{width:52px;height:52px;border-radius:50%;background:#1f2734;color:var(--accent);font-size:18px;flex:none} .round.main{background:var(--accent);color:#04110f}
+#radiocard{padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+#radiocard b{font-size:18px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #radiocard small{color:var(--muted)}
+#edit{display:block;margin:14px auto;padding:12px 22px;border-radius:20px;background:var(--card);color:var(--accent);font-weight:700}
+#speed{position:fixed;z-index:30;background:#141a24ee;border:2px solid var(--accent);border-radius:50%;width:82px;height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted);pointer-events:none}
+#speed b{font-size:28px;color:#fff;line-height:1}
+#speed.tl{left:8px;top:8px} #speed.tr{right:8px;top:8px} #speed.bl{left:8px;bottom:8px} #speed.br{right:8px;bottom:8px}
+/* keep the speed circle off the player bar and the map buttons */
+body.sub #speed.bl,body.sub #speed.br{bottom:96px} body.full #speed.br{right:72px;bottom:28px} body.full #speed.bl{bottom:28px}
+#panel{background:var(--card);border-radius:22px;padding:14px;margin-top:10px}
+#panel label{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #263040}
+#panel input[type=checkbox]{width:26px;height:26px;accent-color:var(--accent)}
+.corners{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0} .corners button{padding:12px;border-radius:14px;background:#1f2734} .corners button.on{background:var(--accent);color:#04110f}
+.editing .card{outline:2px dashed var(--accent);touch-action:none} .editing .card>:not(.tools){pointer-events:none;opacity:.55}
+.tools{display:none;position:absolute;inset:0;z-index:3;align-items:center;justify-content:center;gap:10px;cursor:move} .editing .tools{display:flex}
+.tools button{background:var(--accent);color:#04110f;border-radius:14px;padding:10px 12px;font-weight:700;font-size:13px}
+.card.drag{opacity:.6}
+#radio h2{display:flex;align-items:center;gap:10px;font-size:22px} 
+#q{width:100%;background:var(--card);border-radius:18px;padding:14px;margin:10px 0;user-select:text;-webkit-user-select:text}
+#list{padding-bottom:100px} .st{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;margin-bottom:8px}
+.st button.n{flex:1;text-align:left;padding:16px 14px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .st.on{outline:2px solid var(--accent)}
+.st button.f{padding:14px 18px;font-size:22px;color:var(--accent)}
+#bar{position:fixed;left:8px;right:8px;bottom:8px;background:#141a24;border-radius:28px;padding:10px 14px;display:flex;gap:10px;align-items:center}
+#bar div{flex:1;min-width:0} #bar b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #bar small{color:var(--muted)}
+@media (min-width:640px){#cards{grid-template-columns:repeat(4,1fr)} body{padding:10px}}
 </style></head><body>
-<header><div><h3 id="hi">Merhaba</h3><small id="date"></small></div><b id="clock"></b></header>
-<div class="top"><div>
-<a class="hero" id="hero" href="https://www.nowtv.com.tr">NOW<span class="round"><svg viewBox="0 0 24 24" class="i"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></a>
-<div class="chips"><a href="https://www.tv8.com.tr">TV8</a><a href="https://www.showtv.com.tr">SHOW TV</a><a href="https://www.kanald.com.tr">KANAL D</a></div>
+
+<div id="home">
+<header>
+ <div><div id="clock">--:--</div><div id="date"></div><div id="hi"></div></div>
+ <div id="wx"><div id="temp">--°</div><div id="wtext">Hava durumu için konum bekleniyor</div></div>
+ <div id="fore"></div>
+</header>
+<div id="cards">
+ <div id="map" class="card wide" data-id="map" data-name="Harita"><iframe id="mapframe" src="map.html" title="Harita"></iframe><button id="mapopen" aria-label="Haritayı büyüt"><span>Büyüt ⤢</span></button><button id="mapclose" aria-label="Haritayı küçült">✕</button></div>
+ <div class="card wide" data-id="radio" data-name="Radyo"><div id="radiocard">
+  <a href="#radio"><small>RADYO · listeyi aç ›</small><b class="rname">Kanal seçilmedi</b></a>
+  <div class="ctl"><button class="round rprev" aria-label="Önceki radyo">⏮</button><button class="round main rplay" aria-label="Çal veya durdur">▶</button><button class="round rnext" aria-label="Sonraki radyo">⏭</button></div></div></div>
+ <div class="card" data-id="tv" data-name="TV"><a class="tile" href="vedat://tv"><i>▭</i><span><small>Kanallar</small><b>TV</b></span></a></div>
+ <div class="card" data-id="youtube" data-name="YouTube"><a class="tile" href="https://m.youtube.com"><i>▶</i><span><small>Video</small><b>YouTube</b></span></a></div>
+ <div class="card" data-id="music" data-name="YouTube Music"><a class="tile" href="https://music.youtube.com"><i>♫</i><span><small>YouTube</small><b>Music</b></span></a></div>
+ <div class="card" data-id="media" data-name="Telefon medya"><a class="tile" href="vedat://media"><i>▤</i><span><small>Telefon</small><b>Medya</b></span></a></div>
+ <div class="card" data-id="web" data-name="İnternet"><a class="tile" href="https://www.google.com"><i>⌕</i><span><small>İnternet</small><b>Web</b></span></a></div>
+ <div class="card" data-id="settings" data-name="Ayarlar"><a class="tile" href="vedat://settings"><i>⚙</i><span><small>Renk ve ekran</small><b>Ayarlar</b></span></a></div>
+ <div class="card wide" data-id="near" data-name="Yakınımda"><div class="near"><a href="https://www.google.com/maps/search/benzin+istasyonu"><span>⛽</span>Benzin</a><a href="https://www.google.com/maps/search/otopark"><span>🅿️</span>Otopark</a><a href="https://www.google.com/maps/search/%C5%9Farj+istasyonu"><span>⚡</span>Şarj</a><a href="https://www.google.com/maps/search/kafe"><span>☕</span>Kafe</a><a href="https://www.google.com/maps/search/n%C3%B6bet%C3%A7i+eczane"><span>💊</span>Eczane</a></div></div>
 </div>
-<section class="player"><small>TV</small><h1 id="name">NOW TV</h1><p>● HAZIR</p>
-<div class="ctl"><button class="round" id="prev" aria-label="Önceki kanal">&#9664;</button><a class="round" id="go" href="https://www.nowtv.com.tr" aria-label="Kanalı aç"><svg viewBox="0 0 24 24" class="i"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></a><button class="round" id="next" aria-label="Sonraki kanal">&#9654;</button></div></section></div>
-<a class="all" href="vedat://tv">Tüm TV kanalları &#8250;</a>
-<h2>Hızlı erişim</h2><div class="grid">
-<a class="tile" href="https://m.youtube.com"><span class="dot"><svg viewBox="0 0 24 24" class="i"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span><small>Video</small><b>YouTube</b></span><span class="art"><svg viewBox="0 0 24 24" class="i"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></a><a class="tile" href="https://music.youtube.com/search?q=t%C3%BCrk%C3%A7e+m%C3%BCzik"><span class="dot"><svg viewBox="0 0 24 24" class="i"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><small>Türkçe</small><b>Müzik</b></span><span class="art"><svg viewBox="0 0 24 24" class="i"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a class="tile" href="vedat://media"><span class="dot"><svg viewBox="0 0 24 24" class="i"><path d="M3 5h18v14H3zM10 9l5 3-5 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><small>Telefon</small><b>Medya</b></span><span class="art"><svg viewBox="0 0 24 24" class="i"><path d="M3 5h18v14H3zM10 9l5 3-5 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a class="tile" href="https://radio.garden"><span class="dot"><svg viewBox="0 0 24 24" class="i"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><small>İnternet</small><b>Radyo</b></span><span class="art"><svg viewBox="0 0 24 24" class="i"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a class="tile" href="map.html"><span class="dot"><svg viewBox="0 0 24 24" class="i"><path d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><small>Canlı</small><b>Harita</b></span><span class="art"><svg viewBox="0 0 24 24" class="i"><path d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a class="tile" href="https://www.google.com"><span class="dot"><svg viewBox="0 0 24 24" class="i"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><small>İnternet</small><b>Web</b></span><span class="art"><svg viewBox="0 0 24 24" class="i"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+<div id="panel" class="hide">
+ <p>Kartları parmağınızla sürükleyip yerini değiştirin. Büyüklüğünü ve görünmesini kartın üstünden ayarlayın.</p>
+ <label>Hız göstergesi<input type="checkbox" id="spon"></label>
+ <div class="corners"><button data-c="tl">Sol üst</button><button data-c="tr">Sağ üst</button><button data-c="bl">Sol alt</button><button data-c="br">Sağ alt</button></div>
+ <div id="hidden"></div>
 </div>
-<h2>Yakınımda</h2><div class="near"><a href="https://www.google.com/maps/search/benzin+istasyonu"><span>&#9981;</span>Benzin</a><a href="https://www.google.com/maps/search/otopark"><span>P</span>Otopark</a><a href="https://www.google.com/maps/search/%C5%9Farj+istasyonu"><span>&#9889;</span>Şarj</a><a href="https://www.google.com/maps/search/kafe"><span>&#9749;</span>Kafe</a><a href="https://www.google.com/maps/search/n%C3%B6bet%C3%A7i+eczane"><span>&#10010;</span>Eczane</a></div>
-<nav><a class="on" href="#" aria-label="Ana ekran"><svg viewBox="0 0 24 24" class="i"><path d="M4 11l8-7 8 7v9H4zM10 16h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="vedat://tv" aria-label="TV"><svg viewBox="0 0 24 24" class="i"><path d="M3 5h18v12H3zM8 21h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://m.youtube.com" aria-label="YouTube"><svg viewBox="0 0 24 24" class="i"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></a><a href="https://music.youtube.com/search?q=t%C3%BCrk%C3%A7e+m%C3%BCzik" aria-label="Müzik"><svg viewBox="0 0 24 24" class="i"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="vedat://media" aria-label="Medya"><svg viewBox="0 0 24 24" class="i"><path d="M3 5h18v14H3zM10 9l5 3-5 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://radio.garden" aria-label="Radyo"><svg viewBox="0 0 24 24" class="i"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="vedat://settings" aria-label="Ayarlar"><svg viewBox="0 0 24 24" class="i"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="last" href="https://www.google.com" aria-label="Ara"><svg viewBox="0 0 24 24" class="i"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav>
+<button id="edit">Ekranı düzenle</button>
+</div>
+
+<div id="radio" class="hide">
+ <h2><a href="#" class="round main" style="display:flex;align-items:center;justify-content:center" aria-label="Geri">←</a>Radyo</h2>
+ <input id="q" placeholder="Radyo ara" autocomplete="off">
+ <div id="list"></div>
+ <div id="bar"><div><b class="rname">Kanal seçilmedi</b><small id="rstate">Hazır</small></div><button class="round rprev" aria-label="Önceki radyo">⏮</button><button class="round main rplay" aria-label="Çal veya durdur">▶</button><button class="round rnext" aria-label="Sonraki radyo">⏭</button></div>
+</div>
+
+<div id="speed" class="br"><b id="kmh">--</b>km/s</div>
+<audio id="audio"></audio>
+
 <script>
-var C=[['NOW TV','https://www.nowtv.com.tr'],['TV8','https://www.tv8.com.tr'],['SHOW TV','https://www.showtv.com.tr'],['KANAL D','https://www.kanald.com.tr']],n=0;
-try{n=(+localStorage.getItem('ch')||0)%C.length}catch(e){}
-function show(){document.getElementById('name').textContent=C[n][0];document.getElementById('go').href=C[n][1];try{localStorage.setItem('ch',n)}catch(e){}}
-document.getElementById('prev').onclick=function(){n=(n+C.length-1)%C.length;show()};
-document.getElementById('next').onclick=function(){n=(n+1)%C.length;show()};
-show();
+function $(i){return document.getElementById(i)}
+function all(s){return [].slice.call(document.querySelectorAll(s))}
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+/* clock */
 function tick(){var d=new Date(),h=d.getHours();
-document.getElementById('hi').textContent=h<6?'İyi geceler':h<12?'Günaydın':h<18?'İyi günler':h<23?'İyi akşamlar':'İyi geceler';
-document.getElementById('clock').textContent=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-document.getElementById('date').textContent=d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})}
-tick();setInterval(tick,10000);
+ $('hi').textContent=h<6?'İyi geceler':h<12?'Günaydın':h<18?'İyi günler':h<23?'İyi akşamlar':'İyi geceler';
+ $('clock').textContent=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+ $('date').textContent=d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})}
+tick();setInterval(tick,5000);
+
+/* weather (open-meteo, no key) */
+function sky(c){return c===0?['☀️','Açık']:c<3?['🌤️','Az bulutlu']:c===3?['☁️','Bulutlu']:c<50?['🌫️','Sisli']:c<70?['🌧️','Yağmurlu']:c<80?['❄️','Karlı']:c<83?['🌦️','Sağanak']:c<90?['❄️','Kar sağanağı']:['⛈️','Fırtına']}
+var wxAt=0,wxBusy=false;
+function cell(a,b){var d=document.createElement('div'),s=document.createElement('b');s.textContent=b;d.append(a,s);return d}
+function showWx(j){
+ var c=sky(j.current.weather_code);$('temp').textContent=c[0]+' '+Math.round(j.current.temperature_2m)+'°';$('wtext').textContent=c[1];
+ var f=$('fore');f.textContent='';var now=j.current.time.slice(0,13),i=j.hourly.time.findIndex(function(t){return t.slice(0,13)===now});
+ for(var k=1;i>=0&&k<=3;k++){var n=i+k*2;if(n<j.hourly.time.length)f.appendChild(cell(j.hourly.time[n].slice(11,16),sky(j.hourly.weather_code[n])[0]+' '+Math.round(j.hourly.temperature_2m[n])+'°'))}
+ for(var x=1;x<j.daily.time.length;x++)f.appendChild(cell(new Date(j.daily.time[x]+'T12:00').toLocaleDateString('tr-TR',{weekday:'short'}),sky(j.daily.weather_code[x])[0]+' '+Math.round(j.daily.temperature_2m_max[x])+'°/'+Math.round(j.daily.temperature_2m_min[x])+'°'))}
+function weather(p){
+ if(wxBusy||Date.now()-wxAt<18e5)return;wxBusy=true;
+ fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.latitude.toFixed(2)+'&longitude='+p.longitude.toFixed(2)+'&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4')
+ .then(function(r){return r.json()}).then(function(j){showWx(j);save('wx',j);wxAt=Date.now()})
+ .catch(function(){$('wtext').textContent='Hava durumu alınamadı';wxAt=Date.now()-174e4}).then(function(){wxBusy=false})}
+var oldWx=load('wx',null);if(oldWx)try{showWx(oldWx)}catch(e){}
+
+/* GPS: speed, weather and the small map share one watcher */
+var pos=null,frame=$('mapframe');
+function toMap(m){frame.contentWindow.postMessage(m,'*')}
+function accent(){toMap({accent:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()})}
+addEventListener('message',function(e){if(e.source===frame.contentWindow&&e.data==='mapready'){accent();toMap({mini:!$('mapframe').parentNode.classList.contains('full')});if(pos)toMap({pos:pos})}});
+if(navigator.geolocation)navigator.geolocation.watchPosition(function(p){
+ var c=p.coords;pos={latitude:c.latitude,longitude:c.longitude,speed:c.speed,heading:c.heading};
+ $('kmh').textContent=Math.round((c.speed||0)*3.6);toMap({pos:pos});weather(pos)
+},function(){$('kmh').textContent='--';if(!pos)$('wtext').textContent='Konum izni verin ve GPS açık olsun'},{enableHighAccuracy:true,maximumAge:2000});
+function fullMap(on){frame.parentNode.classList.toggle('full',on);document.body.classList.toggle('full',on);accent();toMap({mini:!on})}
+$('mapopen').onclick=function(){fullMap(true)};$('mapclose').onclick=function(){fullMap(false)};
+
+/* radio */
+var audio=$('audio'),stations=[],favs=load('favs',[]),cur=load('station',null);
+function names(){all('.rname').forEach(function(e){e.textContent=cur?cur.name:'Kanal seçilmedi'})}
+function state(t,playing){$('rstate').textContent=t;all('.rplay').forEach(function(b){b.textContent=playing?'⏸':'▶'})}
+function play(s){cur=s;save('station',s);names();audio.src=s.url;state('Bağlanıyor…',true);audio.play().catch(function(){state('Çalınamadı',false)});list()}
+audio.onplaying=function(){state('● Canlı',true)};audio.onpause=function(){state('Durdu',false)};audio.onerror=function(){if(audio.getAttribute('src'))state('Bu yayın açılamadı',false)};
+function sorted(){var q=$('q').value.toLocaleLowerCase('tr');var f=favs.slice(),ids=f.map(function(s){return s.url});
+ return f.concat(stations.filter(function(s){return ids.indexOf(s.url)<0})).filter(function(s){return s.name.toLocaleLowerCase('tr').indexOf(q)>=0})}
+function list(){var box=$('list');if($('radio').classList.contains('hide'))return;box.textContent='';
+ sorted().forEach(function(s){var fav=favs.some(function(f){return f.url===s.url});
+  var d=document.createElement('div');d.className='st'+(cur&&cur.url===s.url?' on':'');
+  var n=document.createElement('button');n.className='n';n.textContent=s.name;n.onclick=function(){play(s)};
+  var h=document.createElement('button');h.className='f';h.textContent=fav?'★':'☆';h.onclick=function(){favs=fav?favs.filter(function(f){return f.url!==s.url}):favs.concat([s]);save('favs',favs);list()};
+  d.append(n,h);box.appendChild(d)});
+ if(!box.firstChild)box.textContent=stations.length?'Sonuç yok':'Radyo listesi yükleniyor…'}
+var loading=false;
+function fetchStations(i){
+ var hosts=['de1','de2','fi1'];if(i>=hosts.length){loading=false;$('list').textContent='Liste alınamadı. İnternet bağlantısını kontrol edin.';return}
+ loading=true;
+ fetch('https://'+hosts[i]+'.api.radio-browser.info/json/stations/search?countrycode=TR&order=clickcount&reverse=true&hidebroken=true&limit=150')
+ .then(function(r){return r.json()}).then(function(j){
+  var seen={};stations=j.filter(function(s){return !s.hls&&/^https:/.test(s.url_resolved)&&!seen[s.name.trim()]&&(seen[s.name.trim()]=1)}).map(function(s){return{name:s.name.trim(),url:s.url_resolved}});
+  loading=false;list()}).catch(function(){fetchStations(i+1)})}
+function need(){if(!stations.length&&!loading)fetchStations(0)}
+function step(d){var l=sorted();if(!l.length){location.hash='radio';return}var i=l.findIndex(function(s){return cur&&s.url===cur.url});play(l[(i+d+l.length)%l.length])}
+all('.rprev').forEach(function(b){b.onclick=function(){step(-1)}});all('.rnext').forEach(function(b){b.onclick=function(){step(1)}});
+all('.rplay').forEach(function(b){b.onclick=function(){if(!audio.paused)audio.pause();else if(cur)play(cur);else location.hash='radio'}});
+$('q').oninput=list;names();
+
+/* pages */
+function route(){var r=location.hash==='#radio';$('radio').classList.toggle('hide',!r);$('home').classList.toggle('hide',r);document.body.classList.toggle('sub',r);if(r){need();list();scrollTo(0,0)}}
+addEventListener('hashchange',route);route();need();
+window.vedatHome=function(){fullMap(false);setEdit(false);location.hash='';route();scrollTo(0,0)};
+window.vedatPause=function(){audio.pause()};
+
+/* arrange the screen */
+var cfg=load('cfg',{order:[],wide:{},off:{},speed:true,corner:'br'}),cards=$('cards'),editing=false;
+function card(id){return cards.querySelector('[data-id="'+id+'"]')}
+function ordered(){var ids=all('.card').map(function(x){return x.dataset.id});
+ return cfg.order.filter(function(i){return ids.indexOf(i)>=0}).concat(ids.filter(function(i){return cfg.order.indexOf(i)<0}))}
+/* cards are placed with CSS order: moving the map iframe in the document would reload it */
+function apply(){
+ ordered().forEach(function(id,i){var c=card(id);c.style.order=i;if(id in cfg.wide)c.classList.toggle('wide',cfg.wide[id]);c.classList.toggle('hide',!!cfg.off[id])});
+ $('speed').className=cfg.corner+(cfg.speed?'':' hide');$('spon').checked=cfg.speed;
+ all('.corners button').forEach(function(b){b.classList.toggle('on',b.dataset.c===cfg.corner)});
+ var h=$('hidden');h.textContent='';
+ all('.card.hide').forEach(function(c){var l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';x.onchange=function(){delete cfg.off[c.dataset.id];commit()};l.append(c.dataset.name+' (gizli, göstermek için işaretle)',x);h.appendChild(l)})}
+function commit(){save('cfg',cfg);apply()}
+function setEdit(on){editing=on;document.body.classList.toggle('editing',on);$('panel').classList.toggle('hide',!on);$('edit').textContent=on?'Bitti':'Ekranı düzenle'}
+$('edit').onclick=function(){setEdit(!editing)};
+$('spon').onchange=function(){cfg.speed=this.checked;commit()};
+all('.corners button').forEach(function(b){b.onclick=function(){cfg.corner=b.dataset.c;commit()}});
+all('.card').forEach(function(c){
+ var t=document.createElement('div');t.className='tools';
+ var s=document.createElement('button');s.textContent='Büyült / küçült';s.onclick=function(){cfg.wide[c.dataset.id]=!c.classList.contains('wide');commit()};
+ var g=document.createElement('button');g.textContent='Gizle';g.onclick=function(){cfg.off[c.dataset.id]=true;commit()};
+ t.append(s,g);c.appendChild(t);
+ var active=false;
+ t.onpointerdown=function(e){if(e.target!==t)return;active=true;c.classList.add('drag');t.setPointerCapture(e.pointerId)};
+ t.onpointermove=function(e){if(!active)return;
+  if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12);
+  var o=all('.card').find(function(x){var r=x.getBoundingClientRect();return x!==c&&e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});
+  if(!o)return;var ids=ordered(),from=ids.indexOf(c.dataset.id),to=ids.indexOf(o.dataset.id);
+  ids.splice(from,1);ids.splice(to,0,c.dataset.id);cfg.order=ids;apply()};
+ t.onpointerup=t.onpointercancel=function(){if(!active)return;active=false;c.classList.remove('drag');save('cfg',cfg)}});
+apply();
 </script></body></html>

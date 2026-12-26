@@ -358,16 +358,14 @@
     <string name="open_log">Günlük dosyasını aç</string>
     <string name="unlock_phone_and_grant">Telefonun kilidini açın ve istenen izinleri verin.</string>
     <string name="screen_capture_rejected">Ekran yakalama isteği reddedildi.</string>
-    <string name="accessibility_dsc">Erişilebilirlik hizmeti, Fermata Mirror tarafından dokunmatik ekran olaylarını simüle etmek için kullanılır.</string>
+    <string name="accessibility_dsc">Erişilebilirlik hizmeti, Vedat Mirror tarafından dokunmatik ekran olaylarını simüle etmek için kullanılır.</string>
     <string name="media_projection_action_text">Şimdi başlat</string>
 
     <string name="about">Hakkında</string>
-    <string name="about_html"><![CDATA[<H1 align="center">Fermata Media Player</H1>
-        <p>Fermata Media Player is a free, open source audio and video player with a simple and
-        intuitive interface.</p>
-        <p><b>Author:</b> Andrey Pavlenko</p>
-        <p><b>Version:</b> %1$s (%2$d)</p>
-        <p><b>Home page:</b> <a href="%3$s">%3$s</a></p>
+    <string name="about_html"><![CDATA[<H1 align="center">Vedat</H1>
+        <p><b>%1$s</b> (%2$d)</p>
+        <p>GPL-3.0. Fermata Media Player (Andrey Pavlenko)</p>
+        <p><a href="%3$s">%3$s</a></p>
         ]]></string>
 
     <string name="err_failed_to_play">Oynatılamıyor: %s</string>
@@ -382,13 +380,15 @@
     <string name="err_no_audio_record_perm">Ses kayıt izni verilmedi</string>
     <string name="nothing_to_resume">Sürdürülecek içerik yok</string>
     <string name="resume_previous_app">Önceki medya uygulamasını sürdür</string>
-    <string name="resume_previous_app_sub">Örneğin Android Auto oynatma istediğinde sürdürülecek içerik yoksa Fermata’dan önceki uygulamayı sürdür. Bildirim erişimi gerekir.</string>
-    <string name="resume_previous_app_on_leave">Araçta Fermata’dan çıkarken önceki uygulamaya dön</string>
+    <string name="resume_previous_app_sub">Örneğin Android Auto oynatma istediğinde sürdürülecek içerik yoksa Vedat’dan önceki uygulamayı sürdür. Bildirim erişimi gerekir.</string>
+    <string name="resume_previous_app_on_leave">Araçta Vedat’dan çıkarken önceki uygulamaya dön</string>
     <string name="resume_previous_app_on_leave_sub">Araç ekranı oynatılacak içerik kalmadan kapatılırsa önceki uygulama duraklatılmışsa onu sürdür. Yukarıdaki seçenek gerekir.</string>
     <string name="notification_access">Bildirim erişimi</string>
-    <string name="notification_access_sub">Diğer medya oturumlarını denetlemeyi sağlar. Yalnızca ana anahtarı açın ve tüm bildirim türlerini kapalı bırakın. Fermata bildirimleri okumaz. Anahtar kullanılamıyorsa uygulama bilgilerinden (⋮) kısıtlanmış ayarlara izin verin veya ADB kullanın.</string>
+    <string name="notification_access_sub">Diğer medya oturumlarını denetlemeyi sağlar. Yalnızca ana anahtarı açın ve tüm bildirim türlerini kapalı bırakın. Vedat bildirimleri okumaz. Anahtar kullanılamıyorsa uygulama bilgilerinden (⋮) kısıtlanmış ayarlara izin verin veya ADB kullanın.</string>
     <string name="restart">Yeniden başlat</string>
     <string name="action_prev_folder">Önceki klasörü oynat</string>
     <string name="action_next_folder">Sonraki klasörü oynat</string>
     <string name="err_failed_start_service">Hizmet başlatılamadı: %s</string>
+    <string name="vedat_home">Ana ekran</string>
+    <string name="vedat_media">Medya</string>
 </resources>

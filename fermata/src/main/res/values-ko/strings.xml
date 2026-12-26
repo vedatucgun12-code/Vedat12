@@ -365,16 +365,14 @@
     <string name="open_log">로그파일 열기</string>
     <string name="unlock_phone_and_grant">스마트폰의 잠금을 해제하여 요청된 권한을 부여해주세요.</string>
     <string name="screen_capture_rejected">스크린샷 요청이 거절 되었습니다.</string>
-    <string name="accessibility_dsc">접근성 서비스는 Fermata Mirror에 의해 터치스크린을 시뮬레이션하기 위해 사용됩니다.</string>
+    <string name="accessibility_dsc">접근성 서비스는 Vedat Mirror에 의해 터치스크린을 시뮬레이션하기 위해 사용됩니다.</string>
     <string name="media_projection_action_text">지금 시작 합니다</string>
 
     <string name="about">앱정보</string>
-    <string name="about_html"><![CDATA[<H1 align="center">Fermata Media Player</H1>
-        <p>Fermata Media Player (페르마타 미디어 플레이어)는 간결하고 직관적인
-        무료 오픈소스 오디오, 비디오 플레이어 입니다.</p>
-        <p><b>제작자:</b> Andrey Pavlenko</p>
-        <p><b>앱버전:</b> %1$s (%2$d)</p>
-        <p><b>홈페이지:</b> <a href="%3$s">%3$s</a></p>
+    <string name="about_html"><![CDATA[<H1 align="center">Vedat</H1>
+        <p><b>%1$s</b> (%2$d)</p>
+        <p>GPL-3.0. Fermata Media Player (Andrey Pavlenko)</p>
+        <p><a href="%3$s">%3$s</a></p>
         ]]></string>
 
     <string name="err_failed_to_play">재생에 실패 했습니다 %s</string>
@@ -390,7 +388,7 @@
     <string name="err_failed_start_service">서비스 시작 실패: %s</string>
     <string name="nothing_to_resume">재개할 콘텐츠 없음</string>
     <string name="resume_previous_app">이전 미디어 앱 재개</string>
-    <string name="resume_previous_app_sub">Android Auto 등에서 재생을 요청했는데 재개할 콘텐츠가 없으면 Fermata 이전에 사용한 앱을 재개합니다. 알림 접근 권한이 필요합니다.</string>
+    <string name="resume_previous_app_sub">Android Auto 등에서 재생을 요청했는데 재개할 콘텐츠가 없으면 Vedat 이전에 사용한 앱을 재개합니다. 알림 접근 권한이 필요합니다.</string>
     <string name="resume_previous_app_on_leave">차량에서 Fermata를 닫을 때 이전 앱 재개</string>
     <string name="resume_previous_app_on_leave_sub">재생할 콘텐츠 없이 차량 화면을 닫을 때 이전 앱이 일시 중지 상태라면 재개합니다. 위 옵션이 필요합니다.</string>
     <string name="notification_access">알림 접근</string>

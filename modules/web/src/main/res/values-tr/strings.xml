@@ -25,7 +25,7 @@
     <string name="no_limit">Sınır yok</string>
     <string name="auto_highest_video_quality">En yüksek video kalitesini otomatik seç</string>
     <string name="youtube_player_controls">Tam ekranda YouTube\'un kontrollerini kullan</string>
-    <string name="youtube_player_controls_sub">Fermata\'nın kontrol paneli yerine: ilerleme çubuğu, altyazılar, ayarlar, sarmak için çift dokunma</string>
+    <string name="youtube_player_controls_sub">Vedat\'nın kontrol paneli yerine: ilerleme çubuğu, altyazılar, ayarlar, sarmak için çift dokunma</string>
     <string name="try_to_skip_ad">Reklamları atlamaya çalış</string>
     <string name="sponsorblock_sub">YouTube izlerken topluluk tarafından işaretlenen bölümleri atla.</string>
     <string name="sponsorblock_enable">SponsorBlock\'u etkinleştir</string>
@@ -41,5 +41,5 @@
     <string name="sponsorblock_cat_filler">Dolgu içerik</string>
     <string name="sponsorblock_cat_filler_sub">Agresif kategori; varsayılan olarak devre dışıdır.</string>
     <string name="youtube_pause_on_leave">Ekrandan ayrılınca duraklat</string>
-    <string name="youtube_pause_on_leave_sub">Fermata ekrandan çıktığında duraklat ve geri dönünce sürdür. Kapalı: arka planda oynatmaya devam et</string>
+    <string name="youtube_pause_on_leave_sub">Vedat ekrandan çıktığında duraklat ve geri dönünce sürdür. Kapalı: arka planda oynatmaya devam et</string>
 </resources>

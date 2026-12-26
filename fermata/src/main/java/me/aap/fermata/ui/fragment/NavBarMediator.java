@@ -6,7 +6,6 @@ import static android.view.View.FOCUS_RIGHT;
 import static android.view.View.FOCUS_UP;
 import static me.aap.fermata.BuildConfig.VERSION_CODE;
 import static me.aap.fermata.BuildConfig.VERSION_NAME;
-import static me.aap.utils.collection.CollectionUtils.newLinkedHashSet;
 import static me.aap.utils.ui.UiUtils.isVisible;
 import static me.aap.utils.ui.UiUtils.showInfo;
 import static me.aap.utils.ui.view.NavBarItem.create;
@@ -14,7 +13,6 @@ import static me.aap.utils.ui.view.NavBarView.POSITION_LEFT;
 import static me.aap.utils.ui.view.NavBarView.POSITION_RIGHT;
 
 import android.content.Context;
-import android.content.DialogInterface;
 import android.view.View;
 
 import androidx.annotation.IdRes;
@@ -23,26 +21,18 @@ import androidx.core.text.HtmlCompat;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 
-import me.aap.fermata.BuildConfig;
 import me.aap.fermata.FermataApplication;
 import me.aap.fermata.R;
 import me.aap.fermata.addon.AddonInfo;
 import me.aap.fermata.addon.AddonManager;
-import me.aap.fermata.addon.FermataAddon;
-import me.aap.fermata.addon.FermataFragmentAddon;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
 import me.aap.fermata.ui.view.BodyLayout;
 import me.aap.fermata.ui.view.ControlPanelView;
 import me.aap.fermata.ui.view.MediaItemListView;
 import me.aap.fermata.util.Utils;
-import me.aap.utils.collection.CollectionUtils;
 import me.aap.utils.function.Supplier;
-import me.aap.utils.holder.IntHolder;
-import me.aap.utils.log.Log;
 import me.aap.utils.pref.PreferenceStore;
 import me.aap.utils.pref.PreferenceStore.Pref;
 import me.aap.utils.ui.UiUtils;
@@ -70,69 +60,32 @@ public class NavBarMediator extends PrefNavBarMediator
 	private static final Pref<Supplier<String[]>> PREF_R =
 			Pref.sa("NAV_BAR_ITEMS_R", (String[]) null);
 
+	// Vedat: one fixed menu: home, TV, YouTube, media, settings and the screen options
 	@Override
 	protected Collection<NavBarItem> getItems(NavBarView nb) {
-		int max = nb.suggestItemCount() - 1;
-		Collection<String> names = getLayout(nb);
-		List<NavBarItem> items = new ArrayList<>(names.size());
+		List<NavBarItem> items = new ArrayList<>(6);
 		AddonManager amgr = getAddonManager();
 		Context ctx = nb.getContext();
 
-		for (String name : names) {
-			switch (name) {
-				case "folders":
-					items.add(
-							create(ctx, R.id.folders_fragment, me.aap.utils.R.drawable.folder, R.string.folders,
-									items.size() < max));
-					continue;
-				case "favorites":
-					items.add(
-							create(ctx, R.id.favorites_fragment, R.drawable.favorite_filled, R.string.favorites,
-									items.size() < max));
-					continue;
-				case "playlists":
-					items.add(create(ctx, R.id.playlists_fragment, R.drawable.playlist, R.string.playlists,
-							items.size() < max));
-					continue;
-				case "menu":
-					items.add(create(ctx, R.id.menu, me.aap.utils.R.drawable.menu, R.string.menu,
-							items.size() < max));
-					continue;
-			}
-
-			FermataAddon a = amgr.getAddon(name);
-			if (a instanceof FermataFragmentAddon) {
-				AddonInfo ai = a.getInfo();
-				items.add(create(ctx, a.getAddonId(), ai.icon, ai.addonName, items.size() < max));
-				continue;
-			}
-			Log.e("Unknown NavBarItem name: ", name);
-		}
-
+		if (amgr.hasAddon(R.id.web_browser_fragment))
+			items.add(create(ctx, R.id.web_browser_fragment, R.drawable.vedat_nav_home, R.string.vedat_home,
+					true));
+		if (amgr.hasAddon(R.id.tv_fragment))
+			items.add(create(ctx, R.id.tv_fragment, R.drawable.vedat_nav_tv, R.string.vedat_tv, true));
+		if (amgr.hasAddon(R.id.youtube_fragment))
+			items.add(create(ctx, R.id.youtube_fragment, R.drawable.vedat_nav_youtube,
+					R.string.vedat_youtube, true));
+		items.add(create(ctx, R.id.folders_fragment, R.drawable.vedat_nav_media, R.string.vedat_media,
+				true));
+		items.add(create(ctx, R.id.settings_fragment, R.drawable.vedat_nav_settings, R.string.settings,
+				true));
+		items.add(create(ctx, R.id.menu, me.aap.utils.R.drawable.menu, R.string.menu, true));
 		return items;
 	}
 
 	@Override
 	protected boolean canSwap(NavBarView nb) {
-		return true;
-	}
-
-	@Override
-	protected boolean swap(NavBarView nb, @IdRes int id1, @IdRes int id2) {
-		List<String> names = new ArrayList<>(getLayout(nb));
-		String name1 = idToName(id1);
-		String name2 = idToName(id2);
-		int idx1 = names.indexOf(name1);
-		int idx2 = names.indexOf(name2);
-
-		if ((idx1 != -1) && (idx2 != -1)) {
-			Collections.swap(names, idx1, idx2);
-			getPreferenceStore(nb).applyStringArrayPref(getPref(nb), names.toArray(new String[0]));
-			return true;
-		} else {
-			Log.e("Unable to swap ", name1, " and ", name2);
-			return false;
-		}
+		return false;
 	}
 
 	@Override
@@ -176,7 +129,13 @@ public class NavBarMediator extends PrefNavBarMediator
 			showMenu(MainActivityDelegate.get(item.getContext()));
 		} else {
 			super.itemSelected(item, id, a);
+			if (id == R.id.web_browser_fragment) goHome(a);
 		}
+	}
+
+	private static void goHome(ActivityDelegate a) {
+		ActivityFragment f = a.getActiveFragment();
+		if ((f != null) && (f.getFragmentId() == R.id.web_browser_fragment)) f.setInput("vedat:home");
 	}
 
 	@Override
@@ -200,6 +159,7 @@ public class NavBarMediator extends PrefNavBarMediator
 	public void itemReselected(View item, int id, ActivityDelegate a) {
 		BodyLayout b = ((MainActivityDelegate) a).getBody();
 		if (b.isVideoMode()) b.setMode(BodyLayout.Mode.BOTH);
+		else if (id == R.id.web_browser_fragment) itemSelected(item, id, a);
 		else super.itemReselected(item, id, a);
 	}
 
@@ -243,7 +203,6 @@ public class NavBarMediator extends PrefNavBarMediator
 
 			b.addItem(R.id.nav_about, R.drawable.about, R.string.about);
 			b.addItem(R.id.settings_fragment, R.drawable.settings, R.string.settings);
-			if (BuildConfig.AUTO) b.addItem(R.id.nav_donate, R.drawable.coffee, R.string.donate);
 			b.addItem(R.id.nav_exit, R.drawable.exit, a.isCarActivityNotMirror() ? R.string.restart : R.string.exit);
 		});
 	}
@@ -280,70 +239,11 @@ public class NavBarMediator extends PrefNavBarMediator
 			else a.finish();
 			return true;
 		}
-		MainActivityDelegate a;
-		if (BuildConfig.AUTO && (item.getItemId() == R.id.nav_donate)) {
-			Context ctx = item.getContext();
-			a = MainActivityDelegate.get(ctx);
-
-			DialogInterface.OnClickListener ok = (d, i) -> {
-				IntHolder selection = new IntHolder();
-				String[] wallets = new String[]{"PayPal", "CloudTips", "Yandex",};
-				String[] urls =
-						new String[]{"https://www.paypal.com/donate/?hosted_button_id=NP5Q3YDSCJ98N",
-								"https://pay.cloudtips.ru/p/a03a73da", "https://yoomoney.ru/to/410014661137336"};
-
-				a.createDialogBuilder().setTitle(R.drawable.coffee, R.string.donate)
-						.setSingleChoiceItems(wallets, 0, (dlg, which) -> selection.value = which)
-						.setNegativeButton(android.R.string.cancel, null)
-						.setPositiveButton(android.R.string.ok, (d1, w1) -> openUrl(ctx,
-								urls[selection.value]))
-						.show();
-			};
-
-			a.createDialogBuilder().setTitle(R.drawable.coffee, R.string.donate)
-					.setMessage(R.string.donate_text).setNegativeButton(android.R.string.cancel, null)
-					.setPositiveButton(android.R.string.ok, ok).show();
-
-			return true;
-		}
-
 		return false;
 	}
 
 	private static void openUrl(Context ctx, String url) {
 		if (!Utils.openUrl(ctx, url)) showInfo(ctx, R.string.use_phone_for_donation);
-	}
-
-	private Collection<String> getLayout(NavBarView nb) {
-		AddonManager amgr = FermataApplication.get().getAddonManager();
-		Set<String> names = newLinkedHashSet(BuildConfig.ADDONS.length + 4);
-		String[] pref = getPreferenceStore(nb).getStringArrayPref(getPref(nb));
-		CollectionUtils.addAll(names, pref);
-		names.add("folders");
-		names.add("favorites");
-		names.add("playlists");
-		for (AddonInfo ai : BuildConfig.ADDONS) {
-			FermataAddon a = amgr.getAddon(ai.className);
-			if (a instanceof FermataFragmentAddon) names.add(ai.className);
-		}
-		names.add("menu");
-		return names;
-	}
-
-	private static String idToName(@IdRes int id) {
-		if (id == R.id.folders_fragment) return "folders";
-		else if (id == R.id.favorites_fragment) return "favorites";
-		else if (id == R.id.playlists_fragment) return "playlists";
-		else if (id == R.id.menu) return "menu";
-
-		AddonManager amgr = getAddonManager();
-		for (AddonInfo ai : BuildConfig.ADDONS) {
-			FermataAddon a = amgr.getAddon(ai.className);
-			if ((a instanceof FermataFragmentAddon) && (a.getAddonId() == id)) return ai.className;
-		}
-
-		Log.e("Unknown NavBarItem id: ", id);
-		return String.valueOf(id);
 	}
 
 	private static AddonManager getAddonManager() {

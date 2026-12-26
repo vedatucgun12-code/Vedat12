@@ -365,16 +365,14 @@
     <string name="open_log">ログファイルを開く</string>
     <string name="unlock_phone_and_grant">スマートフォンのロックを解除し、要求された権限を付与してください。</string>
     <string name="screen_capture_rejected">画面キャプチャ要求が拒否されました。</string>
-    <string name="accessibility_dsc">アクセシビリティサービスは、Fermata Mirror によってタッチスクリーンをシミュレートするために使用されます。</string>
+    <string name="accessibility_dsc">アクセシビリティサービスは、Vedat Mirror によってタッチスクリーンをシミュレートするために使用されます。</string>
     <string name="media_projection_action_text">今すぐ始めましょう</string>
 
     <string name="about">About</string>
-    <string name="about_html"><![CDATA[<H1 align="center">Fermata Media Player</H1>
-        <p>Fermata Media Player is a free, open source audio and video player with a simple and
-        intuitive interface.</p>
-        <p><b>Author:</b> Andrey Pavlenko</p>
-        <p><b>Version:</b> %1$s (%2$d)</p>
-        <p><b>Home page:</b> <a href="%3$s">%3$s</a></p>
+    <string name="about_html"><![CDATA[<H1 align="center">Vedat</H1>
+        <p><b>%1$s</b> (%2$d)</p>
+        <p>GPL-3.0. Fermata Media Player (Andrey Pavlenko)</p>
+        <p><a href="%3$s">%3$s</a></p>
         ]]></string>
 
     <string name="err_failed_to_play">再生に失敗しました %s</string>
@@ -390,10 +388,10 @@
     <string name="err_failed_start_service">サービス開始失敗:%s</string>
     <string name="nothing_to_resume">再開できるコンテンツがありません</string>
     <string name="resume_previous_app">直前のメディアアプリで再生を再開</string>
-    <string name="resume_previous_app_sub">Android Auto などから再生を要求され、再開するコンテンツがない場合に、Fermata の前に使っていたアプリを再開します。通知へのアクセスが必要です。</string>
-    <string name="resume_previous_app_on_leave">車で Fermata を閉じたら直前のアプリに戻す</string>
+    <string name="resume_previous_app_sub">Android Auto などから再生を要求され、再開するコンテンツがない場合に、Vedat の前に使っていたアプリを再開します。通知へのアクセスが必要です。</string>
+    <string name="resume_previous_app_on_leave">車で Vedat を閉じたら直前のアプリに戻す</string>
     <string name="resume_previous_app_on_leave_sub">再生するものがない状態で車載画面を閉じたとき、直前のアプリが一時停止中なら再開します。上の設定が必要です。</string>
     <string name="notification_access">通知へのアクセス</string>
-    <string name="notification_access_sub">他のアプリのメディアセッションを操作します。メインスイッチだけをオンにし、各通知の種類はオフにしてください。Fermata は通知を読みません。スイッチが無効な場合はアプリ情報（⋮）で制限付き設定を許可するか、ADB を使用してください。</string>
+    <string name="notification_access_sub">他のアプリのメディアセッションを操作します。メインスイッチだけをオンにし、各通知の種類はオフにしてください。Vedat は通知を読みません。スイッチが無効な場合はアプリ情報（⋮）で制限付き設定を許可するか、ADB を使用してください。</string>
     <string name="restart">再起動</string>
 </resources>

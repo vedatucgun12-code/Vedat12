@@ -19,7 +19,7 @@
     <string name="no_limit">Fără limită</string>
     <string name="auto_highest_video_quality">Selectează automat calitatea video maximă</string>
     <string name="youtube_player_controls">Folosește comenzile YouTube pe tot ecranul</string>
-    <string name="youtube_player_controls_sub">Înlocuiește comenzile Fermata cu bara de progres, subtitrări, setări și derulare prin atingere dublă.</string>
+    <string name="youtube_player_controls_sub">Înlocuiește comenzile Vedat cu bara de progres, subtitrări, setări și derulare prin atingere dublă.</string>
     <string name="sponsorblock_sub">Sari peste segmentele marcate de comunitate pe YouTube.</string>
     <string name="sponsorblock_enable">Activează SponsorBlock</string>
     <string name="sponsorblock_enable_sub">Preia segmentele videoclipului curent de pe sponsor.ajay.app.</string>
@@ -34,7 +34,7 @@
     <string name="sponsorblock_cat_filler">Umplutură</string>
     <string name="sponsorblock_cat_filler_sub">Categorie cu criterii largi, dezactivată implicit.</string>
     <string name="youtube_pause_on_leave">Pune pe pauză la părăsirea ecranului</string>
-    <string name="youtube_pause_on_leave_sub">Pune redarea pe pauză când Fermata dispare de pe ecran și o reia la întoarcere. Dacă opțiunea este oprită, redarea continuă în fundal.</string>
+    <string name="youtube_pause_on_leave_sub">Pune redarea pe pauză când Vedat dispare de pe ecran și o reia la întoarcere. Dacă opțiunea este oprită, redarea continuă în fundal.</string>
     <string name="minutes_10">10 minute</string>
     <string name="minutes_30">30 de minute</string>
     <string name="hours_1">1 oră</string>

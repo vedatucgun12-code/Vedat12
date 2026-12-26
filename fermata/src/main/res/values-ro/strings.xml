@@ -358,16 +358,14 @@
     <string name="open_log">Deschide fișierul jurnal</string>
     <string name="unlock_phone_and_grant">Deblochează telefonul și acordă permisiunile solicitate.</string>
     <string name="screen_capture_rejected">Solicitare de capturare a ecranului respinsă.</string>
-    <string name="accessibility_dsc">Serviciul de accesibilitate este folosit de Fermata Mirror pentru a simula evenimentele ecranului tactil.</string>
+    <string name="accessibility_dsc">Serviciul de accesibilitate este folosit de Vedat Mirror pentru a simula evenimentele ecranului tactil.</string>
     <string name="media_projection_action_text">Începe acum</string>
 
     <string name="about">Despre</string>
-    <string name="about_html"><![CDATA[<H1 align="center">Fermata Media Player</H1>
-        <p>Fermata Media Player este un player audio și video gratis, open source  cu o interfață simplă și
-        intuitivă.</p>
-        <p><b>Author:</b> Andrey Pavlenko</p>
-        <p><b>Versiune:</b> %1$s (%2$d)</p>
-        <p><b>Pagina principală:</b> <a href="%3$s">%3$s</a></p>
+    <string name="about_html"><![CDATA[<H1 align="center">Vedat</H1>
+        <p><b>%1$s</b> (%2$d)</p>
+        <p>GPL-3.0. Fermata Media Player (Andrey Pavlenko)</p>
+        <p><a href="%3$s">%3$s</a></p>
         ]]></string>
 
     <string name="err_failed_to_play">Redare eșuată %s</string>
@@ -383,10 +381,10 @@
     <string name="nothing_to_resume">Nimic de reluat</string>
     <string name="resume_previous_app">Reia aplicația media precedentă</string>
     <string name="resume_previous_app_sub">La o cerere de redare fără conținut de reluat, de exemplu la pornirea Android Auto, reia aplicația folosită înainte de Fermata. Necesită acces la notificări.</string>
-    <string name="resume_previous_app_on_leave">Reia aplicația precedentă la ieșirea din Fermata în mașină</string>
+    <string name="resume_previous_app_on_leave">Reia aplicația precedentă la ieșirea din Vedat în mașină</string>
     <string name="resume_previous_app_on_leave_sub">La închiderea ecranului auto fără conținut rămas, reia aplicația precedentă dacă este pe pauză. Necesită opțiunea de mai sus.</string>
     <string name="notification_access">Acces la notificări</string>
-    <string name="notification_access_sub">Permite controlul altor sesiuni media. Activează doar comutatorul principal și lasă toate tipurile de notificări dezactivate. Fermata nu citește notificări. Dacă opțiunea este blocată, permite setările restricționate din informațiile aplicației (⋮) sau folosește ADB.</string>
+    <string name="notification_access_sub">Permite controlul altor sesiuni media. Activează doar comutatorul principal și lasă toate tipurile de notificări dezactivate. Vedat nu citește notificări. Dacă opțiunea este blocată, permite setările restricționate din informațiile aplicației (⋮) sau folosește ADB.</string>
     <string name="restart">Repornește</string>
     <string name="action_prev_folder">Redă dosarul anterior</string>
     <string name="action_next_folder">Redă dosarul următor</string>
