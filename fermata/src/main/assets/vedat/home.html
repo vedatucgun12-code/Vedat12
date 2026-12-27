@@ -42,7 +42,23 @@ h3{font-size:16px;margin:14px 4px 0}
 #unused form{display:flex;gap:8px} #unused input{flex:1;min-width:0;background:var(--card);border-radius:18px;padding:0 14px;height:52px;user-select:text;-webkit-user-select:text}
 #unused .round.main{width:52px;height:52px;display:flex;align-items:center;justify-content:center}
 #gmap{flex:1;border:2px solid var(--accent);border-radius:20px;width:100%}
-body.page #speed{display:none}
+body.page #speed,body.bigspeed #speed{display:none}
+#player{display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+#player:not(.st-queue) #queue{display:none} #player:not(.st-queue):not(.st-plain) #disc{display:none}
+#player.st-plain .ctl,#player.st-plain #disc{display:none}
+.stage{position:relative;height:150px;margin-bottom:8px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 60%,#4a382e,#0b0b0c 75%)}
+.stage .num{position:absolute;left:0;right:0;top:50%;transform:translateY(-42%);text-align:center;font-size:12px;color:var(--muted);text-shadow:0 1px 6px #000} .stage .num b{display:block;font-size:42px;color:#fff;line-height:1.05} .stage .num span{font-size:20px;color:#fff;font-weight:800}
+.gauge{display:block;height:100%;margin:auto} .arc{transition:stroke-dasharray .6s}
+.waves{position:absolute;left:0;top:0;width:200%;height:100%} .waves g{animation:flow var(--wind,4s) linear infinite} @keyframes flow{to{transform:translateX(-200px)}}
+.rain u{position:absolute;top:-20px;width:2px;height:16px;border-radius:2px;background:#fff6;animation:fall 1.6s linear infinite} @keyframes fall{to{transform:translateY(200px)}}
+.stage.mini{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px} .mini .cover{width:104px;height:104px;border-radius:20px;overflow:hidden;background:#4a382e;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:44px} .mini .track{width:70%;height:5px;border-radius:4px;background:#ffffff40} .mini .track i{display:block;height:100%;width:30%;background:var(--accent);border-radius:4px}
+.bars{display:none;align-items:flex-end;justify-content:center;gap:3px;height:22px;margin:6px 0 2px} .on .bars{display:flex} .bars u{width:5px;height:100%;border-radius:3px;background:linear-gradient(#e8b796,#c4714a);transform-origin:bottom;animation:beat .8s ease-in-out infinite alternate} @keyframes beat{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+#np.on .cover{animation:pulse 1.2s ease-in-out infinite alternate} @keyframes pulse{from{box-shadow:0 0 0 0 #e8b79600}to{box-shadow:0 0 0 12px #e8b79633}}
+#styles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px} #styles>button{background:var(--card);border:3px solid transparent;border-radius:24px;padding:6px 6px 10px;text-align:left;min-width:0} #styles>button.on{border-color:var(--accent)} #styles>button>b{display:block;margin:8px 4px 0;font-size:15px} #styles>button.on>b{color:var(--accent)} #styles>button>small{display:block;margin:0 4px;color:var(--muted);font-size:12px}
+.prev{height:110px;border-radius:18px;overflow:hidden;background:#0b0b0c;pointer-events:none} .prev .stage{height:110px;margin:0} .prev .num b{font-size:28px} .prev .mini .cover{width:66px;height:66px;font-size:28px}
+.p-queue,.p-plain{display:flex;align-items:center;justify-content:center;gap:12px} .p-queue .cover{width:66px;height:66px;border-radius:14px;background:#a97b62;color:#17110d;display:flex;align-items:center;justify-content:center;font-size:30px} .lines i{display:block;width:60px;height:8px;border-radius:4px;background:#8a8a8e;margin:10px 0}
+.hint{color:var(--muted);font-size:13px;margin:10px 4px} #cal>b{display:block;margin:6px 4px} #calv{width:auto!important;border-radius:16px!important;background:var(--accent)!important;color:var(--ink)!important;font-size:16px!important;padding:0 14px;font-weight:800}
+@media (min-width:640px){#styles{grid-template-columns:repeat(3,1fr)} #player:not(.st-queue):not(.st-plain){display:grid;grid-template-columns:1.2fr 1fr;align-items:center;column-gap:14px} #player:not(.st-queue):not(.st-plain) #hero{grid-row:span 3} .stage{margin:0}}
 #cards{grid-auto-rows:minmax(var(--tile,126px),auto)!important}
 #player{height:100%}
 #np{text-align:center;background:linear-gradient(#2a201a,#141416);border-radius:28px;padding:14px;margin-bottom:10px} #np .cover{width:120px;height:120px;margin:0 auto 8px;border-radius:26px;overflow:hidden;background:#4a382e;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:48px} .cover img{width:100%;height:100%;object-fit:cover}
@@ -103,9 +119,11 @@ body.sub #speed.bl,body.sub #speed.br{bottom:96px}
 <header><b>VEDAT</b><div id="now"><div id="clock">--:--</div><div id="date"></div></div></header>
 <div id="cards">
  <div class="card" data-id="player" data-name="Müzik çalar">
-<div id="player">
+<div id="player" class="st-queue">
+ <div id="hero"></div>
  <div class="head"><div id="disc"></div><a id="song" href="#music"><small id="mstate">MÜZİK</small><b id="mtitle">Müzik seçin</b><span id="mfolder">Telefondaki müzikler için dokunun</span></a></div>
  <div class="ctl"><button class="round" data-cmd="prev" aria-label="Önceki">⏮</button><button class="round main" data-cmd="play" id="mplay" aria-label="Çal veya durdur">▶</button><button class="round" data-cmd="next" aria-label="Sonraki">⏭</button></div>
+ <div class="bars"></div>
  <div id="queue"></div>
 </div>
  </div>
@@ -137,6 +155,7 @@ body.sub #speed.bl,body.sub #speed.br{bottom:96px}
  <div id="stage" class="hide"><img id="slogo" alt=""><div><b id="sname">Kanal seçin</b><small>Listeden bir kanala dokunun</small></div><button id="watch">▶ İzle</button></div>
  <div id="np" class="hide">
   <div class="cover" id="npart">♫</div>
+  <div class="bars"></div>
   <b id="nptitle">Bir şarkı seçin</b><small id="npartist"></small>
   <div class="seek"><span id="nppos">0:00</span><input type="range" id="npseek" min="0" max="1000" value="0" aria-label="Şarkıda ilerle"><span id="npdur">0:00</span></div>
   <div class="ctl"><button class="round" data-cmd="prev" aria-label="Önceki">⏮</button><button class="round main" data-cmd="play" id="npplay" aria-label="Çal veya durdur">▶</button><button class="round" data-cmd="next" aria-label="Sonraki">⏭</button></div>
@@ -151,12 +170,20 @@ body.sub #speed.bl,body.sub #speed.br{bottom:96px}
  <div class="top"><h2>Ayarlar</h2><a class="round" href="#" aria-label="Kapat">✕</a></div>
  <div id="preview"><div id="mock"><u></u><u></u><u></u><u></u></div><button class="btn" id="arrange">Parmakla yerleştir</button></div>
  <h4>EKRAN</h4>
+ <a class="opt" href="#homestyle"><i>⌂</i><span>Ana sayfa<small id="stylename"></small></span><em>›</em></a>
  <div class="opt"><i>▭</i><span>Alt menü boyutu<small id="navv">%145</small></span><button data-nav="-1">−</button><button data-nav="1">+</button></div>
  <div class="opt"><i>▦</i><span>Kart boyutu<small id="tilev"></small></span><button data-tile="-1">−</button><button data-tile="1">+</button></div>
  <h4>TELEVİZYON</h4>
  <a class="opt" href="vedat://tv"><i>▭</i><span>TV listelerim<small>Kanal listesi ekle</small></span><em>›</em></a>
  <h4>DİĞER</h4>
  <a class="opt" href="vedat://settings"><i>⚙</i><span>Tüm ayarlar<small>Renk, araba ekranı, ses</small></span><em>›</em></a>
+</div>
+<div id="stylepage" class="hide">
+ <div class="top"><a class="round" href="#settings" aria-label="Geri">‹</a><h2>Ana sayfa</h2><a class="round" href="#" aria-label="Kapat">✕</a></div>
+ <div id="styles"></div>
+ <button class="btn" id="arrange2">Parmakla yerleştir</button>
+ <p class="hint">Kartları taşıyabilir, büyütüp küçültebilir veya gizleyebilirsiniz.</p>
+ <div id="cal"><b>Hız göstergesi</b><div class="opt"><span>Arabanın göstergesine uydur</span><button id="calm">−</button><button id="calv">GPS</button><button id="calp">+</button></div></div>
 </div>
 <div id="speed" class="tc"><b id="kmh">--</b>km/sa</div>
 <audio id="audio"></audio>
@@ -170,15 +197,21 @@ function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 /* clock */
 function tick(){var d=new Date();
  $('clock').textContent=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
- $('date').textContent=d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'})}
+ $('date').textContent=d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'});
+ all('.clk').forEach(function(e){e.textContent=$('clock').textContent})}
 tick();setInterval(tick,10000);
 
+var cal=load('cal',0),raw=0;
+function showSpeed(v){raw=v;var x=v>0?Math.max(0,v+cal):0;$('kmh').textContent=x;
+ all('.spd').forEach(function(e){e.textContent=x});
+ all('.arc').forEach(function(a){a.style.strokeDasharray=Math.min(1,x/180)*212+' 400'});
+ document.documentElement.style.setProperty('--wind',Math.max(.8,4-x/35)+'s')}
 /* GPS is only used for the speed circle and to open the map at the car */
 var pos=null,watch=null;
 function gps(on){
  if(!navigator.geolocation)return;
  if(on&&watch===null)watch=navigator.geolocation.watchPosition(function(p){
-  pos=p.coords;var v=String(Math.round((pos.speed||0)*3.6));if($('kmh').textContent!==v)$('kmh').textContent=v
+  pos=p.coords;showSpeed(Math.round((pos.speed||0)*3.6))
  },function(){$('kmh').textContent='--'},{enableHighAccuracy:true,maximumAge:3000});
  else if(!on&&watch!==null){navigator.geolocation.clearWatch(watch);watch=null}}
 addEventListener('visibilitychange',function(){gps(!document.hidden&&cfg.speed)});
@@ -212,6 +245,34 @@ all('.rprev').forEach(function(b){b.onclick=function(){step(-1)}});all('.rnext')
 all('.rplay').forEach(function(b){b.onclick=function(){if(!audio.paused)audio.pause();else if(cur)play(cur);else location.hash='radio'}});
 $('q').oninput=list;names();
 
+/* home page styles */
+var STYLES=[['queue','Çalan ve sıradakiler','Kapak ve sonraki üç'],['mini','Mini oynatıcı','Büyük kapak ve ilerleme'],['dial','Kadran','GPS hız kadranı'],['wind','Rüzgâr','Dalgalı hız ekranı'],['rain','Yağmurlu cam','Yağmur, saat ve hız'],['plain','Boş','Sade ana sayfa']];
+var style=load('style','queue');
+function dial(){var t='';for(var i=0;i<=10;i++){var a=(135+i*27)*Math.PI/180;t+='<path d="M'+(60+38*Math.cos(a))+' '+(60+38*Math.sin(a))+'L'+(60+33*Math.cos(a))+' '+(60+33*Math.sin(a))+'"/>'}
+ return '<svg class="gauge" viewBox="0 0 120 104"><g stroke="#8a8a8e" stroke-width="1.5">'+t+'</g><path d="M28.2 91.8A45 45 0 1 1 91.8 91.8" fill="none" stroke="#343438" stroke-width="7" stroke-linecap="round"/><path class="arc" d="M28.2 91.8A45 45 0 1 1 91.8 91.8" fill="none" stroke="#e8b796" stroke-width="7" stroke-linecap="round" style="stroke-dasharray:0 400"/></svg>'}
+function waves(){var t='';for(var i=-3;i<=3;i++){if(!i)continue;var y=60+i*9,m=60+i*19;
+ t+='<path d="M-200 '+y+'C-150 '+y+' -130 '+m+' -100 '+m+'S-50 '+y+' 0 '+y+'S70 '+m+' 100 '+m+'S150 '+y+' 200 '+y+'S270 '+m+' 300 '+m+'S350 '+y+' 400 '+y+'" stroke="'+(i%2?'#e8b796':'#c4714a')+'"/>'}
+ return '<svg class="waves" viewBox="0 0 200 120" preserveAspectRatio="none"><g fill="none" stroke-width="1.6" opacity=".85">'+t+'</g></svg>'}
+function drops(){var t='';for(var i=0;i<26;i++)t+='<u style="left:'+(i*37%100)+'%;animation-delay:-'+(i*13%20)/10+'s;animation-duration:'+(1.4+i%5*.25)+'s"></u>';return t}
+function artwork(st){
+ if(st==='dial')return '<div class="stage">'+dial()+'<div class="num"><b class="spd">0</b>km/sa</div></div>';
+ if(st==='wind')return '<div class="stage">'+waves()+'<div class="num"><b class="spd">0</b>km/sa</div></div>';
+ if(st==='rain')return '<div class="stage rain">'+drops()+'<div class="num"><b class="clk">--:--</b><span class="spd">0</span> km/sa</div></div>';
+ if(st==='mini')return '<div class="stage mini"><div class="cover heroart">♫</div><div class="track"><i></i></div></div>';
+ return ''}
+function applyStyle(){document.body.classList.toggle('bigspeed',['dial','wind','rain'].indexOf(style)>=0);$('player').className='st-'+style+($('player').classList.contains('on')?' on':'');$('hero').innerHTML=artwork(style);showSpeed(raw);tick();cover();
+ $('stylename').textContent=STYLES.find(function(x){return x[0]===style})[1];
+ all('#styles button').forEach(function(b){b.classList.toggle('on',b.dataset.st===style)})}
+STYLES.forEach(function(x){var b=document.createElement('button'),v=document.createElement('div'),n=document.createElement('b'),d=document.createElement('small');
+ b.dataset.st=x[0];v.className='prev p-'+x[0];
+ v.innerHTML=x[0]==='queue'?'<div class="cover">◉</div><div class="lines"><i></i><i></i><i></i></div>':x[0]==='plain'?'<div class="lines"><i></i><i></i></div>':artwork(x[0]);
+ n.textContent=x[1];d.textContent=x[2];b.append(v,n,d);b.onclick=function(){style=x[0];save('style',style);applyStyle()};$('styles').appendChild(b)});
+document.querySelectorAll('.bars').forEach(function(e){for(var i=0;i<24;i++){var u=document.createElement('u');u.style.animationDelay='-'+(i*7%12)/10+'s';u.style.animationDuration=(.6+i%5*.13)+'s';e.appendChild(u)}});
+function showCal(){$('calv').textContent=cal?(cal>0?'+':'')+cal:'GPS';showSpeed(raw)}
+$('calm').onclick=function(){cal=Math.max(-15,cal-1);save('cal',cal);showCal()};
+$('calp').onclick=function(){cal=Math.min(15,cal+1);save('cal',cal);showCal()};
+$('calv').onclick=function(){cal=0;save('cal',cal);showCal()};
+
 /* music player: the app sends its state when asked */
 var outbox=[],sending=false;
 function pump(){if(!outbox.length){sending=false;return}sending=true;location.href='vedat://'+outbox.shift();setTimeout(pump,120)}
@@ -234,7 +295,7 @@ var kind='',tab='music',data={},info={music:{},video:{}},group='Tümü',favt=loa
 var titles={music:'Müziklerim',video:'Videolar',tv:'TV'};
 function time(ms){var t=Math.floor((ms||0)/1000),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=t%60;return(h?h+':'+(m<10?'0':''):'')+m+':'+(x<10?'0':'')+x}
 function clean(t){return t.replace(/\.(mp3|m4a|flac|ogg|wav|aac|opus|mp4|mkv|webm|avi|3gp)$/i,'')}
-function vedatList(k,l){data[k]=l;info[k]={};if(k===kind)draw()}
+function vedatList(k,l){data[k]=l;info[k]={};if(k===kind)draw();if(k==='music'){asked={};cover()}}
 function vedatInfo(k,i,o){info[k][i]=o;if(k!==kind)return;var r=$('items').querySelector('[data-i="'+i+'"]');if(r)fill(r,k,i);if(data[k][i]&&data[k][i].t===playing)cover()}
 function fill(r,k,i){var o=info[k][i];if(!o)return;var x=data[k][i];
  if(o.p){var img=new Image();img.src=o.p;var ic=r.querySelector('i');ic.textContent='';ic.appendChild(img)}
@@ -242,13 +303,21 @@ function fill(r,k,i){var o=info[k][i];if(!o)return;var x=data[k][i];
 var asked={},want=[],wantKind='',wantTimer=0;
 var seen=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;seen.unobserve(e.target);var i=+e.target.dataset.i;if(!info[kind]||info[kind][i])return;want.push(i);wantKind=kind;
  clearTimeout(wantTimer);wantTimer=setTimeout(function(){send('info?k='+wantKind+'&i='+want.splice(0,20).join(','));want=[]},200)})}):null;
-function cover(){var l=data.music||[],c=$('npart'),x=l.find(function(y){return y.t===playing}),o=x&&info.music[x.i];
+function cover(){
+ if(typeof data==='undefined')return;
+ var l=data.music||[],x=l.find(function(y){return y.t===playing}),o=x&&info.music[x.i];
  $('npartist').textContent=o&&o.a?o.a:(x?x.f:'');
- if(o&&o.p){if(c.dataset.p!==o.p){c.dataset.p=o.p;c.textContent='';var img=new Image();img.src=o.p;c.appendChild(img)}}else{c.dataset.p='';c.textContent='♫';if(x&&!o&&!asked[x.i]){asked[x.i]=1;send('info?k=music&i='+x.i)}}}
+ if(x&&!o&&!asked[x.i]){asked[x.i]=1;send('info?k=music&i='+x.i)}
+ all('#npart,#hero .heroart').forEach(function(c){
+  if(o&&o.p){if(c.dataset.p!==o.p){c.dataset.p=o.p;c.textContent='';var img=new Image();img.src=o.p;c.appendChild(img)}}else{c.dataset.p='';c.textContent='♫'}})}
+var listAsked=false;
 function nowPlaying(o){
  var changed=playing!==(o.title||'');playing=o.title||'';dur=o.dur||0;
  $('nptitle').textContent=o.title?clean(o.title):'Bir şarkı seçin';$('npplay').textContent=o.playing?'⏸':'▶';
  $('nppos').textContent=time(o.pos);$('npdur').textContent=time(dur);if(!seeking)$('npseek').value=dur?Math.round(o.pos*1000/dur):0;
+ $('np').classList.toggle('on',o.playing);
+ if(o.title&&!data.music&&!listAsked){listAsked=true;send('list?k=music')}
+ all('.track i').forEach(function(e){e.style.width=(dur?o.pos*100/dur:0)+'%'});
  cover();if(changed&&kind==='music')draw()}
 $('npseek').oninput=function(){seeking=true;$('nppos').textContent=time(this.value*dur/1000)};
 $('npseek').onchange=function(){if(dur)send('seek?p='+Math.round(this.value*dur/1000));seeking=false;setTimeout(ask,600)};
@@ -292,12 +361,12 @@ function tileSize(d){tile=Math.max(78,Math.min(190,tile+d*16));save('tile',tile)
 tileSize(0);
 all('[data-tile]').forEach(function(b){b.onclick=function(){tileSize(+b.dataset.tile)}});
 all('[data-nav]').forEach(function(b){b.onclick=function(){send('navsize?d='+b.dataset.nav);setTimeout(ask,500)}});
-$('arrange').onclick=function(){location.hash='';setTimeout(function(){setEdit(true)},50)};
+$('arrange').onclick=$('arrange2').onclick=function(){location.hash='';setTimeout(function(){setEdit(true)},50)};
 
 /* pages */
-function route(){var h=location.hash,r=h==='#radio',set=h==='#settings',k={'#music':'music','#videos':'video','#tv':'tv'}[h];
- $('radio').classList.toggle('hide',!r);$('listpage').classList.toggle('hide',!k);$('setpage').classList.toggle('hide',!set);$('home').classList.toggle('hide',!!(r||k||set));
- document.body.classList.toggle('sub',r);document.body.classList.toggle('page',!!(k||set));
+function route(){var h=location.hash,r=h==='#radio',set=h==='#settings',sty=h==='#homestyle',k={'#music':'music','#videos':'video','#tv':'tv'}[h];
+ $('radio').classList.toggle('hide',!r);$('listpage').classList.toggle('hide',!k);$('setpage').classList.toggle('hide',!set);$('stylepage').classList.toggle('hide',!sty);$('home').classList.toggle('hide',!!(r||k||set||sty));
+ document.body.classList.toggle('sub',r);document.body.classList.toggle('page',!!(k||set||sty));
  if(r){need();list()}
  if(k)openList(k);
  scrollTo(0,0);ask()}
@@ -345,5 +414,5 @@ all('.card').forEach(function(c){
  t.onpointerup=t.onpointercancel=function(){if(!mode)return;mode=null;c.classList.remove('drag');save('cfg3',cfg)}});
 addEventListener('resize',apply);
 apply();gps(cfg.speed);
-route();need();
+applyStyle();showCal();route();need();
 </script></body></html>
