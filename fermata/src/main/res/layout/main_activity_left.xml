@@ -11,7 +11,11 @@
     <me.aap.fermata.ui.view.FermataNavBarView
         android:id="@+id/nav_bar"
         android:background="@drawable/vedat_bar_bg"
-        android:padding="6dp"
+        android:padding="4dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="4dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
         android:layout_width="wrap_content"
         android:layout_height="0dp"
         app:labelVisibilityMode="unlabeled"

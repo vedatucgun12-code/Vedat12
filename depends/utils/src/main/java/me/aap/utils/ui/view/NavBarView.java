@@ -101,7 +101,7 @@ public class NavBarView extends LinearLayoutCompat implements ActivityListener {
 			lp.height = s;
 		} else {
 			lp.width = s;
-			lp.height = MATCH_PARENT;
+			if (lp.height != 0) lp.height = MATCH_PARENT;
 		}
 
 		setLayoutParams(lp);

@@ -37,6 +37,7 @@ import me.aap.fermata.ui.view.BodyLayout;
 import me.aap.fermata.ui.view.VedatTheme;
 import me.aap.utils.async.Completed;
 import me.aap.utils.log.Log;
+import me.aap.utils.ui.view.NavBarView;
 
 /**
  * Commands of the Vedat home screen (vedat:// links). Only the home page may use them.
@@ -118,6 +119,12 @@ class VedatBridge {
 						MainActivityPrefs.NAV_BAR_SIZE_AA : MainActivityPrefs.NAV_BAR_SIZE;
 				float size = a.getPrefs().getFloatPref(pref) + 0.15f * number(uri.getQueryParameter("d"), 0);
 				a.getPrefs().applyFloatPref(pref, Math.max(1f, Math.min(2.2f, size)));
+			}
+			case "navpos" -> {
+				var pref = (AUTO && "car".equals(uri.getQueryParameter("s"))) ?
+						MainActivityPrefs.NAV_BAR_POS_AA : MainActivityPrefs.NAV_BAR_POS;
+				a.getPrefs().applyIntPref(pref, "bottom".equals(uri.getQueryParameter("p")) ?
+						NavBarView.POSITION_BOTTOM : NavBarView.POSITION_LEFT);
 			}
 			case "color" -> {
 				String c = uri.getQueryParameter("c");
@@ -295,6 +302,8 @@ class VedatBridge {
 			JSONObject o = new JSONObject();
 			JSONArray queue = new JSONArray();
 			o.put("car", a.isCarActivity())
+					.put("posPhone", a.getPrefs().getIntPref(MainActivityPrefs.NAV_BAR_POS) == NavBarView.POSITION_BOTTOM ? "bottom" : "left")
+					.put("posCar", AUTO && (a.getPrefs().getIntPref(MainActivityPrefs.NAV_BAR_POS_AA) == NavBarView.POSITION_BOTTOM) ? "bottom" : "left")
 					.put("navPhone", Math.round(100 * a.getPrefs().getFloatPref(MainActivityPrefs.NAV_BAR_SIZE)))
 					.put("navCar", AUTO ? Math.round(100 * a.getPrefs().getFloatPref(MainActivityPrefs.NAV_BAR_SIZE_AA)) : 0)
 					.put("nav", Math.round(a.getNavBarSize() * 100));
