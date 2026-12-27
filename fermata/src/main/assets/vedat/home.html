@@ -38,11 +38,22 @@ h3{font-size:16px;margin:14px 4px 0}
 #player .ctl{justify-content:center;gap:22px;margin-top:10px}
 .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card2);border-radius:16px;padding:8px 12px 8px 8px;margin-top:8px}
 .row i{width:40px;height:40px;flex:none;border-radius:12px;background:#4a382e;color:var(--accent);display:flex;align-items:center;justify-content:center;font-style:normal} .row span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mappage{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;padding:8px;gap:8px}
-#mappage form{display:flex;gap:8px} #mappage input{flex:1;min-width:0;background:var(--card);border-radius:18px;padding:0 14px;height:52px;user-select:text;-webkit-user-select:text}
-#mappage .round.main{width:52px;height:52px;display:flex;align-items:center;justify-content:center}
+#unused{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;padding:8px;gap:8px}
+#unused form{display:flex;gap:8px} #unused input{flex:1;min-width:0;background:var(--card);border-radius:18px;padding:0 14px;height:52px;user-select:text;-webkit-user-select:text}
+#unused .round.main{width:52px;height:52px;display:flex;align-items:center;justify-content:center}
 #gmap{flex:1;border:2px solid var(--accent);border-radius:20px;width:100%}
 body.page #speed{display:none}
+#player{padding:10px 12px!important;border-radius:22px!important} #disc{width:58px!important;height:58px!important} #song b{font-size:18px!important}
+#player .ctl{margin-top:6px!important;gap:18px!important} #player .round{width:42px;height:42px;font-size:15px} #player .round.main{width:52px;height:52px}
+#queue .row{margin-top:6px;padding:5px 10px 5px 5px;font-size:14px;border-radius:12px} #queue .row i{width:30px;height:30px;border-radius:9px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px} .top h2{flex:1;margin:0!important} .top .round{display:flex;align-items:center;justify-content:center;font-size:24px;width:46px;height:46px;background:var(--card2)}
+#stage{display:flex;align-items:center;gap:12px;border:2px solid var(--accent);border-radius:24px;background:#000;padding:16px;min-height:130px;margin-bottom:10px} #stage img{width:56px;height:56px;object-fit:contain;border-radius:12px;background:var(--card)} #stage img:not([src]),#stage img[src=""]{display:none} #stage div{flex:1;min-width:0} #stage b{display:block;font-size:20px} #stage small{color:var(--muted)} #watch{background:var(--accent);color:var(--ink);border-radius:18px;padding:12px 18px;font-weight:800}
+#lq{width:100%;background:var(--card);border-radius:22px;padding:13px 16px;user-select:text;-webkit-user-select:text}
+#chips{display:flex;gap:8px;overflow-x:auto;margin-top:8px} #chips button{flex:none;background:var(--card);border-radius:16px;padding:10px 16px} #chips button.on{background:var(--accent);color:var(--ink)}
+#items{padding-bottom:20px} .row .open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left} .row .open small{display:block;color:var(--muted);font-size:12px} .row i img{width:100%;height:100%;object-fit:contain} .row.on{background:#4a382e} .star{color:var(--accent);font-size:22px;padding:8px}
+#mock{grid-template-columns:22px 1fr 1fr!important;grid-template-rows:1fr 20px!important} #mock u{background:#2a2a2d;border-radius:10px;text-decoration:none} #mock u:first-child{grid-row:span 2} #mock u:nth-child(3){background:#e8b796} #mock u:last-child{grid-column:span 2}
+h4{color:var(--accent);font-size:12px;letter-spacing:3px;margin:16px 4px 8px} .opt i{width:40px;height:40px;flex:none;border-radius:12px;background:#4a382e;color:var(--accent);display:flex;align-items:center;justify-content:center;font-style:normal} .opt em{font-style:normal;font-size:22px}
+.erow{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:14px;padding:6px;margin-top:6px} .erow i{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--accent);touch-action:none;font-size:20px} .erow span{flex:1} .erow button{padding:10px 12px;border-radius:12px;background:var(--card);font-size:13px} .erow button.on{background:var(--accent);color:var(--ink)} .erow.drag{outline:2px solid var(--accent)}
 .btn{display:block;width:100%;text-align:center;background:var(--accent);color:var(--ink);border-radius:26px;padding:14px;font-weight:800}
 #setpage h2{margin:4px 4px 10px} #preview{background:var(--card);border-radius:24px;padding:14px;margin-bottom:12px}
 #mock{height:110px;border-radius:16px;background:#0b0b0c;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 16px;gap:8px;padding:10px;margin-bottom:12px} #mock i{background:#2a2a2d;border-radius:10px} #mock i:nth-child(2){background:#e8b796} #mock i:last-child{grid-column:span 2;border-radius:8px}
@@ -78,7 +89,7 @@ body.sub #speed.bl,body.sub #speed.br{bottom:96px}
 <div id="home">
 <header><b>VEDAT</b><div id="now"><div id="clock">--:--</div><div id="date"></div></div></header>
 <div id="player">
- <div class="head"><div id="disc"></div><a id="song" href="vedat://media"><small id="mstate">MÜZİK</small><b id="mtitle">Müzik seçin</b><span id="mfolder">Telefondaki müzikler için dokunun</span></a></div>
+ <div class="head"><div id="disc"></div><a id="song" href="#music"><small id="mstate">MÜZİK</small><b id="mtitle">Müzik seçin</b><span id="mfolder">Telefondaki müzikler için dokunun</span></a></div>
  <div class="ctl"><button class="round" data-cmd="prev" aria-label="Önceki">⏮</button><button class="round main" data-cmd="play" id="mplay" aria-label="Çal veya durdur">▶</button><button class="round" data-cmd="next" aria-label="Sonraki">⏭</button></div>
  <div id="queue"></div>
 </div>
@@ -86,19 +97,17 @@ body.sub #speed.bl,body.sub #speed.br{bottom:96px}
 <div id="cards">
  <div class="card" data-id="youtube" data-name="YouTube"><a class="tile" href="https://m.youtube.com"><svg class="art" viewBox="0 0 112 92"><rect x="14" y="14" width="80" height="54" rx="10" fill="#4a382e"/><rect x="22" y="22" width="64" height="38" rx="6" fill="#0b0b0c"/><path d="M47 31v20l18-10z" fill="#e8b796"/><rect x="30" y="74" width="48" height="6" rx="3" fill="#55555a"/></svg><i>▶</i><span><small>Video</small><b>YouTube</b></span></a></div>
  <div class="card" data-id="music" data-name="Müzik"><a class="tile" href="https://music.youtube.com"><svg class="art" viewBox="0 0 112 92"><circle cx="56" cy="46" r="40" fill="#000" stroke="#55555a" stroke-width="2"/><circle cx="56" cy="46" r="30" fill="none" stroke="#343438" stroke-width="2"/><circle cx="56" cy="46" r="22" fill="none" stroke="#343438" stroke-width="2"/><circle cx="56" cy="46" r="13" fill="#e8b796"/><circle cx="56" cy="46" r="3" fill="#0b0b0c"/><path d="M96 8L74 34" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><i>♫</i><span><small>YouTube Music</small><b>Müzik</b></span></a></div>
- <div class="card" data-id="media" data-name="Telefon medya"><a class="tile" href="vedat://media"><svg class="art" viewBox="0 0 112 92"><g transform="rotate(-10 56 46)"><rect x="6" y="18" width="100" height="56" rx="6" fill="#4a382e"/><path d="M12 24h88" stroke="#0b0b0c" stroke-width="6" stroke-dasharray="7 6"/><path d="M12 68h88" stroke="#0b0b0c" stroke-width="6" stroke-dasharray="7 6"/><rect x="14" y="32" width="26" height="28" fill="#e8b796"/><rect x="44" y="32" width="26" height="28" fill="#f4e4d6"/><rect x="74" y="32" width="26" height="28" fill="#e8b796"/></g></svg><i>▤</i><span><small>Telefon</small><b>Medya</b></span></a></div>
+ <div class="card" data-id="media" data-name="Telefon medya"><a class="tile" href="#videos"><svg class="art" viewBox="0 0 112 92"><g transform="rotate(-10 56 46)"><rect x="6" y="18" width="100" height="56" rx="6" fill="#4a382e"/><path d="M12 24h88" stroke="#0b0b0c" stroke-width="6" stroke-dasharray="7 6"/><path d="M12 68h88" stroke="#0b0b0c" stroke-width="6" stroke-dasharray="7 6"/><rect x="14" y="32" width="26" height="28" fill="#e8b796"/><rect x="44" y="32" width="26" height="28" fill="#f4e4d6"/><rect x="74" y="32" width="26" height="28" fill="#e8b796"/></g></svg><i>▤</i><span><small>Telefon</small><b>Video</b></span></a></div>
  <div class="card" data-id="radio" data-name="İnternet radyo"><a class="tile" href="#radio"><svg class="art" viewBox="0 0 112 92"><path d="M36 26L84 4" stroke="#e8b796" stroke-width="3"/><rect x="14" y="26" width="86" height="52" rx="10" fill="#4a382e"/><circle cx="36" cy="52" r="16" fill="#0b0b0c"/><circle cx="36" cy="52" r="7" fill="#55555a"/><rect x="58" y="34" width="34" height="14" rx="3" fill="#f4e4d6"/><path d="M76 34v14" stroke="#d0402f" stroke-width="3"/><circle cx="65" cy="63" r="6" fill="#e8b796"/><circle cx="85" cy="63" r="6" fill="#e8b796"/></svg><i>◉</i><span><small>İnternet</small><b>Radyo</b></span></a></div>
- <div class="card" data-id="tv" data-name="TV"><a class="tile" href="vedat://tv"><svg class="art" viewBox="0 0 112 92"><path d="M40 6l16 16L76 4" stroke="#e8b796" stroke-width="3" fill="none"/><rect x="14" y="22" width="86" height="58" rx="12" fill="#4a382e"/><rect x="22" y="30" width="56" height="42" rx="8" fill="#0b0b0c"/><path d="M28 62l16-20M36 66l10-12" stroke="#55555a" stroke-width="3"/><circle cx="89" cy="40" r="5" fill="#e8b796"/><circle cx="89" cy="58" r="5" fill="#e8b796"/></svg><i>▭</i><span><small>Kanallar</small><b>TV</b></span></a></div>
- <div class="card" data-id="map" data-name="Harita"><a class="tile" href="#map"><svg class="art" viewBox="0 0 112 92"><path d="M20 90L52 20h16L104 90z" fill="#343438"/><path d="M60 26v64" stroke="#fff" stroke-width="3" stroke-dasharray="9 8"/><path d="M76 4a18 18 0 0 1 18 18c0 12-18 30-18 30S58 34 58 22A18 18 0 0 1 76 4z" fill="#e8b796"/><circle cx="76" cy="22" r="6" fill="#17110d"/></svg><i>➤</i><span><small>Google</small><b>Haritalar</b></span></a></div>
+ <div class="card" data-id="tv" data-name="TV"><a class="tile" href="#tv"><svg class="art" viewBox="0 0 112 92"><path d="M40 6l16 16L76 4" stroke="#e8b796" stroke-width="3" fill="none"/><rect x="14" y="22" width="86" height="58" rx="12" fill="#4a382e"/><rect x="22" y="30" width="56" height="42" rx="8" fill="#0b0b0c"/><path d="M28 62l16-20M36 66l10-12" stroke="#55555a" stroke-width="3"/><circle cx="89" cy="40" r="5" fill="#e8b796"/><circle cx="89" cy="58" r="5" fill="#e8b796"/></svg><i>▭</i><span><small>Kanallar</small><b>TV</b></span></a></div>
  <div class="card" data-id="web" data-name="İnternet"><a class="tile" href="https://www.google.com"><svg class="art" viewBox="0 0 112 92"><g fill="none" stroke="#e8b796" stroke-width="2.5"><circle cx="60" cy="44" r="36"/><ellipse cx="60" cy="44" rx="16" ry="36"/><path d="M24 44h72M29 26h62M29 62h62"/></g></svg><i>⌕</i><span><small>İnternet</small><b>Web</b></span></a></div>
  <div class="card" data-id="settings" data-name="Ayarlar"><a class="tile" href="vedat://settings"><i>⚙</i><span><small>Renk ve ekran</small><b>Ayarlar</b></span></a></div>
- <div class="card wide" data-id="near" data-name="Yakınımda"><div class="near"><a href="#map=benzin+istasyonu"><span>⛽</span>Benzin</a><a href="#map=otopark"><span>🅿️</span>Otopark</a><a href="#map=%C5%9Farj+istasyonu"><span>⚡</span>Şarj</a><a href="#map=kafe"><span>☕</span>Kafe</a><a href="#map=n%C3%B6bet%C3%A7i+eczane"><span>💊</span>Eczane</a></div></div>
 </div>
 <div id="panel" class="hide">
- <p>Kartları parmağınızla sürükleyip yerini değiştirin. Büyüklüğünü ve görünmesini kartın üstünden ayarlayın.</p>
+ <p>☰ işaretinden tutup sürükleyin. Büyük/küçük ve göster/gizle için düğmelere dokunun.</p>
+ <div id="rows"></div>
  <label>Hız göstergesi<input type="checkbox" id="spon"></label>
  <div class="corners"><button data-c="tc" style="grid-column:span 2">Üst orta</button><button data-c="tl">Sol üst</button><button data-c="tr">Sağ üst</button><button data-c="bl">Sol alt</button><button data-c="br">Sağ alt</button></div>
- <div id="hidden"></div>
 </div>
 <button id="edit">Ekranı düzenle</button>
 </div>
@@ -110,18 +119,24 @@ body.sub #speed.bl,body.sub #speed.br{bottom:96px}
  <div id="bar"><div><b class="rname">Kanal seçilmedi</b><small id="rstate">Hazır</small></div><button class="round rprev" aria-label="Önceki radyo">⏮</button><button class="round main rplay" aria-label="Çal veya durdur">▶</button><button class="round rnext" aria-label="Sonraki radyo">⏭</button></div>
 </div>
 
-<div id="mappage" class="hide">
- <form id="go"><a class="round main" href="#" aria-label="Geri">←</a><input id="dest" placeholder="Nereye gidiyoruz?" autocomplete="off"><button class="round main" aria-label="Ara">➤</button></form>
- <iframe id="gmap" title="Harita" allow="geolocation"></iframe>
- <button class="btn hide" id="voicenav">Sesli yol tarifi (Google Haritalar uygulaması)</button>
+<div id="listpage" class="hide">
+ <div class="top"><a class="round" href="#" aria-label="Geri">‹</a><h2 id="ltitle"></h2><button class="round" id="reload" aria-label="Listeyi yenile">⟳</button></div>
+ <div id="stage" class="hide"><img id="slogo" alt=""><div><b id="sname">Kanal seçin</b><small>Listeden bir kanala dokunun</small></div><button id="watch">▶ İzle</button></div>
+ <input id="lq" placeholder="Ara" autocomplete="off">
+ <div id="chips"></div>
+ <div id="items"></div>
+ <a class="btn hide" id="addlist" href="vedat://tv">Kanal listesi ekle</a>
 </div>
 <div id="setpage" class="hide">
- <h2>Ayarlar</h2>
- <div id="preview"><div id="mock"><i></i><i></i><i></i></div><button class="btn" id="arrange">Parmakla yerleştir</button></div>
- <div class="opt"><span>Alt menü boyutu<small id="navv">%145</small></span><button data-nav="-1">−</button><button data-nav="1">+</button></div>
- <div class="opt"><span>Kart boyutu<small id="tilev"></small></span><button data-tile="-1">−</button><button data-tile="1">+</button></div>
- <a class="opt" href="vedat://tv"><span>TV listelerim<small>Kanal listesi ekle veya aç</small></span>›</a>
- <a class="opt" href="vedat://settings"><span>Tüm ayarlar<small>Renk, ekran, ses</small></span>›</a>
+ <div class="top"><h2>Ayarlar</h2><a class="round" href="#" aria-label="Kapat">✕</a></div>
+ <div id="preview"><div id="mock"><u></u><u></u><u></u><u></u></div><button class="btn" id="arrange">Parmakla yerleştir</button></div>
+ <h4>EKRAN</h4>
+ <div class="opt"><i>▭</i><span>Alt menü boyutu<small id="navv">%145</small></span><button data-nav="-1">−</button><button data-nav="1">+</button></div>
+ <div class="opt"><i>▦</i><span>Kart boyutu<small id="tilev"></small></span><button data-tile="-1">−</button><button data-tile="1">+</button></div>
+ <h4>TELEVİZYON</h4>
+ <a class="opt" href="vedat://tv"><i>▭</i><span>TV listelerim<small>Kanal listesi ekle</small></span><em>›</em></a>
+ <h4>DİĞER</h4>
+ <a class="opt" href="vedat://settings"><i>⚙</i><span>Tüm ayarlar<small>Renk, araba ekranı, ses</small></span><em>›</em></a>
 </div>
 <div id="speed" class="tc"><b id="kmh">--</b>km/sa</div>
 <audio id="audio"></audio>
@@ -187,21 +202,37 @@ function vedatState(o){
  var q=$('queue'),key=JSON.stringify(o.queue);if(q.dataset.k===key)return;q.dataset.k=key;q.textContent='';
  o.queue.forEach(function(it){var b=document.createElement('button'),i=document.createElement('i'),t=document.createElement('span');
   b.className='row';i.textContent='♫';t.textContent=it.t;b.append(i,t);b.onclick=function(){send('pick?i='+it.i);setTimeout(ask,600)};q.appendChild(b)})}
-function ask(){if(!document.hidden&&(location.hash===''||location.hash==='#settings'))send('state')}
+function ask(){if(!document.hidden&&(location.hash===''||location.hash==='#settings'||location.hash==='#music'))send('state')}
 setInterval(ask,2500);setTimeout(ask,300);
 all('[data-cmd]').forEach(function(b){b.onclick=function(){if(b.dataset.cmd==='play'&&!audio.paused)audio.pause();send(b.dataset.cmd);setTimeout(ask,600)}});
 
-/* map inside the app */
-var dest='';
-function showMap(q){
- var here=pos?pos.latitude+','+pos.longitude:'';var u='https://maps.google.com/maps?output=embed&hl=tr';
- if(q&&here&&!q.near)u+='&saddr='+here+'&daddr='+encodeURIComponent(q.text);
- else if(q)u+='&z=14&q='+encodeURIComponent(q.text)+(here?'&sll='+here+'&ll='+here:'');
- else u+=here?'&z=16&q='+here:'&z=6&q=Türkiye';
- if($('gmap').getAttribute('src')!==u)$('gmap').src=u;
- $('voicenav').classList.toggle('hide',!dest)}
-$('go').onsubmit=function(e){e.preventDefault();dest=$('dest').value.trim();$('dest').blur();showMap(dest?{text:dest}:null)};
-$('voicenav').onclick=function(){send('nav?q='+encodeURIComponent(dest))};
+/* song, video and channel lists */
+var kind='',data={},group='Tümü',favt=load('favt',[]),sel=null;
+var titles={music:'Müzikler',video:'Videolar',tv:'TV'};
+function vedatList(k,l){data[k]=l;if(k===kind)draw()}
+function openList(k){kind=k;group='Tümü';$('lq').value='';$('ltitle').textContent=titles[k];
+ $('stage').classList.toggle('hide',k!=='tv');$('lq').placeholder=k==='tv'?'Kanal ara':'Ara';draw();send('list?k='+k)}
+function chip(t){var b=document.createElement('button');b.textContent=t;b.className=t===group?'on':'';b.onclick=function(){group=t;draw()};return b}
+function draw(){
+ var l=data[kind],box=$('items'),c=$('chips');box.textContent='';c.textContent='';
+ $('addlist').classList.toggle('hide',!(kind==='tv'&&l&&!l.length));
+ if(!l){box.textContent='Liste yükleniyor…';return}
+ if(!l.length){box.textContent=kind==='tv'?'Kanal listesi alınamadı. Yenileyin ya da liste ekleyin.':'Dosya bulunamadı. İzni verdiyseniz yenileyin.';return}
+ if(kind==='tv'){var g=['Tümü','★'];l.forEach(function(x){if(g.indexOf(x.f)<0)g.push(x.f)});g.forEach(function(t){c.appendChild(chip(t))})}
+ var q=$('lq').value.toLocaleLowerCase('tr');
+ l.filter(function(x){return x.t.toLocaleLowerCase('tr').indexOf(q)>=0&&(group==='Tümü'||(group==='★'?favt.indexOf(x.t)>=0:x.f===group))}).forEach(function(x){
+  var d=document.createElement('div'),b=document.createElement('button'),i=document.createElement('i'),n=document.createElement('span'),m=document.createElement('small');
+  d.className='row'+(sel===x.t?' on':'');b.className='open';
+  i.textContent=kind==='tv'?x.t.charAt(0):kind==='video'?'▶':'♫';
+  if(x.l){var img=new Image();img.loading='lazy';img.onload=function(){i.textContent='';i.appendChild(img)};img.src=x.l}
+  n.textContent=x.t;m.textContent=x.f;n.appendChild(m);b.append(i,n);
+  b.onclick=function(){sel=x.t;if(kind==='tv'){$('sname').textContent=x.t;$('slogo').src=x.l||'';$('watch').onclick=function(){send('open?k=tv&i='+x.i)}}send('open?k='+kind+'&i='+x.i);draw()};
+  d.appendChild(b);
+  if(kind==='tv'){var st=document.createElement('button'),on=favt.indexOf(x.t)>=0;st.className='star';st.textContent=on?'★':'☆';
+   st.onclick=function(){favt=on?favt.filter(function(t){return t!==x.t}):favt.concat([x.t]);save('favt',favt);draw()};d.appendChild(st)}
+  box.appendChild(d)})}
+$('lq').oninput=draw;
+$('reload').onclick=function(){delete data[kind];draw();send('list?k='+kind+'&r=1')};
 
 /* settings */
 var tile=load('tile',126);
@@ -212,11 +243,11 @@ all('[data-nav]').forEach(function(b){b.onclick=function(){send('navsize?d='+b.d
 $('arrange').onclick=function(){location.hash='';setTimeout(function(){setEdit(true);$('panel').scrollIntoView()},50)};
 
 /* pages */
-function route(){var h=location.hash,r=h==='#radio',m=h.indexOf('#map')===0,set=h==='#settings';
- $('radio').classList.toggle('hide',!r);$('mappage').classList.toggle('hide',!m);$('setpage').classList.toggle('hide',!set);$('home').classList.toggle('hide',r||m||set);
- document.body.classList.toggle('sub',r);document.body.classList.toggle('page',m||set);
+function route(){var h=location.hash,r=h==='#radio',set=h==='#settings',k={'#music':'music','#videos':'video','#tv':'tv'}[h];
+ $('radio').classList.toggle('hide',!r);$('listpage').classList.toggle('hide',!k);$('setpage').classList.toggle('hide',!set);$('home').classList.toggle('hide',!!(r||k||set));
+ document.body.classList.toggle('sub',r);document.body.classList.toggle('page',!!(k||set));
  if(r){need();list()}
- if(m){var q=h.slice(5);dest='';showMap(q?{text:decodeURIComponent(q).replace(/\+/g,' '),near:true}:null)}
+ if(k)openList(k);
  scrollTo(0,0);ask()}
 addEventListener('hashchange',route);
 /* arrange the screen */
@@ -228,27 +259,25 @@ function ordered(){var ids=all('.card').map(function(x){return x.dataset.id});
 function apply(){
  ordered().forEach(function(id,i){var c=card(id);c.style.order=i;if(id in cfg.wide)c.classList.toggle('wide',cfg.wide[id]);c.classList.toggle('hide',!!cfg.off[id])});
  $('speed').className=cfg.corner+(cfg.speed?'':' hide');$('spon').checked=cfg.speed;
- all('.corners button').forEach(function(b){b.classList.toggle('on',b.dataset.c===cfg.corner)});
- var h=$('hidden');h.textContent='';
- all('.card.hide').forEach(function(c){var l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';x.onchange=function(){delete cfg.off[c.dataset.id];commit()};l.append(c.dataset.name+' (gizli, göstermek için işaretle)',x);h.appendChild(l)})}
+ all('.corners button').forEach(function(b){b.classList.toggle('on',b.dataset.c===cfg.corner)})}
+function rows(){var box=$('rows');box.textContent='';
+ ordered().forEach(function(id){var c=card(id),r=document.createElement('div'),h=document.createElement('i'),n=document.createElement('span'),w=document.createElement('button'),v=document.createElement('button');
+  r.className='erow';r.dataset.id=id;h.textContent='☰';n.textContent=c.dataset.name;
+  w.textContent=c.classList.contains('wide')?'Büyük':'Küçük';w.onclick=function(){cfg.wide[id]=!c.classList.contains('wide');commit();rows()};
+  v.textContent=cfg.off[id]?'Gizli':'Açık';v.className=cfg.off[id]?'':'on';v.onclick=function(){if(cfg.off[id])delete cfg.off[id];else cfg.off[id]=true;commit();rows()};
+  h.onpointerdown=function(e){h.setPointerCapture(e.pointerId);r.classList.add('drag')};
+  h.onpointermove=function(e){if(!r.classList.contains('drag'))return;
+   if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>innerHeight-70)scrollBy(0,14);
+   var o=all('.erow').find(function(x){var q=x.getBoundingClientRect();return x!==r&&e.clientY>q.top&&e.clientY<q.bottom});
+   if(!o)return;box.insertBefore(r,o.compareDocumentPosition(r)&4?o:o.nextSibling);
+   cfg.order=all('.erow').map(function(x){return x.dataset.id});apply()};
+  h.onpointerup=h.onpointercancel=function(){r.classList.remove('drag');save('cfg3',cfg)};
+  r.append(h,n,w,v);box.appendChild(r)})}
 function commit(){save('cfg3',cfg);apply()}
-function setEdit(on){editing=on;document.body.classList.toggle('editing',on);$('panel').classList.toggle('hide',!on);$('edit').textContent=on?'Bitti':'Ekranı düzenle'}
+function setEdit(on){editing=on;$('panel').classList.toggle('hide',!on);$('player').classList.toggle('hide',on);$('cards').classList.toggle('hide',on);$('edit').textContent=on?'Bitti':'Ekranı düzenle';if(on)rows()}
 $('edit').onclick=function(){setEdit(!editing)};
 $('spon').onchange=function(){cfg.speed=this.checked;gps(cfg.speed);commit()};
 all('.corners button').forEach(function(b){b.onclick=function(){cfg.corner=b.dataset.c;commit()}});
-all('.card').forEach(function(c){
- var t=document.createElement('div');t.className='tools';
- var s=document.createElement('button');s.textContent='Büyült / küçült';s.onclick=function(){cfg.wide[c.dataset.id]=!c.classList.contains('wide');commit()};
- var g=document.createElement('button');g.textContent='Gizle';g.onclick=function(){cfg.off[c.dataset.id]=true;commit()};
- t.append(s,g);c.appendChild(t);
- var active=false;
- t.onpointerdown=function(e){if(e.target!==t)return;active=true;c.classList.add('drag');t.setPointerCapture(e.pointerId)};
- t.onpointermove=function(e){if(!active)return;
-  if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12);
-  var o=all('.card').find(function(x){var r=x.getBoundingClientRect();return x!==c&&e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});
-  if(!o)return;var ids=ordered(),from=ids.indexOf(c.dataset.id),to=ids.indexOf(o.dataset.id);
-  ids.splice(from,1);ids.splice(to,0,c.dataset.id);cfg.order=ids;apply()};
- t.onpointerup=t.onpointercancel=function(){if(!active)return;active=false;c.classList.remove('drag');save('cfg3',cfg)}});
 apply();gps(cfg.speed);
 route();need();
 </script></body></html>

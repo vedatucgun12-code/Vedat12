@@ -133,19 +133,32 @@ public class NavBarMediator extends PrefNavBarMediator
 			showMenu(MainActivityDelegate.get(item.getContext()));
 		} else if ((id == R.id.settings_fragment) &&
 				getAddonManager().hasAddon(R.id.web_browser_fragment)) {
-			((MainActivityDelegate) a).showFragment(R.id.web_browser_fragment).setInput("vedat:settings");
+			openPage((MainActivityDelegate) a, "vedat:settings");
 		} else if (id == R.id.vedat_voice) {
 			((MainActivityDelegate) a).startVoiceAssistant();
 		} else if (id == R.id.vedat_music) {
-			MainActivityDelegate d = (MainActivityDelegate) a;
-			d.showFragment(R.id.youtube_fragment).setInput("https://music.youtube.com");
+			openPage((MainActivityDelegate) a, "vedat:music");
+		} else if ((id == R.id.folders_fragment) &&
+				getAddonManager().hasAddon(R.id.web_browser_fragment)) {
+			openPage((MainActivityDelegate) a, "vedat:videos");
+		} else if ((id == R.id.tv_fragment) &&
+				getAddonManager().hasAddon(R.id.web_browser_fragment)) {
+			openPage((MainActivityDelegate) a, "vedat:tv");
 		} else if (id == R.id.vedat_radio) {
-			MainActivityDelegate d = (MainActivityDelegate) a;
-			d.showFragment(R.id.web_browser_fragment).setInput("vedat:radio");
+			openPage((MainActivityDelegate) a, "vedat:radio");
 		} else {
 			super.itemSelected(item, id, a);
-			if (id == R.id.web_browser_fragment) goHome(a);
+			if (id == R.id.web_browser_fragment) {
+				BodyLayout body = ((MainActivityDelegate) a).getBody();
+				if (body.isVideoMode()) body.setMode(BodyLayout.Mode.FRAME);
+				goHome(a);
+			}
 		}
+	}
+
+	private static void openPage(MainActivityDelegate a, String page) {
+		if (a.getBody().isVideoMode()) a.getBody().setMode(BodyLayout.Mode.FRAME);
+		a.showFragment(R.id.web_browser_fragment).setInput(page);
 	}
 
 	private static void goHome(ActivityDelegate a) {
@@ -174,11 +187,9 @@ public class NavBarMediator extends PrefNavBarMediator
 	public void itemReselected(View item, int id, ActivityDelegate a) {
 		BodyLayout b = ((MainActivityDelegate) a).getBody();
 		if (b.isVideoMode()) b.setMode(BodyLayout.Mode.BOTH);
-		else if ((id == R.id.vedat_voice) || (id == R.id.vedat_radio) || (id == R.id.vedat_music))
+		else if ((id == R.id.vedat_voice) || (id == R.id.vedat_radio) || (id == R.id.vedat_music) ||
+				(id == R.id.folders_fragment) || (id == R.id.tv_fragment))
 			itemSelected(item, id, a);
-		// Vedat: tapping Media or TV again opens the screen options (add folder, sort...)
-		else if ((id == R.id.folders_fragment) || (id == R.id.tv_fragment))
-			showMenu((MainActivityDelegate) a);
 		else if (id == R.id.web_browser_fragment) itemSelected(item, id, a);
 		else super.itemReselected(item, id, a);
 	}

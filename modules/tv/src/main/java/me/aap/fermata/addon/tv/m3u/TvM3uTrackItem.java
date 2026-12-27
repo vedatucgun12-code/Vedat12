@@ -252,7 +252,7 @@ public class TvM3uTrackItem extends M3uTrackItem implements StreamItem, StreamIt
 	}
 
 	@Override
-	protected String getLogo() {
+	public String getLogo() {
 		String logo = super.getLogo();
 
 		if (logo == null) {

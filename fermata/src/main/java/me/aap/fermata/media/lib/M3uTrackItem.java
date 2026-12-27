@@ -121,7 +121,7 @@ public class M3uTrackItem extends PlayableItemBase {
 		return (type & TYPE_STREAM) != 0;
 	}
 
-	protected String getLogo() {
+	public String getLogo() {
 		return logo;
 	}
 

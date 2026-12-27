@@ -10,20 +10,28 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import me.aap.fermata.media.lib.M3uTrackItem;
 import me.aap.fermata.media.lib.MediaLib.BrowsableItem;
 import me.aap.fermata.media.lib.MediaLib.PlayableItem;
 import me.aap.fermata.media.service.MediaSessionCallback;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
 import me.aap.fermata.ui.activity.MainActivityPrefs;
+import me.aap.utils.async.Completed;
 import me.aap.utils.log.Log;
 
 /**
  * Commands of the Vedat home screen (vedat:// links). Only the home page may use them.
  */
 class VedatBridge {
-	private static final int QUEUE_SIZE = 8;
+	private static final int QUEUE_SIZE = 3;
+	private static final int LIST_SIZE = 600;
+	private static final Map<String, List<PlayableItem>> lists = new HashMap<>();
 
 	static void handle(WebView view, Uri uri) {
 		String cmd = uri.getHost();
@@ -44,6 +52,13 @@ class VedatBridge {
 			case "settings" -> a.showFragment(me.aap.fermata.R.id.settings_fragment);
 			case "tv" -> a.showFragment(me.aap.fermata.R.id.tv_fragment);
 			case "media" -> a.showFragment(me.aap.fermata.R.id.folders_fragment);
+			case "list" -> sendList(view, a, uri.getQueryParameter("k"),
+					uri.getQueryParameter("r") != null);
+			case "open" -> {
+				List<PlayableItem> l = lists.get(uri.getQueryParameter("k"));
+				int idx = number(uri.getQueryParameter("i"), -1);
+				if ((l != null) && (idx >= 0) && (idx < l.size())) cb.playItem(l.get(idx), 0);
+			}
 			case "state" -> sendState(view, a);
 			case "play" -> {
 				if (cb.isPlaying()) cb.onPause();
@@ -76,6 +91,56 @@ class VedatBridge {
 				view.getContext().getApplicationContext().startActivity(i);
 			}
 			default -> Log.d("Unknown command: ", uri);
+		}
+	}
+
+	private static void sendList(WebView view, MainActivityDelegate a, String kind, boolean reload) {
+		if (kind == null) return;
+		if (kind.equals("tv")) {
+			a.getLib().getItem("TV").main().onSuccess(root -> {
+				if (root instanceof BrowsableItem tv) collect(view, tv, kind, reload);
+				else sendItems(view, kind, Collections.emptyList());
+			}).onFailure(err -> sendItems(view, kind, Collections.emptyList()));
+		} else {
+			collect(view, a.getLib().getFolders(), kind, reload);
+		}
+	}
+
+	private static void collect(WebView view, BrowsableItem root, String kind, boolean reload) {
+		(reload ? root.refresh() : Completed.completedVoid())
+				.then(v -> root.getPlayableChildren(true, false))
+				.main()
+				.onSuccess(all -> {
+					List<PlayableItem> list = new ArrayList<>(all.size());
+					for (PlayableItem i : all) {
+						if (kind.equals("tv") || (i.isVideo() == kind.equals("video"))) list.add(i);
+						if (list.size() == LIST_SIZE) break;
+					}
+					lists.put(kind, list);
+					sendItems(view, kind, list);
+				})
+				.onFailure(err -> {
+					Log.e(err, "Failed to list: ", kind);
+					sendItems(view, kind, Collections.emptyList());
+				});
+	}
+
+	private static void sendItems(WebView view, String kind, List<PlayableItem> list) {
+		try {
+			JSONArray items = new JSONArray();
+
+			for (int i = 0; i < list.size(); i++) {
+				PlayableItem p = list.get(i);
+				JSONObject o = new JSONObject().put("i", i).put("t", p.getName())
+						.put("f", p.getParent().getName());
+				if (p instanceof M3uTrackItem t) o.put("l", t.getLogo());
+				items.put(o);
+			}
+
+			view.evaluateJavascript("window.vedatList&&vedatList(" + JSONObject.quote(kind) + "," +
+					items + ")", null);
+		} catch (JSONException ex) {
+			Log.e(ex);
 		}
 	}
 
