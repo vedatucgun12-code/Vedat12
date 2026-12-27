@@ -160,6 +160,7 @@ svg [fill="#e8b796"]{fill:var(--accent)} svg [stroke="#e8b796"]{stroke:var(--acc
 #sw{display:grid;grid-template-columns:repeat(5,1fr);gap:12px} #sw button{aspect-ratio:1;border-radius:50%} #sw button.on{outline:3px solid #fff;outline-offset:2px}
 .wide-btn{width:100%;background:var(--card2);border-radius:30px;padding:16px;font-weight:800}
 .seg{display:flex;gap:8px;margin-bottom:12px} .seg button{flex:1;padding:14px;border-radius:30px;background:var(--card);font-weight:800} .seg button.on{background:var(--accent);color:var(--ink)}
+#speed{display:none!important}
 </style></head><body>
 
 <div id="home">
@@ -185,8 +186,6 @@ svg [fill="#e8b796"]{fill:var(--accent)} svg [stroke="#e8b796"]{stroke:var(--acc
 </div>
 <div id="panel" class="hide">
  <div id="hidden"></div>
- <label>Hız göstergesi<input type="checkbox" id="spon"></label>
- <div class="corners"><button data-c="tc" style="grid-column:span 2">Üst orta</button><button data-c="tl">Sol üst</button><button data-c="tr">Sağ üst</button><button data-c="bl">Sol alt</button><button data-c="br">Sağ alt</button></div>
 </div>
 <button id="edit">Ekranı düzenle</button>
 </div>
@@ -492,8 +491,8 @@ function cols(){return (typeof SCR==='object'&&prof(here).cols)||(innerWidth>=64
 function size(id){var z=(cfg.size||{})[id]||[id==='player'?4:1,1];return[Math.min(z[0],cols()),z[1]]}
 function apply(){
  ordered().forEach(function(id,i){var c=card(id),z=size(id);c.style.order=id==='player'?-1:i;c.style.gridColumn='span '+z[0];c.style.gridRow='span '+z[1];c.classList.toggle('hide',!!cfg.off[id])});
- $('speed').className=cfg.corner+(cfg.speed?'':' hide');$('spon').checked=cfg.speed;
- all('.corners button').forEach(function(b){b.classList.toggle('on',b.dataset.c===cfg.corner)});
+ cfg.speed=true;
+ 
  var h=$('hidden');h.textContent='';
  all('.card.hide').forEach(function(c){var b=document.createElement('button');b.textContent='+ '+c.dataset.name;b.onclick=function(){delete cfg.off[c.dataset.id];commit()};h.appendChild(b)})}
 function commit(){save('cfg3',cfg);apply()}
@@ -506,8 +505,6 @@ $('fit').onclick=function(){
  while(tile>78&&$('cards').getBoundingClientRect().bottom>innerHeight-4){setTile(tile-2)}
  tileSize(0);
  save('cfg3',cfg);setEdit(true)};
-$('spon').onchange=function(){cfg.speed=this.checked;gps(cfg.speed);commit()};
-all('.corners button').forEach(function(b){b.onclick=function(){cfg.corner=b.dataset.c;commit()}});
 all('.card').forEach(function(c){
  var t=document.createElement('div');t.className='tools';
  var x=document.createElement('button');x.className='x';x.textContent='✕';x.onclick=function(){cfg.off[c.dataset.id]=true;commit()};
