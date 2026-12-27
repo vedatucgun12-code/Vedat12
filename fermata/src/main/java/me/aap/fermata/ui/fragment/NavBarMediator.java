@@ -37,6 +37,9 @@ import me.aap.utils.pref.PreferenceStore;
 import me.aap.utils.pref.PreferenceStore.Pref;
 import me.aap.utils.ui.UiUtils;
 import me.aap.utils.ui.activity.ActivityDelegate;
+import android.widget.Toast;
+import java.util.Locale;
+import me.aap.fermata.media.service.MediaSessionCallback;
 import me.aap.utils.ui.fragment.ActivityFragment;
 import me.aap.utils.ui.fragment.GenericFragment;
 import me.aap.utils.ui.menu.OverlayMenu;
@@ -135,7 +138,7 @@ public class NavBarMediator extends PrefNavBarMediator
 				getAddonManager().hasAddon(R.id.web_browser_fragment)) {
 			openPage((MainActivityDelegate) a, "vedat:settings");
 		} else if (id == R.id.vedat_voice) {
-			((MainActivityDelegate) a).startVoiceAssistant();
+			listen((MainActivityDelegate) a);
 		} else if (id == R.id.vedat_music) {
 			openPage((MainActivityDelegate) a, "vedat:music");
 		} else if ((id == R.id.folders_fragment) &&
@@ -159,6 +162,48 @@ public class NavBarMediator extends PrefNavBarMediator
 	private static void openPage(MainActivityDelegate a, String page) {
 		if (a.getBody().isVideoMode()) a.getBody().setMode(BodyLayout.Mode.FRAME);
 		a.showFragment(R.id.web_browser_fragment).setInput(page);
+		highlight(a, page.substring(page.indexOf(':') + 1));
+	}
+
+	/** Lights up the bottom button of the page on screen. */
+	public static void highlight(MainActivityDelegate a, String page) {
+		int id = switch (page) {
+			case "music" -> R.id.vedat_music;
+			case "radio" -> R.id.vedat_radio;
+			case "videos" -> R.id.folders_fragment;
+			case "tv" -> R.id.tv_fragment;
+			case "settings", "homestyle" -> R.id.settings_fragment;
+			default -> R.id.web_browser_fragment;
+		};
+		NavBarView nb = a.getNavBar();
+		View v = nb.findViewById(id);
+		if (v == null) return;
+		View cur = nb.findViewById(a.getActiveNavItemId());
+		if ((cur != null) && (cur != v)) cur.setSelected(false);
+		v.setSelected(true);
+		a.setActiveNavItemId(id);
+	}
+
+	// Vedat: Turkish voice commands for our own screens
+	private void listen(MainActivityDelegate a) {
+		a.startSpeechRecognizer("tr-TR", false).onSuccess(q -> {
+			if (q.isEmpty()) return;
+			String s = q.get(0).toLowerCase(new Locale("tr", "TR"));
+			MediaSessionCallback cb = a.getMediaSessionCallback();
+			if (s.contains("durdur") || s.equals("dur")) cb.onPause();
+			else if (s.contains("sonraki")) cb.onSkipToNext();
+			else if (s.contains("önceki")) cb.onSkipToPrevious();
+			else if (s.contains("devam") || s.equals("çal") || s.equals("oynat")) cb.onPlay();
+			else if (s.contains("youtube")) {
+				a.showFragment(R.id.youtube_fragment);
+			} else if (s.contains("müzik") || s.contains("şarkı")) openPage(a, "vedat:music");
+			else if (s.contains("radyo")) openPage(a, "vedat:radio");
+			else if (s.contains("tv") || s.contains("televizyon")) openPage(a, "vedat:tv");
+			else if (s.contains("video")) openPage(a, "vedat:videos");
+			else if (s.contains("ayar")) openPage(a, "vedat:settings");
+			else if (s.contains("ana sayfa")) openPage(a, "vedat:home");
+			else Toast.makeText(a.getContext(), "Anlaşılmadı: " + s, Toast.LENGTH_LONG).show();
+		});
 	}
 
 	private static void goHome(ActivityDelegate a) {

@@ -10,6 +10,7 @@ import android.media.MediaMetadataRetriever;
 import android.net.Uri;
 import android.util.Base64;
 import android.webkit.WebView;
+import android.widget.Toast;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -31,6 +32,7 @@ import me.aap.fermata.media.lib.MediaLib.PlayableItem;
 import me.aap.fermata.media.service.MediaSessionCallback;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
 import me.aap.fermata.ui.activity.MainActivityPrefs;
+import me.aap.fermata.ui.fragment.NavBarMediator;
 import me.aap.fermata.ui.view.BodyLayout;
 import me.aap.utils.async.Completed;
 import me.aap.utils.log.Log;
@@ -84,6 +86,11 @@ class VedatBridge {
 				a.getControlPanel().setSuppressed(view.isShown() && !a.getBody().isVideoMode());
 				sendState(view, a);
 			}
+			case "page" -> {
+				String p = uri.getQueryParameter("p");
+				if (view.isShown() && (p != null)) NavBarMediator.highlight(a, p);
+			}
+			case "addfolder" -> addFolder(view, a);
 			case "bars" -> {
 				if (view.isShown() && !a.getBody().isVideoMode()) a.setBarsHidden("1".equals(uri.getQueryParameter("h")));
 			}
@@ -121,6 +128,22 @@ class VedatBridge {
 			}
 			default -> Log.d("Unknown command: ", uri);
 		}
+	}
+
+	// Android's own folder chooser, then the music list is read again
+	private static void addFolder(WebView view, MainActivityDelegate a) {
+		if (a.isCarActivityNotMirror()) {
+			Toast.makeText(view.getContext(), "Klasörü telefondan ekleyin", Toast.LENGTH_LONG).show();
+			return;
+		}
+		a.startActivityForResult(() -> new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)).onSuccess(data -> {
+			Uri uri = (data == null) ? null : data.getData();
+			if (uri == null) return;
+			view.getContext().getContentResolver()
+					.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+			a.getLib().getFolders().addItem(uri).main()
+					.thenRun(() -> sendList(view, a, "music", true));
+		});
 	}
 
 	private static void sendList(WebView view, MainActivityDelegate a, String kind, boolean reload) {
