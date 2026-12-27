@@ -80,7 +80,7 @@ public class NavButtonView extends LinearLayoutCompat {
 			i.setPadding(0, pad, 0, pad);
 		}
 		TextView t = getText();
-		if (t != null) t.setVisibility(selected ? VISIBLE : GONE);
+		if (t != null) t.setVisibility(GONE);
 	}
 
 	public void setIcon(Drawable icon) {

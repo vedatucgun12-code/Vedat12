@@ -82,12 +82,7 @@ public class FermataWebClient extends WebViewClientCompat {
 		if ("vedat".equals(request.getUrl().getScheme())) {
 			String page = view.getUrl();
 			if ((page != null) && page.startsWith(WebBrowserAddon.HOME_URL)) {
-				String host = request.getUrl().getHost();
-				int id = "settings".equals(host) ? me.aap.fermata.R.id.settings_fragment :
-						"tv".equals(host) ? me.aap.fermata.R.id.tv_fragment :
-								me.aap.fermata.R.id.folders_fragment;
-				MainActivityDelegate.getActivityDelegate(view.getContext())
-						.onSuccess(a -> a.showFragment(id));
+				VedatBridge.handle(view, request.getUrl());
 			}
 			return true;
 		}

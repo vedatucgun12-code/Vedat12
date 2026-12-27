@@ -6,7 +6,7 @@
 body{background:var(--bg);color:#fff;font-family:sans-serif;padding:12px;user-select:none;-webkit-user-select:none}
 a{color:inherit;text-decoration:none} button,input{font:inherit;color:inherit;border:0;background:none}
 .hide{display:none!important}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 4px 8px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 4px 10px;min-height:58px}
 header b{font-size:20px;letter-spacing:4px;color:var(--accent)}
 #now{text-align:right;line-height:1.2} #clock{font-size:18px;font-weight:800} #date{color:var(--muted);font-size:12px}
 h3{font-size:16px;margin:14px 4px 0}
@@ -31,9 +31,28 @@ h3{font-size:16px;margin:14px 4px 0}
 .knob{width:38px;height:38px;border-radius:50%;background:#0b0b0c;border:3px solid #55555a;position:relative;flex:none}
 .knob:after{content:'';position:absolute;left:50%;top:4px;width:3px;height:12px;margin-left:-1.5px;background:var(--accent)}
 .ctl{display:flex;gap:10px;align-items:center} .round{width:52px;height:52px;border-radius:50%;background:#0b0b0c;color:var(--accent);font-size:18px;flex:none} .round.main{background:var(--accent);color:var(--ink);width:64px;height:64px}
+#player{background:var(--card);border:2px solid var(--accent);border-radius:28px;padding:14px}
+#player .head{display:flex;gap:14px;align-items:center} #disc{width:84px;height:84px;flex:none;border-radius:50%;background:radial-gradient(circle,#0b0b0c 0 4px,var(--accent) 5px 16px,#000 17px 26px,#343438 27px 28px,#000 29px);border:2px solid #55555a}
+#player.on #disc{animation:spin 4s linear infinite;background-image:conic-gradient(#0000 0 40deg,#fff3 60deg,#0000 80deg),radial-gradient(circle,#0b0b0c 0 4px,var(--accent) 5px 16px,#000 17px 26px,#343438 27px 28px,#000 29px)} @keyframes spin{to{transform:rotate(360deg)}}
+#song{flex:1;min-width:0} #song small{color:var(--accent);font-size:11px;letter-spacing:2px} #song b,#song span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #song b{font-size:22px} #song span{color:var(--muted);font-size:13px}
+#player .ctl{justify-content:center;gap:22px;margin-top:10px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card2);border-radius:16px;padding:8px 12px 8px 8px;margin-top:8px}
+.row i{width:40px;height:40px;flex:none;border-radius:12px;background:#4a382e;color:var(--accent);display:flex;align-items:center;justify-content:center;font-style:normal} .row span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mappage{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;padding:8px;gap:8px}
+#mappage form{display:flex;gap:8px} #mappage input{flex:1;min-width:0;background:var(--card);border-radius:18px;padding:0 14px;height:52px;user-select:text;-webkit-user-select:text}
+#mappage .round.main{width:52px;height:52px;display:flex;align-items:center;justify-content:center}
+#gmap{flex:1;border:2px solid var(--accent);border-radius:20px;width:100%}
+body.page #speed{display:none}
+.btn{display:block;width:100%;text-align:center;background:var(--accent);color:var(--ink);border-radius:26px;padding:14px;font-weight:800}
+#setpage h2{margin:4px 4px 10px} #preview{background:var(--card);border-radius:24px;padding:14px;margin-bottom:12px}
+#mock{height:110px;border-radius:16px;background:#0b0b0c;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 16px;gap:8px;padding:10px;margin-bottom:12px} #mock i{background:#2a2a2d;border-radius:10px} #mock i:nth-child(2){background:#e8b796} #mock i:last-child{grid-column:span 2;border-radius:8px}
+.opt{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:20px;padding:12px 14px;margin-bottom:8px} .opt span{flex:1} .opt small{display:block;color:var(--muted)} .opt button{width:48px;height:48px;border-radius:50%;background:var(--card2);color:var(--accent);font-size:24px}
+.tile{min-height:var(--tile,126px)} .card{min-height:var(--tile,126px)}
+@media (min-width:640px){#player{display:grid;grid-template-columns:1fr auto;column-gap:14px;padding:10px 14px} #player .ctl{margin:0} #queue{grid-column:span 2;display:flex;gap:8px;overflow-x:auto} #queue .row{width:200px;flex:none} #disc{width:60px;height:60px}}
 #edit{display:block;margin:14px auto;padding:12px 22px;border-radius:20px;background:var(--card);color:var(--accent);font-weight:700}
 #speed{position:fixed;z-index:30;background:#1c1c1eee;border:2px solid var(--accent);border-radius:50%;width:82px;height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted);pointer-events:none}
 #speed b{font-size:28px;color:#fff;line-height:1}
+#speed.tc{left:50%;top:6px;margin-left:-27px;width:54px;height:54px;font-size:9px} #speed.tc b{font-size:20px}
 #speed.tl{left:8px;top:8px} #speed.tr{right:8px;top:8px} #speed.bl{left:8px;bottom:8px} #speed.br{right:8px;bottom:8px}
 /* keep the speed circle off the player bar and the map buttons */
 body.sub #speed.bl,body.sub #speed.br{bottom:96px}
@@ -58,9 +77,10 @@ body.sub #speed.bl,body.sub #speed.br{bottom:96px}
 
 <div id="home">
 <header><b>VEDAT</b><div id="now"><div id="clock">--:--</div><div id="date"></div></div></header>
-<div class="radio">
- <div class="top"><div class="speaker"></div><a class="dial" href="#radio"><small>RADYO · <span class="rst">HAZIR</span> · liste ›</small><b class="rname">Kanal seçilmedi</b><div class="scale"></div></a></div>
- <div class="ctl"><span class="knob"></span><button class="round rprev" aria-label="Önceki radyo">⏮</button><button class="round main rplay" aria-label="Çal veya durdur">▶</button><button class="round rnext" aria-label="Sonraki radyo">⏭</button><span class="knob"></span></div>
+<div id="player">
+ <div class="head"><div id="disc"></div><a id="song" href="vedat://media"><small id="mstate">MÜZİK</small><b id="mtitle">Müzik seçin</b><span id="mfolder">Telefondaki müzikler için dokunun</span></a></div>
+ <div class="ctl"><button class="round" data-cmd="prev" aria-label="Önceki">⏮</button><button class="round main" data-cmd="play" id="mplay" aria-label="Çal veya durdur">▶</button><button class="round" data-cmd="next" aria-label="Sonraki">⏭</button></div>
+ <div id="queue"></div>
 </div>
 <h3>Hızlı erişim</h3>
 <div id="cards">
@@ -69,15 +89,15 @@ body.sub #speed.bl,body.sub #speed.br{bottom:96px}
  <div class="card" data-id="media" data-name="Telefon medya"><a class="tile" href="vedat://media"><svg class="art" viewBox="0 0 112 92"><g transform="rotate(-10 56 46)"><rect x="6" y="18" width="100" height="56" rx="6" fill="#4a382e"/><path d="M12 24h88" stroke="#0b0b0c" stroke-width="6" stroke-dasharray="7 6"/><path d="M12 68h88" stroke="#0b0b0c" stroke-width="6" stroke-dasharray="7 6"/><rect x="14" y="32" width="26" height="28" fill="#e8b796"/><rect x="44" y="32" width="26" height="28" fill="#f4e4d6"/><rect x="74" y="32" width="26" height="28" fill="#e8b796"/></g></svg><i>▤</i><span><small>Telefon</small><b>Medya</b></span></a></div>
  <div class="card" data-id="radio" data-name="İnternet radyo"><a class="tile" href="#radio"><svg class="art" viewBox="0 0 112 92"><path d="M36 26L84 4" stroke="#e8b796" stroke-width="3"/><rect x="14" y="26" width="86" height="52" rx="10" fill="#4a382e"/><circle cx="36" cy="52" r="16" fill="#0b0b0c"/><circle cx="36" cy="52" r="7" fill="#55555a"/><rect x="58" y="34" width="34" height="14" rx="3" fill="#f4e4d6"/><path d="M76 34v14" stroke="#d0402f" stroke-width="3"/><circle cx="65" cy="63" r="6" fill="#e8b796"/><circle cx="85" cy="63" r="6" fill="#e8b796"/></svg><i>◉</i><span><small>İnternet</small><b>Radyo</b></span></a></div>
  <div class="card" data-id="tv" data-name="TV"><a class="tile" href="vedat://tv"><svg class="art" viewBox="0 0 112 92"><path d="M40 6l16 16L76 4" stroke="#e8b796" stroke-width="3" fill="none"/><rect x="14" y="22" width="86" height="58" rx="12" fill="#4a382e"/><rect x="22" y="30" width="56" height="42" rx="8" fill="#0b0b0c"/><path d="M28 62l16-20M36 66l10-12" stroke="#55555a" stroke-width="3"/><circle cx="89" cy="40" r="5" fill="#e8b796"/><circle cx="89" cy="58" r="5" fill="#e8b796"/></svg><i>▭</i><span><small>Kanallar</small><b>TV</b></span></a></div>
- <div class="card" data-id="map" data-name="Harita"><a class="tile" href="https://www.google.com/maps"><svg class="art" viewBox="0 0 112 92"><path d="M20 90L52 20h16L104 90z" fill="#343438"/><path d="M60 26v64" stroke="#fff" stroke-width="3" stroke-dasharray="9 8"/><path d="M76 4a18 18 0 0 1 18 18c0 12-18 30-18 30S58 34 58 22A18 18 0 0 1 76 4z" fill="#e8b796"/><circle cx="76" cy="22" r="6" fill="#17110d"/></svg><i>➤</i><span><small>Google</small><b>Haritalar</b></span></a></div>
+ <div class="card" data-id="map" data-name="Harita"><a class="tile" href="#map"><svg class="art" viewBox="0 0 112 92"><path d="M20 90L52 20h16L104 90z" fill="#343438"/><path d="M60 26v64" stroke="#fff" stroke-width="3" stroke-dasharray="9 8"/><path d="M76 4a18 18 0 0 1 18 18c0 12-18 30-18 30S58 34 58 22A18 18 0 0 1 76 4z" fill="#e8b796"/><circle cx="76" cy="22" r="6" fill="#17110d"/></svg><i>➤</i><span><small>Google</small><b>Haritalar</b></span></a></div>
  <div class="card" data-id="web" data-name="İnternet"><a class="tile" href="https://www.google.com"><svg class="art" viewBox="0 0 112 92"><g fill="none" stroke="#e8b796" stroke-width="2.5"><circle cx="60" cy="44" r="36"/><ellipse cx="60" cy="44" rx="16" ry="36"/><path d="M24 44h72M29 26h62M29 62h62"/></g></svg><i>⌕</i><span><small>İnternet</small><b>Web</b></span></a></div>
  <div class="card" data-id="settings" data-name="Ayarlar"><a class="tile" href="vedat://settings"><i>⚙</i><span><small>Renk ve ekran</small><b>Ayarlar</b></span></a></div>
- <div class="card wide" data-id="near" data-name="Yakınımda"><div class="near"><a href="https://www.google.com/maps/search/benzin+istasyonu"><span>⛽</span>Benzin</a><a href="https://www.google.com/maps/search/otopark"><span>🅿️</span>Otopark</a><a href="https://www.google.com/maps/search/%C5%9Farj+istasyonu"><span>⚡</span>Şarj</a><a href="https://www.google.com/maps/search/kafe"><span>☕</span>Kafe</a><a href="https://www.google.com/maps/search/n%C3%B6bet%C3%A7i+eczane"><span>💊</span>Eczane</a></div></div>
+ <div class="card wide" data-id="near" data-name="Yakınımda"><div class="near"><a href="#map=benzin+istasyonu"><span>⛽</span>Benzin</a><a href="#map=otopark"><span>🅿️</span>Otopark</a><a href="#map=%C5%9Farj+istasyonu"><span>⚡</span>Şarj</a><a href="#map=kafe"><span>☕</span>Kafe</a><a href="#map=n%C3%B6bet%C3%A7i+eczane"><span>💊</span>Eczane</a></div></div>
 </div>
 <div id="panel" class="hide">
  <p>Kartları parmağınızla sürükleyip yerini değiştirin. Büyüklüğünü ve görünmesini kartın üstünden ayarlayın.</p>
  <label>Hız göstergesi<input type="checkbox" id="spon"></label>
- <div class="corners"><button data-c="tl">Sol üst</button><button data-c="tr">Sağ üst</button><button data-c="bl">Sol alt</button><button data-c="br">Sağ alt</button></div>
+ <div class="corners"><button data-c="tc" style="grid-column:span 2">Üst orta</button><button data-c="tl">Sol üst</button><button data-c="tr">Sağ üst</button><button data-c="bl">Sol alt</button><button data-c="br">Sağ alt</button></div>
  <div id="hidden"></div>
 </div>
 <button id="edit">Ekranı düzenle</button>
@@ -90,7 +110,20 @@ body.sub #speed.bl,body.sub #speed.br{bottom:96px}
  <div id="bar"><div><b class="rname">Kanal seçilmedi</b><small id="rstate">Hazır</small></div><button class="round rprev" aria-label="Önceki radyo">⏮</button><button class="round main rplay" aria-label="Çal veya durdur">▶</button><button class="round rnext" aria-label="Sonraki radyo">⏭</button></div>
 </div>
 
-<div id="speed" class="br"><b id="kmh">--</b>km/sa</div>
+<div id="mappage" class="hide">
+ <form id="go"><a class="round main" href="#" aria-label="Geri">←</a><input id="dest" placeholder="Nereye gidiyoruz?" autocomplete="off"><button class="round main" aria-label="Ara">➤</button></form>
+ <iframe id="gmap" title="Harita" allow="geolocation"></iframe>
+ <button class="btn hide" id="voicenav">Sesli yol tarifi (Google Haritalar uygulaması)</button>
+</div>
+<div id="setpage" class="hide">
+ <h2>Ayarlar</h2>
+ <div id="preview"><div id="mock"><i></i><i></i><i></i></div><button class="btn" id="arrange">Parmakla yerleştir</button></div>
+ <div class="opt"><span>Alt menü boyutu<small id="navv">%145</small></span><button data-nav="-1">−</button><button data-nav="1">+</button></div>
+ <div class="opt"><span>Kart boyutu<small id="tilev"></small></span><button data-tile="-1">−</button><button data-tile="1">+</button></div>
+ <a class="opt" href="vedat://tv"><span>TV listelerim<small>Kanal listesi ekle veya aç</small></span>›</a>
+ <a class="opt" href="vedat://settings"><span>Tüm ayarlar<small>Renk, ekran, ses</small></span>›</a>
+</div>
+<div id="speed" class="tc"><b id="kmh">--</b>km/sa</div>
 <audio id="audio"></audio>
 
 <script>
@@ -144,14 +177,50 @@ all('.rprev').forEach(function(b){b.onclick=function(){step(-1)}});all('.rnext')
 all('.rplay').forEach(function(b){b.onclick=function(){if(!audio.paused)audio.pause();else if(cur)play(cur);else location.hash='radio'}});
 $('q').oninput=list;names();
 
-/* pages */
-function route(){var r=location.hash==='#radio';$('radio').classList.toggle('hide',!r);$('home').classList.toggle('hide',r);document.body.classList.toggle('sub',r);if(r){need();list();scrollTo(0,0)}}
-addEventListener('hashchange',route);route();need();
-window.vedatHome=function(){gps(cfg.speed);setEdit(false);location.hash='';route();scrollTo(0,0)};
-window.vedatPause=function(){audio.pause()};
+/* music player: the app sends its state when asked */
+function send(c){location.href='vedat://'+c}
+function vedatState(o){
+ var has=!!o.title;$('player').classList.toggle('on',o.playing);
+ $('mstate').textContent=o.playing?'● ÇALIYOR':'MÜZİK';
+ $('mtitle').textContent=has?o.title:'Müzik seçin';$('mfolder').textContent=has?o.folder:'Telefondaki müzikler için dokunun';
+ $('mplay').textContent=o.playing?'⏸':'▶';$('navv').textContent='%'+o.nav;
+ var q=$('queue'),key=JSON.stringify(o.queue);if(q.dataset.k===key)return;q.dataset.k=key;q.textContent='';
+ o.queue.forEach(function(it){var b=document.createElement('button'),i=document.createElement('i'),t=document.createElement('span');
+  b.className='row';i.textContent='♫';t.textContent=it.t;b.append(i,t);b.onclick=function(){send('pick?i='+it.i);setTimeout(ask,600)};q.appendChild(b)})}
+function ask(){if(!document.hidden&&(location.hash===''||location.hash==='#settings'))send('state')}
+setInterval(ask,2500);setTimeout(ask,300);
+all('[data-cmd]').forEach(function(b){b.onclick=function(){if(b.dataset.cmd==='play'&&!audio.paused)audio.pause();send(b.dataset.cmd);setTimeout(ask,600)}});
 
+/* map inside the app */
+var dest='';
+function showMap(q){
+ var here=pos?pos.latitude+','+pos.longitude:'';var u='https://maps.google.com/maps?output=embed&hl=tr';
+ if(q&&here&&!q.near)u+='&saddr='+here+'&daddr='+encodeURIComponent(q.text);
+ else if(q)u+='&z=14&q='+encodeURIComponent(q.text)+(here?'&sll='+here+'&ll='+here:'');
+ else u+=here?'&z=16&q='+here:'&z=6&q=Türkiye';
+ if($('gmap').getAttribute('src')!==u)$('gmap').src=u;
+ $('voicenav').classList.toggle('hide',!dest)}
+$('go').onsubmit=function(e){e.preventDefault();dest=$('dest').value.trim();$('dest').blur();showMap(dest?{text:dest}:null)};
+$('voicenav').onclick=function(){send('nav?q='+encodeURIComponent(dest))};
+
+/* settings */
+var tile=load('tile',126);
+function tileSize(d){tile=Math.max(96,Math.min(190,tile+d*16));save('tile',tile);document.documentElement.style.setProperty('--tile',tile+'px');$('tilev').textContent='%'+Math.round(tile/1.26)}
+tileSize(0);
+all('[data-tile]').forEach(function(b){b.onclick=function(){tileSize(+b.dataset.tile)}});
+all('[data-nav]').forEach(function(b){b.onclick=function(){send('navsize?d='+b.dataset.nav);setTimeout(ask,500)}});
+$('arrange').onclick=function(){location.hash='';setTimeout(function(){setEdit(true);$('panel').scrollIntoView()},50)};
+
+/* pages */
+function route(){var h=location.hash,r=h==='#radio',m=h.indexOf('#map')===0,set=h==='#settings';
+ $('radio').classList.toggle('hide',!r);$('mappage').classList.toggle('hide',!m);$('setpage').classList.toggle('hide',!set);$('home').classList.toggle('hide',r||m||set);
+ document.body.classList.toggle('sub',r);document.body.classList.toggle('page',m||set);
+ if(r){need();list()}
+ if(m){var q=h.slice(5);dest='';showMap(q?{text:decodeURIComponent(q).replace(/\+/g,' '),near:true}:null)}
+ scrollTo(0,0);ask()}
+addEventListener('hashchange',route);
 /* arrange the screen */
-var cfg=load('cfg2',{order:[],wide:{},off:{},speed:true,corner:'br'}),cards=$('cards'),editing=false;
+var cfg=load('cfg3',{order:[],wide:{},off:{},speed:true,corner:'tc'}),cards=$('cards'),editing=false;
 function card(id){return cards.querySelector('[data-id="'+id+'"]')}
 function ordered(){var ids=all('.card').map(function(x){return x.dataset.id});
  return cfg.order.filter(function(i){return ids.indexOf(i)>=0}).concat(ids.filter(function(i){return cfg.order.indexOf(i)<0}))}
@@ -162,7 +231,7 @@ function apply(){
  all('.corners button').forEach(function(b){b.classList.toggle('on',b.dataset.c===cfg.corner)});
  var h=$('hidden');h.textContent='';
  all('.card.hide').forEach(function(c){var l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';x.onchange=function(){delete cfg.off[c.dataset.id];commit()};l.append(c.dataset.name+' (gizli, göstermek için işaretle)',x);h.appendChild(l)})}
-function commit(){save('cfg2',cfg);apply()}
+function commit(){save('cfg3',cfg);apply()}
 function setEdit(on){editing=on;document.body.classList.toggle('editing',on);$('panel').classList.toggle('hide',!on);$('edit').textContent=on?'Bitti':'Ekranı düzenle'}
 $('edit').onclick=function(){setEdit(!editing)};
 $('spon').onchange=function(){cfg.speed=this.checked;gps(cfg.speed);commit()};
@@ -179,8 +248,7 @@ all('.card').forEach(function(c){
   var o=all('.card').find(function(x){var r=x.getBoundingClientRect();return x!==c&&e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});
   if(!o)return;var ids=ordered(),from=ids.indexOf(c.dataset.id),to=ids.indexOf(o.dataset.id);
   ids.splice(from,1);ids.splice(to,0,c.dataset.id);cfg.order=ids;apply()};
- t.onpointerup=t.onpointercancel=function(){if(!active)return;active=false;c.classList.remove('drag');save('cfg2',cfg)}});
+ t.onpointerup=t.onpointercancel=function(){if(!active)return;active=false;c.classList.remove('drag');save('cfg3',cfg)}});
 apply();gps(cfg.speed);
-var mapCard=card('map').querySelector('a');
-mapCard.addEventListener('click',function(){if(pos)mapCard.href='https://www.google.com/maps/@'+pos.latitude+','+pos.longitude+',16z'});
+route();need();
 </script></body></html>

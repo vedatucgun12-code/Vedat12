@@ -131,6 +131,9 @@ public class NavBarMediator extends PrefNavBarMediator
 	public void itemSelected(View item, int id, ActivityDelegate a) {
 		if (id == R.id.menu) {
 			showMenu(MainActivityDelegate.get(item.getContext()));
+		} else if ((id == R.id.settings_fragment) &&
+				getAddonManager().hasAddon(R.id.web_browser_fragment)) {
+			((MainActivityDelegate) a).showFragment(R.id.web_browser_fragment).setInput("vedat:settings");
 		} else if (id == R.id.vedat_voice) {
 			((MainActivityDelegate) a).startVoiceAssistant();
 		} else if (id == R.id.vedat_music) {

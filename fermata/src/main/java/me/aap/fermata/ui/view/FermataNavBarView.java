@@ -42,7 +42,7 @@ public class FermataNavBarView extends NavBarView implements GestureListener {
 		if (!(child instanceof NavButtonView b)) return;
 		child.post(() -> {
 			ImageView icon = b.getIcon();
-			int pad = UiUtils.toIntPx(getContext(), 4);
+			int pad = UiUtils.toIntPx(getContext(), 9);
 			if (child.getId() == R.id.vedat_voice) {
 				child.setBackgroundResource(R.drawable.vedat_mic_bg);
 				ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(0xFF17110D));
