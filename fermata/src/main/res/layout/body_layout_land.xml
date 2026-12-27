@@ -66,4 +66,16 @@
         app:layout_constraintStart_toStartOf="@+id/guideline"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/vertical_split" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/vedat_video_back"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_margin="16dp"
+        android:background="@drawable/vedat_video_back"
+        android:contentDescription="@string/vedat_back"
+        android:elevation="12dp"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="@id/video_view"
+        app:layout_constraintTop_toTopOf="@id/video_view" />
 </merge>

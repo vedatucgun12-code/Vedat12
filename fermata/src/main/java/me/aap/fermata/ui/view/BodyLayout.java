@@ -126,6 +126,17 @@ public class BodyLayout extends SplitLayout
 		}
 
 		gl.setLayoutParams(lp);
+
+		// Vedat: a way back from the full screen video
+		View back = findViewById(R.id.vedat_video_back);
+		if (back != null) {
+			back.setVisibility((mode == Mode.VIDEO) ? VISIBLE : GONE);
+			back.setOnClickListener(v -> {
+				a.getMediaSessionCallback().onPause();
+				setMode(Mode.FRAME);
+			});
+		}
+
 		a.fireBroadcastEvent(MODE_CHANGED);
 	}
 

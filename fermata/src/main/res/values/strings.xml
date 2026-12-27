@@ -407,4 +407,5 @@
     <string name="vedat_music">Müzik</string>
     <string name="vedat_radio">Radyo</string>
     <string name="vedat_voice">Sesli komut</string>
+    <string name="vedat_back">Geri</string>
 </resources>
