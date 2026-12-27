@@ -153,7 +153,7 @@ public class NavBarMediator extends PrefNavBarMediator
 			MainActivityDelegate d = (MainActivityDelegate) a;
 			if (d.getBody().isVideoMode()) d.getBody().setMode(BodyLayout.Mode.FRAME);
 			d.showFragment(R.id.web_browser_fragment).setInput("https://www.google.com");
-			select(d, R.id.vedat_web);
+			d.post(() -> select(d, R.id.vedat_web));
 		} else if (id == R.id.vedat_radio) {
 			openPage((MainActivityDelegate) a, "vedat:radio");
 		} else {
