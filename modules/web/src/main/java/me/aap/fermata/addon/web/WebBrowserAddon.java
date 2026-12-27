@@ -70,7 +70,7 @@ public class WebBrowserAddon implements FermataFragmentAddon, SharedPreferenceSt
 		Map<String, String> m = new LinkedHashMap<>();
 		m.put(HOME_URL, "Ana ekran");
 		m.put("https://www.google.com/maps", "Harita");
-		m.put("https://music.youtube.com", "YouTube Music");
+		m.put("https://m.youtube.com", "YouTube");
 		m.put("https://radio.garden", "Radyo");
 		m.put("https://www.google.com", "İnternet");
 		setBookmarks(m);

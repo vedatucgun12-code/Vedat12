@@ -78,6 +78,14 @@ class VedatBridge {
 						a.getControlPanel().setSuppressed(false);
 						a.getBody().setMode(BodyLayout.Mode.VIDEO);
 						a.getBody().playItem(item);
+						// the picture size is often known only after a moment
+						for (int delay : new int[]{700, 2000, 5000}) {
+							view.postDelayed(() -> {
+								MediaEngine eng = cb.getEngine();
+								if ((eng != null) && a.getBody().isVideoMode())
+									a.getBody().getVideoView().setSurfaceSize(eng);
+							}, delay);
+						}
 					} else {
 						cb.playItem(item, 0);
 					}
@@ -131,6 +139,8 @@ class VedatBridge {
 				if ((c == null) || !c.matches("[0-9a-fA-F]{6}")) return;
 				a.getPrefs().applyIntPref(MainActivityPrefs.VEDAT_ACCENT,
 						0xFF000000 | Integer.parseInt(c, 16));
+				a.getPrefs().applyIntPref(MainActivityPrefs.VEDAT_TINT,
+						Math.max(0, Math.min(30, number(uri.getQueryParameter("t"), 0))));
 				VedatTheme.apply(a);
 			}
 			case "nav" -> {

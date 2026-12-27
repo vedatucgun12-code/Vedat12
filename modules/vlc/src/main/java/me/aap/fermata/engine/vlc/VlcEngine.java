@@ -514,14 +514,21 @@ public class VlcEngine extends MediaEngineBase
 		player.getVLCVout().setWindowSize(sw, sh);
 
 		if ((src.videoWidth == 0) || (src.videoHeight == 0)) {
+			// Vedat: a TV stream without a known size must not be stretched over the whole screen
 			setPlayerLayout(sw, sh, scaleType);
-			setSurfaceLayout(view, MATCH_PARENT, MATCH_PARENT);
+			int w = sw;
+			int h = sw * 9 / 16;
+			if (h > sh) {
+				h = sh;
+				w = sh * 16 / 9;
+			}
+			setSurfaceLayout(view, w, h);
 			return;
 		}
 
 		ViewGroup.LayoutParams lp = view.getVideoSurface().getLayoutParams();
 
-		if ((lp.width == MATCH_PARENT) && (lp.height == MATCH_PARENT)) {
+		if ((lp.width != sw) || (lp.height != sh)) {
 			player.setScale(0);
 			player.setAspectRatio(null);
 		}

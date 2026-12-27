@@ -300,7 +300,7 @@ public class VideoView extends FrameLayout
 
 		float videoWidth = eng.getVideoWidth();
 		float videoHeight = eng.getVideoHeight();
-		float videoRatio = videoWidth / videoHeight;
+		float videoRatio = ((videoWidth > 0) && (videoHeight > 0)) ? videoWidth / videoHeight : 16f / 9f;
 
 		float screenWidth = getWidth();
 		float screenHeight = getHeight();

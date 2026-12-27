@@ -141,6 +141,7 @@ public class ControlPanelView extends ConstraintLayout
 
 	void applyAccent() {
 		int accent = VedatTheme.accent(getActivity());
+		VedatTheme.setBackgroundTint(this, VedatTheme.tint(VedatTheme.surface(getActivity())));
 		VedatTheme.setBackgroundTint(findViewById(R.id.control_play_pause), VedatTheme.tint(accent));
 		ControlPanelSeekView seek = findViewById(R.id.seek_bar);
 		seek.setProgressTintList(VedatTheme.tint(accent));

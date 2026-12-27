@@ -66,7 +66,7 @@ public class NavBarMediator extends PrefNavBarMediator
 	// Vedat: one fixed menu: home, TV, video, music, media, radio, settings and microphone
 	@Override
 	protected Collection<NavBarItem> getItems(NavBarView nb) {
-		List<NavBarItem> items = new ArrayList<>(9);
+		List<NavBarItem> items = new ArrayList<>(8);
 		AddonManager amgr = getAddonManager();
 		Context ctx = nb.getContext();
 		boolean web = amgr.hasAddon(R.id.web_browser_fragment);
@@ -84,8 +84,6 @@ public class NavBarMediator extends PrefNavBarMediator
 				true));
 		if (web) items.add(create(ctx, R.id.vedat_radio, R.drawable.vedat_nav_radio,
 				R.string.vedat_radio, true));
-		if (web) items.add(create(ctx, R.id.vedat_web, R.drawable.vedat_nav_web, R.string.vedat_web,
-				true));
 		items.add(create(ctx, R.id.settings_fragment, R.drawable.vedat_nav_settings, R.string.settings,
 				true));
 		items.add(create(ctx, R.id.vedat_voice, R.drawable.vedat_nav_mic, R.string.vedat_voice, true));
@@ -149,11 +147,6 @@ public class NavBarMediator extends PrefNavBarMediator
 		} else if ((id == R.id.tv_fragment) &&
 				getAddonManager().hasAddon(R.id.web_browser_fragment)) {
 			openPage((MainActivityDelegate) a, "vedat:tv");
-		} else if (id == R.id.vedat_web) {
-			MainActivityDelegate d = (MainActivityDelegate) a;
-			if (d.getBody().isVideoMode()) d.getBody().setMode(BodyLayout.Mode.FRAME);
-			d.showFragment(R.id.web_browser_fragment).setInput("https://www.google.com");
-			d.post(() -> select(d, R.id.vedat_web));
 		} else if (id == R.id.vedat_radio) {
 			openPage((MainActivityDelegate) a, "vedat:radio");
 		} else {
@@ -245,7 +238,7 @@ public class NavBarMediator extends PrefNavBarMediator
 		BodyLayout b = ((MainActivityDelegate) a).getBody();
 		boolean own = (id == R.id.web_browser_fragment) || (id == R.id.settings_fragment) ||
 				(id == R.id.vedat_radio) || (id == R.id.vedat_music) ||
-				(id == R.id.folders_fragment) || (id == R.id.tv_fragment) || (id == R.id.vedat_web);
+				(id == R.id.folders_fragment) || (id == R.id.tv_fragment);
 		if (b.isVideoMode() && !own) b.setMode(BodyLayout.Mode.BOTH);
 		else if (own || (id == R.id.vedat_voice))
 			itemSelected(item, id, a);

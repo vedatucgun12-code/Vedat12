@@ -35,6 +35,13 @@ public class FermataNavBarView extends NavBarView implements GestureListener {
 		gestureDetector = new GestureDetectorCompat(context, this);
 	}
 
+	// Vedat: the bar takes the chosen colour as soon as it is shown
+	@Override
+	protected void onAttachedToWindow() {
+		super.onAttachedToWindow();
+		post(() -> VedatTheme.setBackgroundTint(this, VedatTheme.tint(VedatTheme.surface(getMainActivity()))));
+	}
+
 	// Vedat: rounded bar, highlighted active button and a round microphone button
 	@Override
 	public void onViewAdded(View child) {
@@ -49,8 +56,7 @@ public class FermataNavBarView extends NavBarView implements GestureListener {
 		ImageView icon = b.getIcon();
 		int pad = UiUtils.toIntPx(getContext(), 9);
 		if (child.getId() == R.id.vedat_voice) {
-			child.setBackgroundResource(R.drawable.vedat_mic_bg);
-			VedatTheme.setBackgroundTint(child, VedatTheme.tint(accent));
+			child.setBackground(new VedatCircle(accent));
 			ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(0xFF17110D));
 			icon.setAlpha(1f);
 		} else {
