@@ -78,6 +78,7 @@ public class ControlPanelView extends ConstraintLayout
 	private PlaybackControlPrefs prefs;
 	private HideTimer hideTimer;
 	private byte mask;
+	private boolean suppressed;
 	private View gestureSource;
 	private TextView playbackTimer;
 	private long scrollStamp;
@@ -208,6 +209,14 @@ public class ControlPanelView extends ConstraintLayout
 		return mask != 0;
 	}
 
+	// Vedat: hidden while a screen with its own player is shown (videos still use the bar)
+	public void setSuppressed(boolean suppress) {
+		if (suppressed == suppress) return;
+		suppressed = suppress;
+		if ((mask & MASK_VIDEO_MODE) != 0) return;
+		super.setVisibility((!suppress && ((mask & MASK_VISIBLE) != 0)) ? VISIBLE : GONE);
+	}
+
 	@Override
 	public void setVisibility(int visibility) {
 		MainActivityDelegate a = getActivity();
@@ -215,6 +224,10 @@ public class ControlPanelView extends ConstraintLayout
 		if (visibility == VISIBLE) {
 			mask |= MASK_VISIBLE;
 			if ((mask & MASK_VIDEO_MODE) != 0) return;
+			if (suppressed) {
+				super.setVisibility(GONE);
+				return;
+			}
 
 			super.setVisibility(VISIBLE);
 

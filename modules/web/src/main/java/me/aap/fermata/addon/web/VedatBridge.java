@@ -2,22 +2,31 @@ package me.aap.fermata.addon.web;
 
 import static me.aap.fermata.BuildConfig.AUTO;
 
+import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.media.MediaMetadataRetriever;
 import android.net.Uri;
+import android.util.Base64;
 import android.webkit.WebView;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import me.aap.fermata.media.lib.M3uTrackItem;
 import me.aap.fermata.media.lib.MediaLib.BrowsableItem;
+import me.aap.fermata.media.engine.MediaEngine;
 import me.aap.fermata.media.lib.MediaLib.PlayableItem;
 import me.aap.fermata.media.service.MediaSessionCallback;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
@@ -30,6 +39,7 @@ import me.aap.utils.log.Log;
  */
 class VedatBridge {
 	private static final int QUEUE_SIZE = 3;
+	private static final ExecutorService INFO = Executors.newSingleThreadExecutor();
 	private static final int LIST_SIZE = 600;
 	private static final Map<String, List<PlayableItem>> lists = new HashMap<>();
 
@@ -59,7 +69,12 @@ class VedatBridge {
 				int idx = number(uri.getQueryParameter("i"), -1);
 				if ((l != null) && (idx >= 0) && (idx < l.size())) cb.playItem(l.get(idx), 0);
 			}
-			case "state" -> sendState(view, a);
+			case "state" -> {
+				a.getControlPanel().setSuppressed(true);
+				sendState(view, a);
+			}
+			case "seek" -> cb.onSeekTo(number(uri.getQueryParameter("p"), 0));
+			case "info" -> sendInfo(view, uri.getQueryParameter("k"), uri.getQueryParameter("i"));
 			case "play" -> {
 				if (cb.isPlaying()) cb.onPause();
 				else cb.onPlay();
@@ -148,23 +163,95 @@ class VedatBridge {
 		PlayableItem cur = a.getCurrentPlayable();
 
 		if (cur == null) {
-			send(view, a, null, false, null);
+			send(view, a, null, false, null, 0, 0);
 			return;
 		}
 
 		boolean playing = a.getMediaSessionCallback().isPlaying();
-		cur.getParent().getPlayableChildren(false).main()
-				.onSuccess(list -> send(view, a, cur, playing, list))
-				.onFailure(err -> send(view, a, cur, playing, null));
+		MediaEngine eng = a.getMediaSessionCallback().getEngine();
+
+		cur.getParent().getPlayableChildren(false).main().onSuccess(list -> {
+			if (eng == null) {
+				send(view, a, cur, playing, list, 0, 0);
+				return;
+			}
+			eng.getDuration().main()
+					.onSuccess(dur -> eng.getPosition().main()
+							.onSuccess(pos -> send(view, a, cur, playing, list, pos, dur))
+							.onFailure(err -> send(view, a, cur, playing, list, 0, dur)))
+					.onFailure(err -> send(view, a, cur, playing, list, 0, 0));
+		}).onFailure(err -> send(view, a, cur, playing, null, 0, 0));
+	}
+
+	private static void sendInfo(WebView view, String kind, String ids) {
+		List<PlayableItem> list = lists.get(kind);
+		if ((list == null) || (ids == null)) return;
+		Context ctx = view.getContext().getApplicationContext();
+		boolean video = "video".equals(kind);
+
+		for (String s : ids.split(",")) {
+			int idx = number(s, -1);
+			if ((idx < 0) || (idx >= list.size())) continue;
+			Uri file = list.get(idx).getResource().getRid().toAndroidUri();
+			INFO.execute(() -> {
+				JSONObject o = readInfo(ctx, file, video);
+				if (o == null) return;
+				view.post(() -> view.evaluateJavascript("window.vedatInfo&&vedatInfo(" +
+						JSONObject.quote(kind) + "," + idx + "," + o + ")", null));
+			});
+		}
+	}
+
+	// Title, artist, length and a small cover picture, read from the file itself
+	private static JSONObject readInfo(Context ctx, Uri file, boolean video) {
+		MediaMetadataRetriever r = new MediaMetadataRetriever();
+
+		try {
+			r.setDataSource(ctx, file);
+			JSONObject o = new JSONObject();
+			o.put("a", r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST));
+			o.put("d", number(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION), 0));
+			Bitmap bm;
+
+			if (video) {
+				bm = r.getFrameAtTime();
+			} else {
+				byte[] pic = r.getEmbeddedPicture();
+				bm = (pic == null) ? null : BitmapFactory.decodeByteArray(pic, 0, pic.length);
+			}
+
+			if (bm != null) {
+				int min = Math.min(bm.getWidth(), bm.getHeight());
+				Bitmap square = Bitmap.createBitmap(bm, (bm.getWidth() - min) / 2,
+						(bm.getHeight() - min) / 2, min, min);
+				ByteArrayOutputStream out = new ByteArrayOutputStream();
+				Bitmap.createScaledBitmap(square, 144, 144, true)
+						.compress(Bitmap.CompressFormat.JPEG, 75, out);
+				o.put("p", "data:image/jpeg;base64," +
+						Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP));
+			}
+
+			return o;
+		} catch (Exception ex) {
+			Log.d(ex, "No information for ", file);
+			return null;
+		} finally {
+			try {
+				r.release();
+			} catch (Exception ignore) {
+			}
+		}
 	}
 
 	private static void send(WebView view, MainActivityDelegate a, PlayableItem cur, boolean playing,
-													 List<PlayableItem> list) {
+													 List<PlayableItem> list, long pos, long dur) {
 		try {
 			JSONObject o = new JSONObject();
 			JSONArray queue = new JSONArray();
 			o.put("nav", Math.round(a.getNavBarSize() * 100));
 			o.put("playing", playing);
+			o.put("pos", pos);
+			o.put("dur", dur);
 
 			if (cur != null) {
 				o.put("title", cur.getName());

@@ -185,6 +185,10 @@ public class WebBrowserFragment extends MainActivityFragment
 		FermataWebView v = getWebView();
 		// The radio must not keep playing over TV or other players
 		if (hidden && (v != null)) v.evaluateJavascript("window.vedatPause && vedatPause()", null);
+		if (hidden) {
+			MainActivityDelegate.getActivityDelegate(requireContext())
+					.onSuccess(a -> a.getControlPanel().setSuppressed(false));
+		}
 	}
 
 	public void loadUrl(String url) {
