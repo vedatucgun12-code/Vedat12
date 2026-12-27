@@ -172,7 +172,8 @@ public class NavBarMediator extends PrefNavBarMediator
 		else if ("radio".equals(page)) id = R.id.vedat_radio;
 		else if ("videos".equals(page)) id = R.id.folders_fragment;
 		else if ("tv".equals(page)) id = R.id.tv_fragment;
-		else if ("settings".equals(page) || "homestyle".equals(page)) id = R.id.settings_fragment;
+		else if ("settings".equals(page) || "homestyle".equals(page) || "color".equals(page) ||
+				"screen".equals(page)) id = R.id.settings_fragment;
 		else id = R.id.web_browser_fragment;
 
 		NavBarView nb = a.getNavBar();

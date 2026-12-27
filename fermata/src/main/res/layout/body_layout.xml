@@ -73,6 +73,7 @@
         android:layout_height="56dp"
         android:layout_margin="16dp"
         android:background="@drawable/vedat_video_back"
+        android:src="@drawable/vedat_video_back_arrow"
         android:contentDescription="@string/vedat_back"
         android:elevation="12dp"
         android:visibility="gone"

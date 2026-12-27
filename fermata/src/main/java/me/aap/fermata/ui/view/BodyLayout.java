@@ -131,6 +131,8 @@ public class BodyLayout extends SplitLayout
 		View back = findViewById(R.id.vedat_video_back);
 		if (back != null) {
 			back.setVisibility((mode == Mode.VIDEO) ? VISIBLE : GONE);
+			if (mode == Mode.VIDEO)
+				((android.widget.ImageView) back).setColorFilter(VedatTheme.accent(a));
 			back.setOnClickListener(v -> {
 				a.getMediaSessionCallback().onPause();
 				setMode(Mode.FRAME);

@@ -34,6 +34,7 @@ import me.aap.fermata.ui.activity.MainActivityDelegate;
 import me.aap.fermata.ui.activity.MainActivityPrefs;
 import me.aap.fermata.ui.fragment.NavBarMediator;
 import me.aap.fermata.ui.view.BodyLayout;
+import me.aap.fermata.ui.view.VedatTheme;
 import me.aap.utils.async.Completed;
 import me.aap.utils.log.Log;
 
@@ -112,10 +113,18 @@ class VedatBridge {
 				});
 			}
 			case "navsize" -> {
-				float size = a.getNavBarSize() + 0.15f * number(uri.getQueryParameter("d"), 0);
-				size = Math.max(1f, Math.min(2.2f, size));
-				a.getPrefs().applyFloatPref((AUTO && a.isCarActivity()) ?
-						MainActivityPrefs.NAV_BAR_SIZE_AA : MainActivityPrefs.NAV_BAR_SIZE, size);
+				// phone and car keep their own bottom menu size
+				var pref = (AUTO && "car".equals(uri.getQueryParameter("s"))) ?
+						MainActivityPrefs.NAV_BAR_SIZE_AA : MainActivityPrefs.NAV_BAR_SIZE;
+				float size = a.getPrefs().getFloatPref(pref) + 0.15f * number(uri.getQueryParameter("d"), 0);
+				a.getPrefs().applyFloatPref(pref, Math.max(1f, Math.min(2.2f, size)));
+			}
+			case "color" -> {
+				String c = uri.getQueryParameter("c");
+				if ((c == null) || !c.matches("[0-9a-fA-F]{6}")) return;
+				a.getPrefs().applyIntPref(MainActivityPrefs.VEDAT_ACCENT,
+						0xFF000000 | Integer.parseInt(c, 16));
+				VedatTheme.apply(a);
 			}
 			case "nav" -> {
 				String q = uri.getQueryParameter("q");
@@ -285,7 +294,10 @@ class VedatBridge {
 		try {
 			JSONObject o = new JSONObject();
 			JSONArray queue = new JSONArray();
-			o.put("nav", Math.round(a.getNavBarSize() * 100));
+			o.put("car", a.isCarActivity())
+					.put("navPhone", Math.round(100 * a.getPrefs().getFloatPref(MainActivityPrefs.NAV_BAR_SIZE)))
+					.put("navCar", AUTO ? Math.round(100 * a.getPrefs().getFloatPref(MainActivityPrefs.NAV_BAR_SIZE_AA)) : 0)
+					.put("nav", Math.round(a.getNavBarSize() * 100));
 			o.put("playing", playing);
 			o.put("pos", pos);
 			o.put("dur", dur);

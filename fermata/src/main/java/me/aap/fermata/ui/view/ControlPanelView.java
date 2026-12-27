@@ -136,6 +136,15 @@ public class ControlPanelView extends ConstraintLayout
 		b.bindProgressTime(findViewById(R.id.seek_time));
 		b.bindProgressTotal(findViewById(R.id.seek_total));
 		b.bound();
+		applyAccent();
+	}
+
+	void applyAccent() {
+		int accent = VedatTheme.accent(getActivity());
+		VedatTheme.setBackgroundTint(findViewById(R.id.control_play_pause), VedatTheme.tint(accent));
+		ControlPanelSeekView seek = findViewById(R.id.seek_bar);
+		seek.setProgressTintList(VedatTheme.tint(accent));
+		seek.setThumbTintList(VedatTheme.tint(accent));
 	}
 
 	void computeSize() {

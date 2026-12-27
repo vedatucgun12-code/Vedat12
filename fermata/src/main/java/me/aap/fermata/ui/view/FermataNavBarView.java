@@ -40,21 +40,27 @@ public class FermataNavBarView extends NavBarView implements GestureListener {
 	public void onViewAdded(View child) {
 		super.onViewAdded(child);
 		if (!(child instanceof NavButtonView b)) return;
-		child.post(() -> {
-			ImageView icon = b.getIcon();
-			int pad = UiUtils.toIntPx(getContext(), 9);
-			if (child.getId() == R.id.vedat_voice) {
-				child.setBackgroundResource(R.drawable.vedat_mic_bg);
-				ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(0xFF17110D));
-				icon.setAlpha(1f);
-			} else {
-				child.setBackgroundResource(R.drawable.vedat_item_bg);
-				ImageViewCompat.setImageTintList(icon, new ColorStateList(
-						new int[][]{{android.R.attr.state_selected}, {}},
-						new int[]{0xFF17110D, 0xFFFFFFFF}));
-			}
-			child.setPadding(pad, pad, pad, pad);
-		});
+		child.post(() -> style(b));
+	}
+
+	void style(View child) {
+		if (!(child instanceof NavButtonView b)) return;
+		int accent = VedatTheme.accent(getMainActivity());
+		ImageView icon = b.getIcon();
+		int pad = UiUtils.toIntPx(getContext(), 9);
+		if (child.getId() == R.id.vedat_voice) {
+			child.setBackgroundResource(R.drawable.vedat_mic_bg);
+			VedatTheme.setBackgroundTint(child, VedatTheme.tint(accent));
+			ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(0xFF17110D));
+			icon.setAlpha(1f);
+		} else {
+			child.setBackgroundResource(R.drawable.vedat_item_bg);
+			VedatTheme.setBackgroundTint(child, VedatTheme.itemTint(accent));
+			ImageViewCompat.setImageTintList(icon, new ColorStateList(
+					new int[][]{{android.R.attr.state_selected}, {}},
+					new int[]{0xFF17110D, 0xFFFFFFFF}));
+		}
+		child.setPadding(pad, pad, pad, pad);
 	}
 
 	protected boolean interceptTouchEvent(MotionEvent e) {
