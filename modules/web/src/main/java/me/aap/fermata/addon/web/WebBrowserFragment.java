@@ -187,7 +187,10 @@ public class WebBrowserFragment extends MainActivityFragment
 		if (hidden && (v != null)) v.evaluateJavascript("window.vedatPause && vedatPause()", null);
 		if (hidden) {
 			MainActivityDelegate.getActivityDelegate(requireContext())
-					.onSuccess(a -> a.getControlPanel().setSuppressed(false));
+					.onSuccess(a -> {
+						a.getControlPanel().setSuppressed(false);
+						if (!a.getBody().isVideoMode()) a.setBarsHidden(false);
+					});
 		}
 	}
 
@@ -230,6 +233,14 @@ public class WebBrowserFragment extends MainActivityFragment
 
 	@Override
 	public boolean onBackPressed() {
+		// Vedat: back leaves the video and returns to the list
+		MainActivityDelegate a = MainActivityDelegate.getActivityDelegate(requireContext()).peek();
+		if ((a != null) && a.getBody().isVideoMode()) {
+			a.getMediaSessionCallback().onPause();
+			a.getBody().setMode(me.aap.fermata.ui.view.BodyLayout.Mode.FRAME);
+			return true;
+		}
+
 		FermataWebView v = getWebView();
 		if (v == null) return false;
 		FermataChromeClient chrome = v.getWebChromeClient();

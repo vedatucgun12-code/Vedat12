@@ -102,9 +102,7 @@ public class ControlPanelView extends ConstraintLayout
 
 		ViewGroup g = findViewById(R.id.show_hide_bars);
 		showHideBars = (ImageView) g.getChildAt(0);
-		g.setOnClickListener(this::showHideBars);
 		g = findViewById(R.id.control_menu_button);
-		g.setOnClickListener(this::showMenu);
 		setShowHideBarsIcon(a);
 	}
 
@@ -132,9 +130,7 @@ public class ControlPanelView extends ConstraintLayout
 		prefs = b.getMediaSessionCallback().getPlaybackControlPrefs();
 		b.bindControlPanel(this);
 		b.bindPrevButton(findViewById(R.id.control_prev));
-		b.bindRwButton(findViewById(R.id.control_rw));
 		b.bindPlayPauseButton(findViewById(R.id.control_play_pause));
-		b.bindFfButton(findViewById(R.id.control_ff));
 		b.bindNextButton(findViewById(R.id.control_next));
 		b.bindProgressBar(findViewById(R.id.seek_bar));
 		b.bindProgressTime(findViewById(R.id.seek_time));

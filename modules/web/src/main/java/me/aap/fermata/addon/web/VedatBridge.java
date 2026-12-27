@@ -31,6 +31,7 @@ import me.aap.fermata.media.lib.MediaLib.PlayableItem;
 import me.aap.fermata.media.service.MediaSessionCallback;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
 import me.aap.fermata.ui.activity.MainActivityPrefs;
+import me.aap.fermata.ui.view.BodyLayout;
 import me.aap.utils.async.Completed;
 import me.aap.utils.log.Log;
 
@@ -67,11 +68,24 @@ class VedatBridge {
 			case "open" -> {
 				List<PlayableItem> l = lists.get(uri.getQueryParameter("k"));
 				int idx = number(uri.getQueryParameter("i"), -1);
-				if ((l != null) && (idx >= 0) && (idx < l.size())) cb.playItem(l.get(idx), 0);
+				if ((l != null) && (idx >= 0) && (idx < l.size())) {
+					PlayableItem item = l.get(idx);
+					if (item.isVideo()) {
+						a.getControlPanel().setSuppressed(false);
+						a.getBody().setMode(BodyLayout.Mode.VIDEO);
+						a.getBody().playItem(item);
+					} else {
+						cb.playItem(item, 0);
+					}
+				}
 			}
 			case "state" -> {
-				a.getControlPanel().setSuppressed(true);
+				// only while our page is on screen, never over a playing video
+				a.getControlPanel().setSuppressed(view.isShown() && !a.getBody().isVideoMode());
 				sendState(view, a);
+			}
+			case "bars" -> {
+				if (view.isShown() && !a.getBody().isVideoMode()) a.setBarsHidden("1".equals(uri.getQueryParameter("h")));
 			}
 			case "seek" -> cb.onSeekTo(number(uri.getQueryParameter("p"), 0));
 			case "info" -> sendInfo(view, uri.getQueryParameter("k"), uri.getQueryParameter("i"));

@@ -43,6 +43,14 @@ h3{font-size:16px;margin:14px 4px 0}
 #unused .round.main{width:52px;height:52px;display:flex;align-items:center;justify-content:center}
 #gmap{flex:1;border:2px solid var(--accent);border-radius:20px;width:100%}
 body.page #speed,body.bigspeed #speed{display:none}
+.back{display:inline-flex;align-items:center;gap:6px;background:var(--card2);color:var(--accent);border-radius:20px;padding:12px 18px;font-weight:800;margin-bottom:10px}
+button.opt,label.opt{width:100%;text-align:left} label.opt input{width:28px;height:28px;accent-color:var(--accent)}
+#listpage #np:not(.hide){position:sticky;top:0;z-index:8;display:grid;grid-template-columns:72px 1fr;column-gap:12px;align-items:center;text-align:left;box-shadow:0 8px 16px #000a}
+#listpage #np .cover{width:72px;height:72px;margin:0;font-size:30px;border-radius:18px;grid-row:span 3} #np .bars{display:none!important} #nptitle{font-size:16px!important} #np .seek{grid-column:span 2;margin:4px 0} #np .ctl{grid-column:span 2;grid-row:auto!important}
+.huge{font-size:60px!important} .leds{display:flex;gap:3px;justify-content:center;margin-top:6px} .leds u{width:9px;height:12px;border-radius:3px;background:#343438} .leds u.on{background:var(--accent);box-shadow:0 0 6px var(--accent)}
+.road .asphalt{position:absolute;inset:0;background:#232326;clip-path:polygon(42% 18%,58% 18%,96% 100%,4% 100%)} .road .asphalt i{position:absolute;left:calc(50% - 3px);top:-60px;bottom:0;width:6px;background:repeating-linear-gradient(#e8b796 0 22px,transparent 22px 48px);animation:drive var(--road,0s) linear infinite} @keyframes drive{to{transform:translateY(48px)}}
+.ring{position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px;border-radius:50%;background:conic-gradient(#e8b796 var(--turn,0deg),#343438 0);-webkit-mask:radial-gradient(circle,#0000 54px,#000 55px);mask:radial-gradient(circle,#0000 54px,#000 55px)} .stage .ring+.num{transform:translateY(-50%)}
+.prev .huge{font-size:34px!important} .prev .leds u{width:4px;height:7px} .prev .ring{width:92px;height:92px;margin:-46px;-webkit-mask:radial-gradient(circle,#0000 36px,#000 37px);mask:radial-gradient(circle,#0000 36px,#000 37px)}
 #player{display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 #player:not(.st-queue) #queue{display:none} #player:not(.st-queue):not(.st-plain) #disc{display:none}
 #player.st-plain .ctl,#player.st-plain #disc{display:none}
@@ -133,7 +141,7 @@ body.sub #speed.bl,body.sub #speed.br{bottom:96px}
  <div class="card" data-id="radio" data-name="İnternet radyo"><a class="tile" href="#radio"><svg class="art" viewBox="0 0 112 92"><path d="M36 26L84 4" stroke="#e8b796" stroke-width="3"/><rect x="14" y="26" width="86" height="52" rx="10" fill="#4a382e"/><circle cx="36" cy="52" r="16" fill="#0b0b0c"/><circle cx="36" cy="52" r="7" fill="#55555a"/><rect x="58" y="34" width="34" height="14" rx="3" fill="#f4e4d6"/><path d="M76 34v14" stroke="#d0402f" stroke-width="3"/><circle cx="65" cy="63" r="6" fill="#e8b796"/><circle cx="85" cy="63" r="6" fill="#e8b796"/></svg><i>◉</i><span><small>İnternet</small><b>Radyo</b></span></a></div>
  <div class="card" data-id="tv" data-name="TV"><a class="tile" href="#tv"><svg class="art" viewBox="0 0 112 92"><path d="M40 6l16 16L76 4" stroke="#e8b796" stroke-width="3" fill="none"/><rect x="14" y="22" width="86" height="58" rx="12" fill="#4a382e"/><rect x="22" y="30" width="56" height="42" rx="8" fill="#0b0b0c"/><path d="M28 62l16-20M36 66l10-12" stroke="#55555a" stroke-width="3"/><circle cx="89" cy="40" r="5" fill="#e8b796"/><circle cx="89" cy="58" r="5" fill="#e8b796"/></svg><i>▭</i><span><small>Kanallar</small><b>TV</b></span></a></div>
  <div class="card" data-id="web" data-name="İnternet"><a class="tile" href="https://www.google.com"><svg class="art" viewBox="0 0 112 92"><g fill="none" stroke="#e8b796" stroke-width="2.5"><circle cx="60" cy="44" r="36"/><ellipse cx="60" cy="44" rx="16" ry="36"/><path d="M24 44h72M29 26h62M29 62h62"/></g></svg><i>⌕</i><span><small>İnternet</small><b>Web</b></span></a></div>
- <div class="card" data-id="settings" data-name="Ayarlar"><a class="tile" href="vedat://settings"><i>⚙</i><span><small>Renk ve ekran</small><b>Ayarlar</b></span></a></div>
+ <div class="card" data-id="settings" data-name="Ayarlar"><a class="tile" href="#settings"><i>⚙</i><span><small>Renk ve ekran</small><b>Ayarlar</b></span></a></div>
 </div>
 <div id="panel" class="hide">
  <div id="hidden"></div>
@@ -151,7 +159,8 @@ body.sub #speed.bl,body.sub #speed.br{bottom:96px}
 </div>
 
 <div id="listpage" class="hide">
- <div class="top"><a class="round" href="#" aria-label="Geri">‹</a><h2 id="ltitle"></h2><button class="round" id="reload" aria-label="Listeyi yenile">⟳</button></div>
+ <a class="back" href="#">‹ Ana sayfa</a>
+ <div class="top"><h2 id="ltitle"></h2><button class="round" id="reload" aria-label="Listeyi yenile">⟳</button></div>
  <div id="stage" class="hide"><img id="slogo" alt=""><div><b id="sname">Kanal seçin</b><small>Listeden bir kanala dokunun</small></div><button id="watch">▶ İzle</button></div>
  <div id="np" class="hide">
   <div class="cover" id="npart">♫</div>
@@ -167,22 +176,21 @@ body.sub #speed.bl,body.sub #speed.br{bottom:96px}
  <a class="btn hide" id="addlist" href="vedat://tv">Kanal listesi ekle</a>
 </div>
 <div id="setpage" class="hide">
- <div class="top"><h2>Ayarlar</h2><a class="round" href="#" aria-label="Kapat">✕</a></div>
- <div id="preview"><div id="mock"><u></u><u></u><u></u><u></u></div><button class="btn" id="arrange">Parmakla yerleştir</button></div>
+ <a class="back" href="#">‹ Ana sayfa</a>
+ <h2>Ayarlar</h2>
+ <h4>GÖRÜNÜM</h4>
+ <a class="opt" href="#homestyle"><i>⌂</i><span>Ana sayfa görünümü<small id="stylename"></small></span><em>›</em></a>
+ <h4>YERLEŞTİRME</h4>
+ <button class="opt" id="arrange"><i>✥</i><span>Parmakla yerleştir<small>Kartları taşı, büyüt, gizle</small></span><em>›</em></button>
  <h4>EKRAN</h4>
- <a class="opt" href="#homestyle"><i>⌂</i><span>Ana sayfa<small id="stylename"></small></span><em>›</em></a>
  <div class="opt"><i>▭</i><span>Alt menü boyutu<small id="navv">%145</small></span><button data-nav="-1">−</button><button data-nav="1">+</button></div>
  <div class="opt"><i>▦</i><span>Kart boyutu<small id="tilev"></small></span><button data-tile="-1">−</button><button data-tile="1">+</button></div>
- <h4>TELEVİZYON</h4>
- <a class="opt" href="vedat://tv"><i>▭</i><span>TV listelerim<small>Kanal listesi ekle</small></span><em>›</em></a>
- <h4>DİĞER</h4>
- <a class="opt" href="vedat://settings"><i>⚙</i><span>Tüm ayarlar<small>Renk, araba ekranı, ses</small></span><em>›</em></a>
+ <label class="opt"><i>◐</i><span>Barları gizle<small>10 saniye dokunmayınca</small></span><input type="checkbox" id="autohide"></label>
 </div>
 <div id="stylepage" class="hide">
- <div class="top"><a class="round" href="#settings" aria-label="Geri">‹</a><h2>Ana sayfa</h2><a class="round" href="#" aria-label="Kapat">✕</a></div>
+ <a class="back" href="#settings">‹ Ayarlar</a>
+ <h2>Ana sayfa görünümü</h2>
  <div id="styles"></div>
- <button class="btn" id="arrange2">Parmakla yerleştir</button>
- <p class="hint">Kartları taşıyabilir, büyütüp küçültebilir veya gizleyebilirsiniz.</p>
  <div id="cal"><b>Hız göstergesi</b><div class="opt"><span>Arabanın göstergesine uydur</span><button id="calm">−</button><button id="calv">GPS</button><button id="calp">+</button></div></div>
 </div>
 <div id="speed" class="tc"><b id="kmh">--</b>km/sa</div>
@@ -205,7 +213,10 @@ var cal=load('cal',0),raw=0;
 function showSpeed(v){raw=v;var x=v>0?Math.max(0,v+cal):0;$('kmh').textContent=x;
  all('.spd').forEach(function(e){e.textContent=x});
  all('.arc').forEach(function(a){a.style.strokeDasharray=Math.min(1,x/180)*212+' 400'});
- document.documentElement.style.setProperty('--wind',Math.max(.8,4-x/35)+'s')}
+ document.documentElement.style.setProperty('--wind',Math.max(.8,4-x/35)+'s');
+ document.documentElement.style.setProperty('--road',x?Math.max(.18,1.4-x/100)+'s':'0s');
+ document.documentElement.style.setProperty('--turn',Math.min(1,x/180)*360+'deg');
+ all('.leds').forEach(function(l){[].forEach.call(l.children,function(u,i){u.className=i<Math.ceil(x/10)?'on':''})})}
 /* GPS is only used for the speed circle and to open the map at the car */
 var pos=null,watch=null;
 function gps(on){
@@ -246,7 +257,7 @@ all('.rplay').forEach(function(b){b.onclick=function(){if(!audio.paused)audio.pa
 $('q').oninput=list;names();
 
 /* home page styles */
-var STYLES=[['queue','Çalan ve sıradakiler','Kapak ve sonraki üç'],['mini','Mini oynatıcı','Büyük kapak ve ilerleme'],['dial','Kadran','GPS hız kadranı'],['wind','Rüzgâr','Dalgalı hız ekranı'],['rain','Yağmurlu cam','Yağmur, saat ve hız'],['plain','Boş','Sade ana sayfa']];
+var STYLES=[['queue','Çalan ve sıradakiler','Kapak ve sonraki üç'],['mini','Mini oynatıcı','Büyük kapak ve ilerleme'],['dial','Kadran','GPS hız kadranı'],['wind','Rüzgâr','Dalgalı hız ekranı'],['rain','Yağmurlu cam','Yağmur, saat ve hız'],['digit','Dijital','Büyük rakam ve ışık çubuğu'],['road','Yol','Hızlandıkça akan yol'],['ring','Neon halka','Parlayan hız halkası'],['plain','Boş','Sade ana sayfa']];
 var style=load('style','queue');
 function dial(){var t='';for(var i=0;i<=10;i++){var a=(135+i*27)*Math.PI/180;t+='<path d="M'+(60+38*Math.cos(a))+' '+(60+38*Math.sin(a))+'L'+(60+33*Math.cos(a))+' '+(60+33*Math.sin(a))+'"/>'}
  return '<svg class="gauge" viewBox="0 0 120 104"><g stroke="#8a8a8e" stroke-width="1.5">'+t+'</g><path d="M28.2 91.8A45 45 0 1 1 91.8 91.8" fill="none" stroke="#343438" stroke-width="7" stroke-linecap="round"/><path class="arc" d="M28.2 91.8A45 45 0 1 1 91.8 91.8" fill="none" stroke="#e8b796" stroke-width="7" stroke-linecap="round" style="stroke-dasharray:0 400"/></svg>'}
@@ -258,9 +269,12 @@ function artwork(st){
  if(st==='dial')return '<div class="stage">'+dial()+'<div class="num"><b class="spd">0</b>km/sa</div></div>';
  if(st==='wind')return '<div class="stage">'+waves()+'<div class="num"><b class="spd">0</b>km/sa</div></div>';
  if(st==='rain')return '<div class="stage rain">'+drops()+'<div class="num"><b class="clk">--:--</b><span class="spd">0</span> km/sa</div></div>';
+ if(st==='digit'){var u='';for(var i=0;i<18;i++)u+='<u></u>';return '<div class="stage"><div class="num"><b class="spd huge">0</b>km/sa<div class="leds">'+u+'</div></div></div>'}
+ if(st==='road')return '<div class="stage road"><div class="asphalt"><i></i></div><div class="num"><b class="spd">0</b>km/sa</div></div>';
+ if(st==='ring')return '<div class="stage"><div class="ring"></div><div class="num"><b class="spd">0</b>km/sa</div></div>';
  if(st==='mini')return '<div class="stage mini"><div class="cover heroart">♫</div><div class="track"><i></i></div></div>';
  return ''}
-function applyStyle(){document.body.classList.toggle('bigspeed',['dial','wind','rain'].indexOf(style)>=0);$('player').className='st-'+style+($('player').classList.contains('on')?' on':'');$('hero').innerHTML=artwork(style);showSpeed(raw);tick();cover();
+function applyStyle(){document.body.classList.toggle('bigspeed',['dial','wind','rain','digit','road','ring'].indexOf(style)>=0);$('player').className='st-'+style+($('player').classList.contains('on')?' on':'');$('hero').innerHTML=artwork(style);showSpeed(raw);tick();cover();
  $('stylename').textContent=STYLES.find(function(x){return x[0]===style})[1];
  all('#styles button').forEach(function(b){b.classList.toggle('on',b.dataset.st===style)})}
 STYLES.forEach(function(x){var b=document.createElement('button'),v=document.createElement('div'),n=document.createElement('b'),d=document.createElement('small');
@@ -361,7 +375,7 @@ function tileSize(d){tile=Math.max(78,Math.min(190,tile+d*16));save('tile',tile)
 tileSize(0);
 all('[data-tile]').forEach(function(b){b.onclick=function(){tileSize(+b.dataset.tile)}});
 all('[data-nav]').forEach(function(b){b.onclick=function(){send('navsize?d='+b.dataset.nav);setTimeout(ask,500)}});
-$('arrange').onclick=$('arrange2').onclick=function(){location.hash='';setTimeout(function(){setEdit(true)},50)};
+$('arrange').onclick=function(){location.hash='';setTimeout(function(){setEdit(true)},50)};
 
 /* pages */
 function route(){var h=location.hash,r=h==='#radio',set=h==='#settings',sty=h==='#homestyle',k={'#music':'music','#videos':'video','#tv':'tv'}[h];
@@ -380,7 +394,7 @@ function ordered(){var ids=all('.card').map(function(x){return x.dataset.id});
 function cols(){return innerWidth>=640?4:2}
 function size(id){var z=(cfg.size||{})[id]||[id==='player'?4:1,1];return[Math.min(z[0],cols()),z[1]]}
 function apply(){
- ordered().forEach(function(id,i){var c=card(id),z=size(id);c.style.order=i;c.style.gridColumn='span '+z[0];c.style.gridRow='span '+z[1];c.classList.toggle('hide',!!cfg.off[id])});
+ ordered().forEach(function(id,i){var c=card(id),z=size(id);c.style.order=id==='player'?-1:i;c.style.gridColumn='span '+z[0];c.style.gridRow='span '+z[1];c.classList.toggle('hide',!!cfg.off[id])});
  $('speed').className=cfg.corner+(cfg.speed?'':' hide');$('spon').checked=cfg.speed;
  all('.corners button').forEach(function(b){b.classList.toggle('on',b.dataset.c===cfg.corner)});
  var h=$('hidden');h.textContent='';
@@ -414,5 +428,11 @@ all('.card').forEach(function(c){
  t.onpointerup=t.onpointercancel=function(){if(!mode)return;mode=null;c.classList.remove('drag');save('cfg3',cfg)}});
 addEventListener('resize',apply);
 apply();gps(cfg.speed);
-applyStyle();showCal();route();need();
+var hideOn=load('autohide',true),hidden=false,idle=0;
+function bars(h){if(h===hidden)return;hidden=h;send('bars?h='+(h?1:0))}
+function touched(){clearTimeout(idle);bars(false);if(hideOn)idle=setTimeout(function(){if(!editing)bars(true)},10000)}
+['pointerdown','touchstart','scroll','keydown'].forEach(function(e){addEventListener(e,touched,{passive:true,capture:true})});
+addEventListener('hashchange',touched);
+$('autohide').checked=hideOn;$('autohide').onchange=function(){hideOn=this.checked;save('autohide',hideOn);touched()};
+applyStyle();showCal();route();need();touched();
 </script></body></html>

@@ -186,11 +186,12 @@ public class NavBarMediator extends PrefNavBarMediator
 	@Override
 	public void itemReselected(View item, int id, ActivityDelegate a) {
 		BodyLayout b = ((MainActivityDelegate) a).getBody();
-		if (b.isVideoMode()) b.setMode(BodyLayout.Mode.BOTH);
-		else if ((id == R.id.vedat_voice) || (id == R.id.vedat_radio) || (id == R.id.vedat_music) ||
-				(id == R.id.folders_fragment) || (id == R.id.tv_fragment))
+		boolean own = (id == R.id.web_browser_fragment) || (id == R.id.settings_fragment) ||
+				(id == R.id.vedat_radio) || (id == R.id.vedat_music) ||
+				(id == R.id.folders_fragment) || (id == R.id.tv_fragment);
+		if (b.isVideoMode() && !own) b.setMode(BodyLayout.Mode.BOTH);
+		else if (own || (id == R.id.vedat_voice))
 			itemSelected(item, id, a);
-		else if (id == R.id.web_browser_fragment) itemSelected(item, id, a);
 		else super.itemReselected(item, id, a);
 	}
 
