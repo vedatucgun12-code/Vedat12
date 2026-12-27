@@ -167,14 +167,14 @@ public class NavBarMediator extends PrefNavBarMediator
 
 	/** Lights up the bottom button of the page on screen. */
 	public static void highlight(MainActivityDelegate a, String page) {
-		int id = switch (page) {
-			case "music" -> R.id.vedat_music;
-			case "radio" -> R.id.vedat_radio;
-			case "videos" -> R.id.folders_fragment;
-			case "tv" -> R.id.tv_fragment;
-			case "settings", "homestyle" -> R.id.settings_fragment;
-			default -> R.id.web_browser_fragment;
-		};
+		int id;
+		if ("music".equals(page)) id = R.id.vedat_music;
+		else if ("radio".equals(page)) id = R.id.vedat_radio;
+		else if ("videos".equals(page)) id = R.id.folders_fragment;
+		else if ("tv".equals(page)) id = R.id.tv_fragment;
+		else if ("settings".equals(page) || "homestyle".equals(page)) id = R.id.settings_fragment;
+		else id = R.id.web_browser_fragment;
+
 		NavBarView nb = a.getNavBar();
 		View v = nb.findViewById(id);
 		if (v == null) return;
