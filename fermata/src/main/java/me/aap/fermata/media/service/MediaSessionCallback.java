@@ -1098,12 +1098,8 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	}
 
 	private void onEnginePrepared(MediaEngine engine, PlayableItem i) {
-		long pos = lib.getLastPlayedPosition(i);
-
-		if (resumeItem != null) {
-			if (resumeItem.equals(i)) pos = resumePos;
-			resumeItem = null;
-		}
+		long pos = i.equals(resumeItem) ? resumePos : lib.getLastPlayedPosition(i);
+		resumeItem = null;
 
 		if (pos > 0) {
 			FutureSupplier<Long> dur = i.getDuration();
