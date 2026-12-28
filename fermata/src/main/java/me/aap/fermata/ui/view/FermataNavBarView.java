@@ -17,6 +17,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.core.view.GestureDetectorCompat;
 import androidx.core.widget.ImageViewCompat;
+import androidx.core.widget.TextViewCompat;
 
 import me.aap.fermata.R;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
@@ -92,8 +93,9 @@ public class FermataNavBarView extends NavBarView implements GestureListener {
 			child.setBackground(VedatTheme.itemBackground(accent, dp(14), dp(1.5f)));
 		}
 
-		int pad = dp(side ? 8 : 6);
-		child.setPadding(pad, pad / 2, side ? dp(4) : pad, pad / 2);
+		// the bottom bar holds nine buttons, their names need all the width there is
+		if (side) child.setPadding(dp(8), dp(4), dp(4), dp(4));
+		else child.setPadding(dp(1), dp(3), dp(1), dp(3));
 		label(b, side);
 		if (side) widen(getMainActivity().getNavBarSize());
 	}
@@ -123,19 +125,21 @@ public class FermataNavBarView extends NavBarView implements GestureListener {
 			t.setTag("vedatLabel");
 			t.setText(text);
 			t.setTextColor(0xFFFFFFFF);
-			t.setSingleLine(true);
+			t.setMaxLines(1);
 			t.setEllipsize(TextUtils.TruncateAt.END);
 			b.addView(t, new LinearLayoutCompat.LayoutParams(0, 0));
 		}
 
-		t.setTextSize(TypedValue.COMPLEX_UNIT_SP, side ? 13 : 9);
+		// long names get smaller instead of being cut off
+		TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(t, 6, side ? 13 : 9, 1,
+				TypedValue.COMPLEX_UNIT_SP);
 		t.setTypeface(Typeface.DEFAULT_BOLD);
 
 		if (!side) {
 			t.setGravity(Gravity.CENTER);
 			t.setLayoutParams(new LinearLayoutCompat.LayoutParams(
 					LinearLayoutCompat.LayoutParams.MATCH_PARENT,
-					LinearLayoutCompat.LayoutParams.WRAP_CONTENT));
+					dp(14)));
 			return;
 		}
 
@@ -144,8 +148,8 @@ public class FermataNavBarView extends NavBarView implements GestureListener {
 		LinearLayoutCompat.LayoutParams il = new LinearLayoutCompat.LayoutParams(dp(26), dp(26));
 		il.gravity = Gravity.CENTER_VERTICAL;
 		b.getIcon().setLayoutParams(il);
-		LinearLayoutCompat.LayoutParams tl = new LinearLayoutCompat.LayoutParams(0,
-				LinearLayoutCompat.LayoutParams.WRAP_CONTENT, 1f);
+		LinearLayoutCompat.LayoutParams tl = new LinearLayoutCompat.LayoutParams(0, dp(22), 1f);
+		t.setGravity(Gravity.CENTER_VERTICAL);
 		tl.gravity = Gravity.CENTER_VERTICAL;
 		tl.setMarginStart(dp(8));
 		t.setLayoutParams(tl);

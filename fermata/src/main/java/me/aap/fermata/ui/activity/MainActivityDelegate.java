@@ -718,7 +718,19 @@ public class MainActivityDelegate extends ActivityDelegate
 		});
 	}
 
+	// Vedat: the button of the web page the equalizer was opened from
+	private int effectsFrom = ID_NULL;
+
 	public void backToNavFragment() {
+		int from = effectsFrom;
+		effectsFrom = ID_NULL;
+
+		if (from != ID_NULL) {
+			showFragment(R.id.web_browser_fragment);
+			post(() -> NavBarMediator.select(this, from));
+			return;
+		}
+
 		int id = getActiveNavItemId();
 		showFragment((id == ID_NULL) ? R.id.folders_fragment : id);
 	}
@@ -733,6 +745,19 @@ public class MainActivityDelegate extends ActivityDelegate
 	public ActivityFragment showFragment(int id, Object input) {
 		BodyLayout b = getBody();
 		if (b.isVideoMode()) b.setMode(BodyLayout.Mode.BOTH);
+
+		// Vedat: music, radio and web are buttons of the web screen, not screens of their own
+		if ((id == R.id.vedat_music) || (id == R.id.vedat_radio) || (id == R.id.vedat_web)) {
+			ActivityFragment f = super.showFragment(R.id.web_browser_fragment, input);
+			post(() -> NavBarMediator.select(this, id));
+			return f;
+		}
+
+		if (id == R.id.audio_effects_fragment) {
+			effectsFrom = (getActiveFragmentId() == R.id.web_browser_fragment) ?
+					getActiveNavItemId() : ID_NULL;
+		}
+
 		return super.showFragment(id, input);
 	}
 

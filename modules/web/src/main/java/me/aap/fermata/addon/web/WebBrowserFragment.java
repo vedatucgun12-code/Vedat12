@@ -255,6 +255,13 @@ public class WebBrowserFragment extends MainActivityFragment
 			return true;
 		}
 
+		// Vedat: back from another page of ours returns to the home page before leaving the app
+		if ((a != null) && (getFragmentId() == me.aap.fermata.R.id.web_browser_fragment) &&
+				(a.getActiveNavItemId() != me.aap.fermata.R.id.web_browser_fragment)) {
+			me.aap.fermata.ui.fragment.NavBarMediator.openHome(a);
+			return true;
+		}
+
 		return false;
 	}
 

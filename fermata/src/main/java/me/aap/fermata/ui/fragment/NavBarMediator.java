@@ -12,6 +12,8 @@ import static me.aap.utils.ui.view.NavBarItem.create;
 import static me.aap.utils.ui.view.NavBarView.POSITION_LEFT;
 import static me.aap.utils.ui.view.NavBarView.POSITION_RIGHT;
 
+import static me.aap.utils.ui.UiUtils.ID_NULL;
+
 import android.content.Context;
 import android.view.View;
 
@@ -99,7 +101,12 @@ public class NavBarMediator extends PrefNavBarMediator
 
 	@Override
 	public void enable(NavBarView nb, ActivityFragment f) {
+		ActivityDelegate a = ActivityDelegate.get(nb.getContext());
+		int nav = a.getActiveNavItemId();
 		super.enable(nb, f);
+		// adding the buttons may move the selection to home: keep the page that is on screen
+		View cur = (nav == ID_NULL) ? null : nb.findViewById(nav);
+		if (cur != null) select(nb, a, nav);
 		FermataApplication.get().getAddonManager().addBroadcastListener(this);
 	}
 
@@ -169,7 +176,13 @@ public class NavBarMediator extends PrefNavBarMediator
 	private static void openPage(MainActivityDelegate a, String page) {
 		if (a.getBody().isVideoMode()) a.getBody().setMode(BodyLayout.Mode.FRAME);
 		a.showFragment(R.id.web_browser_fragment).setInput(page);
-		highlight(a, page.substring(page.indexOf(':') + 1));
+		// after the fragment change, which lights up the home button on its own
+		a.post(() -> highlight(a, page.substring(page.indexOf(':') + 1)));
+	}
+
+	/** Opens the home page. */
+	public static void openHome(MainActivityDelegate a) {
+		openPage(a, "vedat:home");
 	}
 
 	private static void openWeb(MainActivityDelegate a) {
@@ -194,13 +207,18 @@ public class NavBarMediator extends PrefNavBarMediator
 		select(a, id);
 	}
 
-	private static void select(MainActivityDelegate a, int id) {
-		NavBarView nb = a.getNavBar();
+	/** Lights up exactly one button. */
+	public static void select(MainActivityDelegate a, int id) {
+		select(a.getNavBar(), a, id);
+	}
+
+	private static void select(NavBarView nb, ActivityDelegate a, int id) {
 		View v = nb.findViewById(id);
 		if (v == null) return;
-		View cur = nb.findViewById(a.getActiveNavItemId());
-		if ((cur != null) && (cur != v)) cur.setSelected(false);
-		v.setSelected(true);
+		for (int i = 0, n = nb.getChildCount(); i < n; i++) {
+			View c = nb.getChildAt(i);
+			c.setSelected(c == v);
+		}
 		a.setActiveNavItemId(id);
 	}
 
