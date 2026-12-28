@@ -9,6 +9,7 @@ import static me.aap.utils.ui.UiUtils.isVisible;
 import static me.aap.utils.ui.UiUtils.toIntPx;
 
 import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
 import android.content.res.TypedArray;
 import android.os.Bundle;
 import android.os.Parcelable;
@@ -141,7 +142,12 @@ public class ControlPanelView extends ConstraintLayout
 
 	void applyAccent() {
 		int accent = VedatTheme.accent(getActivity());
-		VedatTheme.setBackgroundTint(this, VedatTheme.tint(VedatTheme.surface(getActivity())));
+		// navy panel with an outline in the chosen colour
+		if (getBackground() instanceof GradientDrawable bg) {
+			bg.mutate();
+			bg.setColors(new int[]{0xFF050B1C, VedatTheme.surface(getActivity())});
+			bg.setStroke(Math.round(1.5f * getResources().getDisplayMetrics().density), accent);
+		}
 		VedatTheme.setBackgroundTint(findViewById(R.id.control_play_pause), VedatTheme.tint(accent));
 		ControlPanelSeekView seek = findViewById(R.id.seek_bar);
 		seek.setProgressTintList(VedatTheme.tint(accent));

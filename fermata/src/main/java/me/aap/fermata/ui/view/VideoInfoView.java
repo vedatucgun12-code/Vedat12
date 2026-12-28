@@ -5,10 +5,12 @@ import static me.aap.utils.text.TextUtils.isNullOrBlank;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.support.v4.media.MediaDescriptionCompat;
 import android.support.v4.media.MediaMetadataCompat;
 import android.util.AttributeSet;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -44,7 +46,13 @@ public class VideoInfoView extends ConstraintLayout
 		getActivity().onSuccess(a -> {
 			a.addBroadcastListener(this, ACTIVITY_DESTROY);
 			a.getMediaServiceBinder().addBroadcastListener(this);
-			setBackgroundColor(Color.BLACK);
+			setBackgroundResource(R.drawable.vedat_info_bg);
+			int pad = Math.round(8 * getResources().getDisplayMetrics().density);
+			setPadding(pad, pad, pad, pad);
+			TextView title = findViewById(R.id.media_item_title);
+			title.setTextColor(Color.WHITE);
+			title.setTypeface(Typeface.DEFAULT_BOLD);
+			((TextView) findViewById(R.id.media_item_subtitle)).setTextColor(VedatTheme.accent(a));
 			onPlayableChanged(null, a.getCurrentPlayable());
 		});
 	}

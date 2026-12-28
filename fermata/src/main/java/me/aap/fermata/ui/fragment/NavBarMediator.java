@@ -139,6 +139,9 @@ public class NavBarMediator extends PrefNavBarMediator
 			openPage((MainActivityDelegate) a, "vedat:settings");
 		} else if (id == R.id.vedat_voice) {
 			listen((MainActivityDelegate) a);
+		} else if ((id == R.id.youtube_fragment) &&
+				getAddonManager().hasAddon(R.id.web_browser_fragment)) {
+			openPage((MainActivityDelegate) a, "vedat:youtube");
 		} else if (id == R.id.vedat_music) {
 			openPage((MainActivityDelegate) a, "vedat:music");
 		} else if ((id == R.id.folders_fragment) &&
@@ -172,8 +175,9 @@ public class NavBarMediator extends PrefNavBarMediator
 		else if ("radio".equals(page)) id = R.id.vedat_radio;
 		else if ("videos".equals(page)) id = R.id.folders_fragment;
 		else if ("tv".equals(page)) id = R.id.tv_fragment;
+		else if ("youtube".equals(page)) id = R.id.youtube_fragment;
 		else if ("settings".equals(page) || "homestyle".equals(page) || "color".equals(page) ||
-				"screen".equals(page)) id = R.id.settings_fragment;
+				"screen".equals(page) || "weather".equals(page)) id = R.id.settings_fragment;
 		else id = R.id.web_browser_fragment;
 
 		select(a, id);

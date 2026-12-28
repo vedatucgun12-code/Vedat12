@@ -71,6 +71,7 @@ class VedatBridge {
 		switch (cmd) {
 			case "settings" -> a.showFragment(me.aap.fermata.R.id.settings_fragment);
 			case "tv" -> a.showFragment(me.aap.fermata.R.id.tv_fragment);
+			case "youtube" -> a.showFragment(me.aap.fermata.R.id.youtube_fragment);
 			case "media" -> a.showFragment(me.aap.fermata.R.id.folders_fragment);
 			case "list" -> sendList(view, a, uri.getQueryParameter("k"),
 					uri.getQueryParameter("r") != null);
