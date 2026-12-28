@@ -22,6 +22,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -235,9 +236,37 @@ public class FermataChromeClient extends WebChromeClient {
 		onGeolocationPermissionsShowPrompt(null, null);
 	}
 
+	private static boolean locationAsked;
+	private static boolean locationWarned;
+
+	private static void warnNoLocation(Context ctx) {
+		if (locationWarned) return;
+		locationWarned = true;
+		Toast.makeText(ctx, "Konum izni yok: telefonda Ayarlar, Uygulamalar, Vedat, İzinler, Konum",
+				Toast.LENGTH_LONG).show();
+	}
+
 	@Override
 	public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
-		FutureSupplier<int[]> perm = ActivityDelegate.get(getWebView().getContext()).getAppActivity()
+		Context ctx = getWebView().getContext();
+
+		// Vedat: Android Auto can't ask for permissions, and the phone asks only once: the page
+		// tries again by itself and must not bring the question up every time
+		boolean car = BuildConfig.AUTO && MainActivityDelegate.get(ctx).isCarActivityNotMirror();
+		boolean granted = (ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+				PERMISSION_GRANTED) ||
+				(ctx.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
+						PERMISSION_GRANTED);
+
+		if (car || granted || locationAsked) {
+			if (cb == null) return;
+			if (!granted) warnNoLocation(ctx);
+			cb.invoke(origin, granted, granted);
+			return;
+		}
+
+		locationAsked = true;
+		FutureSupplier<int[]> perm = ActivityDelegate.get(ctx).getAppActivity()
 				.checkPermissions(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION);
 		if (cb != null) {
 			perm.onCompletion((p, f) -> {
@@ -248,7 +277,8 @@ public class FermataChromeClient extends WebChromeClient {
 				}
 
 				boolean ok = (p.length == 2) && ((p[0] == PERMISSION_GRANTED) || (p[1] == PERMISSION_GRANTED));
-				cb.invoke(origin, ok, true);
+				if (!ok) warnNoLocation(ctx);
+				cb.invoke(origin, ok, ok);
 			});
 		}
 	}

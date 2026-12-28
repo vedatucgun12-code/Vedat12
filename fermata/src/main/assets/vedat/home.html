@@ -379,14 +379,22 @@ function showSpeed(v){raw=v;var x=v>0?Math.max(0,v+cal):0;$('kmh').textContent=x
  document.documentElement.style.setProperty('--turn',Math.min(1,x/180)*360+'deg');
  all('.leds').forEach(function(l){[].forEach.call(l.children,function(u,i){u.className=i<Math.ceil(x/10)?'on':''})})}
 /* GPS is only used for the speed circle and to open the map at the car */
-var pos=null,watch=null;
-function gps(on){on=on&&(useGps||useWx);
+var pos=null,watch=null,fixAt=0;
+/* GPS runs only while the page is on screen, and starts again by itself: after getting into
+   the car, after the car reconnects, and after the permission or the phone's location comes back */
+function gps(on){on=on&&(useGps||useWx)&&!document.hidden;
  if(!navigator.geolocation)return;
- if(on&&watch===null)watch=navigator.geolocation.watchPosition(function(p){
-  pos=p.coords;showSpeed(useGps?Math.round((pos.speed||0)*3.6):0);locErr=0;weather()
- },function(e){locErr=e.code;$('kmh').textContent='--';wxShow()},{enableHighAccuracy:true,maximumAge:3000});
+ if(on&&watch===null){fixAt=Date.now();watch=navigator.geolocation.watchPosition(function(p){
+   pos=p.coords;fixAt=Date.now();showSpeed(useGps?Math.round((pos.speed||0)*3.6):0);if(locErr){locErr=0;wxShow()}weather()
+  },function(e){locErr=e.code;$('kmh').textContent='--';wxShow();
+   /* a refused watch is dead: drop it, so that it can be asked for again */
+   if(e.code===1&&watch!==null){navigator.geolocation.clearWatch(watch);watch=null}},{enableHighAccuracy:useGps,maximumAge:useGps?3000:600000,timeout:30000})}
  else if(!on&&watch!==null){navigator.geolocation.clearWatch(watch);watch=null}}
-addEventListener('visibilitychange',function(){gps(!document.hidden&&cfg.speed)});
+function gpsCheck(){if(document.hidden)return;
+ if(watch!==null&&Date.now()-fixAt>(useGps?60000:1200000))gps(false);
+ gps(true);weather()}
+setInterval(gpsCheck,15000);
+addEventListener('visibilitychange',function(){if(!document.hidden)wAt=0;gps(!document.hidden)});
 
 /* weather where the car is: only after the person turns it on, at most every 15 minutes */
 var wAt=0,wxGen=0,locErr=0,useWx=load('wx',false),useGps=load('gps',true);
@@ -395,8 +403,8 @@ function weather(){if(!useWx||!pos||Date.now()-wAt<900000)return;wAt=Date.now();
  if(g===wxGen)fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?'+q+'&localityLanguage=tr').then(function(r){return r.json()}).then(function(j){if(g===wxGen)$('place').textContent=j.locality||j.city||''}).catch(function(){})}
 function wxShow(){$('wxon').checked=useWx;$('gpson').checked=useGps;$('wxsum').textContent=useWx?'Açık · konum paylaşılıyor':'Kapalı · konum paylaşılmıyor';
  $('wxstate').textContent=useWx?'Açık':'Kapalı: hiçbir konum gönderilmez';
- $('locstate').textContent=locErr===1?'Konum izni verilmemiş':pos?'Konum alınıyor':(useGps||useWx)?'Konum bekleniyor':'Konum kullanılmıyor';
- if(!useWx){$('temp').textContent='--°';$('place').textContent='Kapalı · açmak için dokunun'}else if(!pos)$('place').textContent='Konum bekleniyor'}
+ $('locstate').textContent=locErr===1?'Konum izni verilmemiş: telefonda Ayarlar, Uygulamalar, Vedat, İzinler, Konum':locErr===2?'Telefonun konumu kapalı veya sinyal yok':pos?'Konum alınıyor':(useGps||useWx)?'Konum bekleniyor':'Konum kullanılmıyor';
+ if(!useWx){$('temp').textContent='--°';$('place').textContent='Kapalı · açmak için dokunun'}else if(locErr===1)$('place').textContent='Konum izni yok · telefondan izin verin';else if(locErr===2&&!pos)$('place').textContent='Telefonun konumunu açın';else if(!pos)$('place').textContent='Konum bekleniyor'}
 
 /* radio */
 var audio=$('audio'),stations=[],favs=load('favs',[]),cur=load('station',null);
@@ -671,7 +679,7 @@ all('.card').forEach(function(c){
   ids.splice(from,1);ids.splice(to,0,c.dataset.id);cfg.order=ids;apply()};
  t.onpointerup=t.onpointercancel=function(){if(!mode)return;mode=null;c.classList.remove('drag');save('cfg4',cfg)}});
 addEventListener('resize',apply);
-apply();gps(cfg.speed);
+apply();
 var hideOn=load('autohide2',false),hidden=false,idle=0;
 function bars(h){if(h===hidden)return;hidden=h;send('bars?h='+(h?1:0))}
 function touched(){clearTimeout(idle);bars(false);if(hideOn)idle=setTimeout(function(){if(!editing)bars(true)},10000)}
@@ -690,5 +698,5 @@ el.addEventListener('click',function(e){if(swiped){e.preventDefault();e.stopProp
 el.addEventListener('dragstart',function(e){e.preventDefault()})})();
 $('wxon').onchange=function(){useWx=this.checked;save('wx',useWx);wxGen++;wAt=0;gps(false);gps(true);wxShow();weather()};
 $('gpson').onchange=function(){useGps=this.checked;save('gps',useGps);if(!useGps)showSpeed(0);gps(false);gps(true);wxShow()};
-wxShow();applyStyle();showCal();screen_();apply();route();need();touched();
+gps(true);wxShow();applyStyle();showCal();screen_();apply();route();need();touched();
 </script></body></html>

@@ -74,6 +74,8 @@ public class WebBrowserFragment extends MainActivityFragment
 		FermataWebClient webClient = new FermataWebClient();
 		FermataChromeClient chromeClient = new FermataChromeClient(webView, fullScreenView);
 		webView.init(addon, webClient, chromeClient);
+		// Vedat: an earlier refusal of the location must not stay once the permission is given
+		android.webkit.GeolocationPermissions.getInstance().clearAll();
 		webView.loadUrl(addon.getLastUrl());
 		MainActivityDelegate.getActivityDelegate(ctx).onSuccess(this::registerListeners);
 	}
@@ -236,7 +238,7 @@ public class WebBrowserFragment extends MainActivityFragment
 		// Vedat: back leaves the video and returns to the list
 		MainActivityDelegate a = MainActivityDelegate.getActivityDelegate(requireContext()).peek();
 		if ((a != null) && a.getBody().isVideoMode()) {
-			a.getMediaSessionCallback().onPause();
+			if (!a.getMediaSessionCallback().resumeInterrupted()) a.getMediaSessionCallback().onPause();
 			a.getBody().setMode(me.aap.fermata.ui.view.BodyLayout.Mode.FRAME);
 			return true;
 		}

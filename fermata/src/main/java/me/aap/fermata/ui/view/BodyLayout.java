@@ -134,7 +134,7 @@ public class BodyLayout extends SplitLayout
 			if (mode == Mode.VIDEO)
 				((android.widget.ImageView) back).setColorFilter(VedatTheme.accent(a));
 			back.setOnClickListener(v -> {
-				a.getMediaSessionCallback().onPause();
+				if (!a.getMediaSessionCallback().resumeInterrupted()) a.getMediaSessionCallback().onPause();
 				setMode(Mode.FRAME);
 			});
 		}

@@ -166,6 +166,7 @@ public class NavBarMediator extends PrefNavBarMediator
 		} else {
 			super.itemSelected(item, id, a);
 			if (id == R.id.web_browser_fragment) {
+				((MainActivityDelegate) a).getMediaSessionCallback().resumeInterrupted();
 				BodyLayout body = ((MainActivityDelegate) a).getBody();
 				if (body.isVideoMode()) body.setMode(BodyLayout.Mode.FRAME);
 				goHome(a);
@@ -174,6 +175,7 @@ public class NavBarMediator extends PrefNavBarMediator
 	}
 
 	private static void openPage(MainActivityDelegate a, String page) {
+		a.getMediaSessionCallback().resumeInterrupted();
 		if (a.getBody().isVideoMode()) a.getBody().setMode(BodyLayout.Mode.FRAME);
 		a.showFragment(R.id.web_browser_fragment).setInput(page);
 		// after the fragment change, which lights up the home button on its own
@@ -186,6 +188,7 @@ public class NavBarMediator extends PrefNavBarMediator
 	}
 
 	private static void openWeb(MainActivityDelegate a) {
+		a.getMediaSessionCallback().resumeInterrupted();
 		if (a.getBody().isVideoMode()) a.getBody().setMode(BodyLayout.Mode.FRAME);
 		a.showFragment(R.id.web_browser_fragment).setInput("https://www.google.com");
 		// after the fragment change has lit up its own button

@@ -190,6 +190,15 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	private int carConnection;
 	private MediaEngine engine;
 	private boolean playOnPrepared;
+	// Vedat: the song a video has interrupted, to carry on with it when the video is left
+	@Nullable
+	private PlayableItem interrupted;
+	private long interruptedPos;
+	private boolean interruptedPlaying;
+	@Nullable
+	private PlayableItem resumeItem;
+	private long resumePos;
+	private boolean resumePaused;
 	private boolean playOnAudioFocus;
 	private boolean isMuted;
 	private boolean tryAnotherEngine;
@@ -335,8 +344,46 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	public void setEngine(MediaEngine engine) {
 		if (this.engine == engine) return;
 		playerTask.cancel();
+		rememberSong(this.engine);
 		onStop();
 		this.engine = engine;
+	}
+
+	// A web video (YouTube) is taking over the player
+	private void rememberSong(@Nullable MediaEngine eng) {
+		if (eng == null) return;
+		PlayableItem i = eng.getSource();
+		if ((i == null) || i.isVideo() || i.isExternal() || (i instanceof StreamItem)) return;
+		interrupted = i;
+		interruptedPos = 0;
+		interruptedPlaying = playing;
+		eng.getPosition().main().onSuccess(pos -> {
+			if (interrupted == i) interruptedPos = pos;
+		});
+	}
+
+	/**
+	 * Leaves the video and carries on with the song it has interrupted, from the same second.
+	 * A song that was paused stays paused.
+	 *
+	 * @return false if no video has interrupted a song
+	 */
+	public boolean resumeInterrupted() {
+		PlayableItem i = interrupted;
+		if (i == null) return false;
+		interrupted = null;
+		PlayableItem cur = getCurrentItem();
+		// another song has been chosen meanwhile
+		if ((cur != null) && !cur.isVideo() && !cur.isExternal()) return false;
+		long pos = interruptedPos;
+		boolean paused = !interruptedPlaying;
+		onStop(true).main().onSuccess(v -> {
+			resumeItem = i;
+			resumePos = pos;
+			resumePaused = paused;
+			playItem(i, pos);
+		});
+		return true;
 	}
 
 	@Nullable
@@ -1024,6 +1071,11 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	private void onEnginePrepared(MediaEngine engine, PlayableItem i) {
 		long pos = lib.getLastPlayedPosition(i);
 
+		if (resumeItem != null) {
+			if (resumeItem.equals(i)) pos = resumePos;
+			resumeItem = null;
+		}
+
 		if (pos > 0) {
 			FutureSupplier<Long> dur = i.getDuration();
 
@@ -1171,6 +1223,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 			if (i.isVideo()) i.getPrefs().setWatchedPref(true);
 
 			if (!i.getParent().getPrefs().getPlayNextPref()) {
+				if (i.isVideo() && resumeInterrupted()) return completedVoid();
 				onStop(true);
 				return completedVoid();
 			}
@@ -1179,8 +1232,8 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 				if (next != null) {
 					skipTo(true, next);
 				} else {
-					onStop(false);
 					setLastPlayed(i, 0);
+					if (!(i.isVideo() && resumeInterrupted())) onStop(false);
 				}
 
 				return completedVoid();
@@ -1344,6 +1397,14 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 
 	private void playPreparedItem(MediaEngine eng, PlayableItem i, long pos, PlayableItem current,
 																long currentPos) {
+		if (!i.isVideo()) {
+			interrupted = null;
+		} else if ((current != null) && !current.isVideo() && !(current instanceof StreamItem)) {
+			interrupted = current;
+			interruptedPos = currentPos;
+			interruptedPlaying = playing;
+		}
+
 		engine = eng = getEngineManager().createEngine(eng, i, this);
 
 		if (eng == null) {
@@ -1375,7 +1436,8 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 
 		if (i.isVideo() && (videoView != null)) engine.setVideoView(getVideoView());
 
-		playOnPrepared = true;
+		playOnPrepared = !(resumePaused && i.equals(resumeItem));
+		resumePaused = false;
 		tryAnotherEngine = true;
 		if (!playing) PreviousMediaApp.beforeTakeOver(lib.getContext(), lib.getPrefs());
 

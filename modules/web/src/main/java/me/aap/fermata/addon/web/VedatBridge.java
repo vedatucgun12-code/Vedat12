@@ -81,6 +81,8 @@ class VedatBridge {
 				if ((l != null) && (idx >= 0) && (idx < l.size())) {
 					PlayableItem item = l.get(idx);
 					if (item.isVideo()) {
+						// the radio of our page must not be heard behind the video
+						view.evaluateJavascript("window.vedatPause && vedatPause()", null);
 						a.getControlPanel().setSuppressed(false);
 						a.getBody().setMode(BodyLayout.Mode.VIDEO);
 						a.getBody().playItem(item);
