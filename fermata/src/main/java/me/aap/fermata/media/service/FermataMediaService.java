@@ -233,7 +233,14 @@ public class FermataMediaService extends MediaBrowserServiceCompat {
 				NotificationManagerCompat.from(this).notify(NOTIF_ID, createNotification(st, currentItem));
 				stopForeground(false);
 			}
-			case STATE_PLAYING -> startForeground(NOTIF_ID, createNotification(st, currentItem));
+			case STATE_PLAYING -> {
+				try {
+					startForeground(NOTIF_ID, createNotification(st, currentItem));
+				} catch (RuntimeException ex) {
+					// Android may refuse this to an app in the background
+					Log.e(ex, "Failed to start the foreground service");
+				}
+			}
 			default -> {
 			}
 		}

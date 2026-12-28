@@ -212,6 +212,7 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 	// Fermata is playing, including moving on from one item to the next
 	private boolean playing;
 	private Runnable carScreenLeft;
+	private final Runnable autoStart = this::autoStartInCar;
 
 	public MediaSessionCallback(FermataMediaService service, MediaSessionCompat session,
 															MediaLib lib,
@@ -281,7 +282,11 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 				protected void onQueryComplete(int token, Object cookie, Cursor c) {
 					int connection = getCarConnection(c);
 					if ((carConnection != 0) && (connection == 0)) onPause();
+					boolean connected = (carConnection != 2) && (connection == 2);
 					carConnection = connection;
+					if (connection != 2) App.get().getHandler().removeCallbacks(autoStart);
+					// Give Android Auto a moment to set up the car's sound
+					else if (connected) App.get().getHandler().postDelayed(autoStart, 3000);
 				}
 			};
 			onCarConnection = new BroadcastReceiver() {
@@ -304,6 +309,30 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 		if (carConnectionQuery == null) return;
 		carConnectionQuery.startQuery(0, null, Uri.parse("content://androidx.car.app.connection"),
 				new String[]{"CarConnectionState"}, null, null, null);
+	}
+
+	// Vedat: the phone has just connected to a Bluetooth device, the car may be next
+	public void expectCar() {
+		for (long delay : new long[]{3000, 10000, 25000, 60000}) {
+			App.get().getHandler().postDelayed(this::queryCarConnection, delay);
+		}
+	}
+
+	// Vedat: only the sound can be started, Android Auto doesn't let an app open its own car screen
+	private void autoStartInCar() {
+		if (!canAutoStart()) return;
+		lib.getLastPlayedItem().main().onSuccess(i -> {
+			if ((i == null) || i.isVideo() || !canAutoStart()) return;
+			// Android only gives the sound to a background app with a foreground service
+			service.updateNotification(PlaybackStateCompat.STATE_PLAYING, i);
+			play();
+		});
+	}
+
+	private boolean canAutoStart() {
+		return (carConnection == 2) && !isPlaying() &&
+				lib.getPrefs().getBooleanPref(MediaLibPrefs.VEDAT_AUTO_START) &&
+				((audioManager == null) || !audioManager.isMusicActive());
 	}
 
 	private static int getCarConnection(@Nullable Cursor c) {

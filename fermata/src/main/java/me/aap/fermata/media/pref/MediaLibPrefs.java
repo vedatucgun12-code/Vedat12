@@ -13,6 +13,9 @@ public interface MediaLibPrefs extends BrowsableItemPrefs {
 			Pref.b("RESUME_PREVIOUS_APP", false).withInheritance(false);
 	Pref<BooleanSupplier> RESUME_PREVIOUS_APP_ON_LEAVE =
 			Pref.b("RESUME_PREVIOUS_APP_ON_LEAVE", false).withInheritance(false);
+	// Vedat: carry on with the last song by itself when Android Auto connects
+	Pref<BooleanSupplier> VEDAT_AUTO_START =
+			Pref.b("VEDAT_AUTO_START", false).withInheritance(false);
 	Pref<Supplier<String>> PREVIOUS_MEDIA_APP =
 			Pref.s("PREVIOUS_MEDIA_APP").withInheritance(false);
 

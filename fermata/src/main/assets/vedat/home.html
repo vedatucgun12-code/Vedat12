@@ -302,6 +302,8 @@ body.car .eq u{animation-duration:1.4s!important}
  <a class="opt" href="#homestyle"><i>⌂</i><span>Ana sayfa görünümü<small id="stylename"></small></span><em>›</em></a>
  <h4>YERLEŞTİRME</h4>
  <button class="opt" id="arrange"><i>✥</i><span>Parmakla yerleştir<small>Kartları taşı, büyüt, gizle</small></span><em>›</em></button>
+ <h4>ARAÇ</h4>
+ <label class="opt"><i>▶</i><span>Araca Bağlanınca Otomatik Başlat<small id="carstartsum">Kapalı</small></span><input type="checkbox" id="carstart"></label>
  <h4>GİZLİLİK</h4>
  <a class="opt" href="#weather"><i>⌖</i><span>Hava durumu ve konum<small id="wxsum"></small></span><em>›</em></a>
  <h4>EKRAN</h4>
@@ -475,7 +477,7 @@ var outbox=[],sending=false;
 function pump(){if(!outbox.length){sending=false;return}sending=true;location.href='vedat://'+outbox.shift();setTimeout(pump,120)}
 function send(c){outbox.push(c);if(!sending)pump()}
 function vedatState(o){
- $('swifi').className=o.wifi?'on':'';$('sbt').className=o.bt?'on':'';$('scar').className=o.car?'on':'';document.body.classList.toggle('car',!!o.car);
+ $('swifi').className=o.wifi?'on':'';$('sbt').className=o.bt?'on':'';$('scar').className=o.car?'on':'';carStart(!!o.autostart);document.body.classList.toggle('car',!!o.car);
  all('.shuf').forEach(function(b){b.classList.toggle('on',!!o.shuffle)});all('.rept').forEach(function(b){b.classList.toggle('on',o.repeat>0);b.classList.toggle('one',o.repeat===1)});
  if(o.playing&&!audio.paused)audio.pause();if(o.playing)radioOn=false;
  var has=!!o.title;
@@ -696,6 +698,8 @@ el.addEventListener('pointerdown',function(e){down=!editing;swiped=false;x=e.cli
 el.addEventListener('pointerup',function(e){if(!down)return;down=false;var dx=e.clientX-x,dy=e.clientY-y;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy)){swiped=true;go(dx<0?1:-1)}});
 el.addEventListener('click',function(e){if(swiped){e.preventDefault();e.stopPropagation();swiped=false}},true);
 el.addEventListener('dragstart',function(e){e.preventDefault()})})();
+function carStart(on){$('carstart').checked=on;$('carstartsum').textContent=on?'Açık · son müzik kendiliğinden çalar; ekranı siz açarsınız':'Kapalı'}
+$('carstart').onchange=function(){carStart(this.checked);send('autostart?on='+(this.checked?1:0))};
 $('wxon').onchange=function(){useWx=this.checked;save('wx',useWx);wxGen++;wAt=0;gps(false);gps(true);wxShow();weather()};
 $('gpson').onchange=function(){useGps=this.checked;save('gps',useGps);if(!useGps)showSpeed(0);gps(false);gps(true);wxShow()};
 gps(true);wxShow();applyStyle();showCal();screen_();apply();route();need();touched();

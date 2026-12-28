@@ -2,14 +2,17 @@ package me.aap.fermata.addon.web;
 
 import static me.aap.fermata.BuildConfig.AUTO;
 
+import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.MediaMetadataRetriever;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.Settings;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.util.Base64;
@@ -34,6 +37,7 @@ import me.aap.fermata.media.lib.MediaLib.BrowsableItem;
 import me.aap.fermata.media.engine.MediaEngine;
 import me.aap.fermata.media.lib.MediaLib.PlayableItem;
 import me.aap.fermata.media.pref.BrowsableItemPrefs;
+import me.aap.fermata.media.pref.MediaLibPrefs;
 import me.aap.fermata.media.service.MediaSessionCallback;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
 import me.aap.fermata.ui.activity.MainActivityPrefs;
@@ -144,6 +148,7 @@ class VedatBridge {
 					if ((idx >= 0) && (idx < list.size())) cb.playItem(list.get(idx), 0);
 				});
 			}
+			case "autostart" -> setAutoStart(view, a, "1".equals(uri.getQueryParameter("on")));
 			case "navsize" -> {
 				// phone and car keep their own bottom menu size
 				var pref = (AUTO && "car".equals(uri.getQueryParameter("s"))) ?
@@ -176,6 +181,20 @@ class VedatBridge {
 				view.getContext().getApplicationContext().startActivity(i);
 			}
 			default -> Log.d("Unknown command: ", uri);
+		}
+	}
+
+	// The car is noticed by its Bluetooth connection, which needs a permission given on the phone
+	private static void setAutoStart(WebView view, MainActivityDelegate a, boolean on) {
+		a.getLib().getPrefs().applyBooleanPref(MediaLibPrefs.VEDAT_AUTO_START, on);
+		if (!on || !AUTO || (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) ||
+				(view.getContext().checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) ==
+						PackageManager.PERMISSION_GRANTED)) return;
+		if (a.isCarActivityNotMirror()) {
+			Toast.makeText(view.getContext(),
+					"Telefonda Vedat için Yakındaki cihazlar iznini verin", Toast.LENGTH_LONG).show();
+		} else {
+			a.getAppActivity().checkPermissions(Manifest.permission.BLUETOOTH_CONNECT);
 		}
 	}
 
@@ -341,6 +360,7 @@ class VedatBridge {
 					.put("navCar", AUTO ? Math.round(100 * a.getPrefs().getFloatPref(MainActivityPrefs.NAV_BAR_SIZE_AA)) : 0)
 					.put("nav", Math.round(a.getNavBarSize() * 100));
 			o.put("playing", playing);
+			o.put("autostart", a.getLib().getPrefs().getBooleanPref(MediaLibPrefs.VEDAT_AUTO_START));
 			Context ctx = view.getContext();
 			ConnectivityManager cm = ctx.getSystemService(ConnectivityManager.class);
 			NetworkCapabilities nc = (cm == null) ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());

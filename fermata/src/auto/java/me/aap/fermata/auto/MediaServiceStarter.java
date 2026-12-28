@@ -16,6 +16,8 @@ public class MediaServiceStarter extends BroadcastReceiver {
 			Log.i("Connected to bluetooth");
 			FermataMediaServiceConnection.connect(null).onSuccess(c -> {
 				Log.i("Media service started");
+				var cb = c.getMediaSessionCallback();
+				if (cb != null) cb.expectCar();
 			}).onFailure(Log::e);
 		}
 	}
