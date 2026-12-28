@@ -63,7 +63,7 @@ public class NavBarMediator extends PrefNavBarMediator
 	private static final Pref<Supplier<String[]>> PREF_R =
 			Pref.sa("NAV_BAR_ITEMS_R", (String[]) null);
 
-	// Vedat: one fixed menu: home, TV, video, music, media, radio, settings and microphone
+	// Vedat: one fixed menu: home, music, video, YouTube, TV, radio, settings and microphone
 	@Override
 	protected Collection<NavBarItem> getItems(NavBarView nb) {
 		List<NavBarItem> items = new ArrayList<>(8);
@@ -74,14 +74,14 @@ public class NavBarMediator extends PrefNavBarMediator
 
 		if (web) items.add(create(ctx, R.id.web_browser_fragment, R.drawable.vedat_nav_home,
 				R.string.vedat_home, true));
-		if (amgr.hasAddon(R.id.tv_fragment))
-			items.add(create(ctx, R.id.tv_fragment, R.drawable.vedat_nav_tv, R.string.vedat_tv, true));
-		if (yt) items.add(create(ctx, R.id.youtube_fragment, R.drawable.vedat_nav_youtube,
-				R.string.vedat_youtube, true));
 		if (web && yt) items.add(create(ctx, R.id.vedat_music, R.drawable.vedat_nav_music,
 				R.string.vedat_music, true));
 		items.add(create(ctx, R.id.folders_fragment, R.drawable.vedat_nav_media, R.string.vedat_media,
 				true));
+		if (yt) items.add(create(ctx, R.id.youtube_fragment, R.drawable.vedat_nav_youtube,
+				R.string.vedat_youtube, true));
+		if (amgr.hasAddon(R.id.tv_fragment))
+			items.add(create(ctx, R.id.tv_fragment, R.drawable.vedat_nav_tv, R.string.vedat_tv, true));
 		if (web) items.add(create(ctx, R.id.vedat_radio, R.drawable.vedat_nav_radio,
 				R.string.vedat_radio, true));
 		items.add(create(ctx, R.id.settings_fragment, R.drawable.vedat_nav_settings, R.string.settings,

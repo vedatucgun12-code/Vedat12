@@ -27,8 +27,8 @@ public class VedatTheme {
 	static int surface(MainActivityDelegate a) {
 		int c = accent(a);
 		float t = a.getPrefs().getIntPref(MainActivityPrefs.VEDAT_TINT) / 100f;
-		return Color.rgb(mix(Color.red(c), 0x1C, t), mix(Color.green(c), 0x1C, t),
-				mix(Color.blue(c), 0x1E, t));
+		return Color.rgb(mix(Color.red(c), 0x0A, t), mix(Color.green(c), 0x14, t),
+				mix(Color.blue(c), 0x30, t));
 	}
 
 	private static int mix(int color, int base, float t) {

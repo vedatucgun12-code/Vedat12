@@ -3,12 +3,16 @@ package me.aap.fermata.ui.view;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.util.AttributeSet;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.core.view.GestureDetectorCompat;
 import androidx.core.widget.ImageViewCompat;
 
@@ -57,16 +61,43 @@ public class FermataNavBarView extends NavBarView implements GestureListener {
 		int pad = UiUtils.toIntPx(getContext(), 9);
 		if (child.getId() == R.id.vedat_voice) {
 			child.setBackground(new VedatCircle(accent));
-			ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(0xFF17110D));
+			ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(0xFFFFFFFF));
 			icon.setAlpha(1f);
 		} else {
 			child.setBackgroundResource(R.drawable.vedat_item_bg);
 			VedatTheme.setBackgroundTint(child, VedatTheme.itemTint(accent));
 			ImageViewCompat.setImageTintList(icon, new ColorStateList(
 					new int[][]{{android.R.attr.state_selected}, {}},
-					new int[]{0xFF17110D, 0xFFFFFFFF}));
+					new int[]{0xFFFFFFFF, 0xFFD5E0F5}));
 		}
-		child.setPadding(pad, pad, pad, pad);
+		child.setPadding(pad, pad / 2, pad, pad / 2);
+		label(b);
+	}
+
+	// Vedat: a name under every button. The label is the third child on purpose: with two children
+	// the base class treats the second one as its own text and hides it on every selection.
+	private void label(NavButtonView b) {
+		if (b.findViewWithTag("vedatLabel") != null) return;
+		int id = b.getId();
+		int text = (id == R.id.web_browser_fragment) ? R.string.vedat_home :
+				(id == R.id.vedat_music) ? R.string.vedat_music :
+				(id == R.id.folders_fragment) ? R.string.vedat_media :
+				(id == R.id.youtube_fragment) ? R.string.vedat_youtube :
+				(id == R.id.tv_fragment) ? R.string.vedat_tv :
+				(id == R.id.vedat_radio) ? R.string.vedat_radio :
+				(id == R.id.settings_fragment) ? R.string.settings :
+				(id == R.id.vedat_voice) ? R.string.vedat_voice : 0;
+		if (text == 0) return;
+		while (b.getChildCount() < 2) b.addView(new View(getContext()), new LinearLayoutCompat.LayoutParams(0, 0));
+		TextView t = new TextView(getContext());
+		t.setTag("vedatLabel");
+		t.setText(text);
+		t.setTextColor(0xFFFFFFFF);
+		t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+		t.setSingleLine(true);
+		t.setGravity(Gravity.CENTER);
+		b.addView(t, LinearLayoutCompat.LayoutParams.MATCH_PARENT,
+				LinearLayoutCompat.LayoutParams.WRAP_CONTENT);
 	}
 
 	protected boolean interceptTouchEvent(MotionEvent e) {

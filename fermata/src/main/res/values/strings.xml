@@ -400,13 +400,13 @@
     <string name="err_failed_to_download">Failed to download %1$s</string>
     <string name="err_no_audio_record_perm">Audio recording permission is not granted</string>
     <string name="err_failed_start_service">Failed to start service: %s</string>
-    <string name="vedat_home">Home</string>
+    <string name="vedat_home">Ana Sayfa</string>
     <string name="vedat_tv" translatable="false">TV</string>
     <string name="vedat_youtube" translatable="false">YouTube</string>
-    <string name="vedat_media">Media</string>
+    <string name="vedat_media">Video</string>
     <string name="vedat_music">Müzik</string>
     <string name="vedat_radio">Radyo</string>
-    <string name="vedat_voice">Sesli komut</string>
+    <string name="vedat_voice">Ses</string>
     <string name="vedat_back">Geri</string>
     <string name="vedat_web">Web</string>
 </resources>

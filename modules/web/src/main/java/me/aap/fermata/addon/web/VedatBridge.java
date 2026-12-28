@@ -7,7 +7,11 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.MediaMetadataRetriever;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
+import android.provider.Settings;
+import android.support.v4.media.session.PlaybackStateCompat;
 import android.util.Base64;
 import android.webkit.WebView;
 import android.widget.Toast;
@@ -29,6 +33,7 @@ import me.aap.fermata.media.lib.M3uTrackItem;
 import me.aap.fermata.media.lib.MediaLib.BrowsableItem;
 import me.aap.fermata.media.engine.MediaEngine;
 import me.aap.fermata.media.lib.MediaLib.PlayableItem;
+import me.aap.fermata.media.pref.BrowsableItemPrefs;
 import me.aap.fermata.media.service.MediaSessionCallback;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
 import me.aap.fermata.ui.activity.MainActivityPrefs;
@@ -109,6 +114,21 @@ class VedatBridge {
 			case "play" -> {
 				if (cb.isPlaying()) cb.onPause();
 				else cb.onPlay();
+			}
+			case "shuffle" -> {
+				PlayableItem cur = a.getCurrentPlayable();
+				if (cur == null) return;
+				cb.onSetShuffleMode(cur.getParent().getPrefs().getShufflePref() ?
+						PlaybackStateCompat.SHUFFLE_MODE_NONE : PlaybackStateCompat.SHUFFLE_MODE_ALL);
+			}
+			case "repeat" -> {
+				PlayableItem cur = a.getCurrentPlayable();
+				if (cur == null) return;
+				// off, then the whole list, then only this song
+				int mode = repeatMode(cur);
+				cb.onSetRepeatMode((mode == 0) ? PlaybackStateCompat.REPEAT_MODE_ALL :
+						(mode == 2) ? PlaybackStateCompat.REPEAT_MODE_ONE :
+								PlaybackStateCompat.REPEAT_MODE_NONE);
 			}
 			case "prev" -> cb.onSkipToPrevious();
 			case "next" -> cb.onSkipToNext();
@@ -318,11 +338,18 @@ class VedatBridge {
 					.put("navCar", AUTO ? Math.round(100 * a.getPrefs().getFloatPref(MainActivityPrefs.NAV_BAR_SIZE_AA)) : 0)
 					.put("nav", Math.round(a.getNavBarSize() * 100));
 			o.put("playing", playing);
+			Context ctx = view.getContext();
+			ConnectivityManager cm = ctx.getSystemService(ConnectivityManager.class);
+			NetworkCapabilities nc = (cm == null) ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());
+			o.put("wifi", (nc != null) && nc.hasTransport(NetworkCapabilities.TRANSPORT_WIFI));
+			o.put("bt", Settings.Global.getInt(ctx.getContentResolver(), "bluetooth_on", 0) != 0);
 			o.put("pos", pos);
 			o.put("dur", dur);
 
 			if (cur != null) {
 				o.put("title", cur.getName());
+				o.put("shuffle", cur.getParent().getPrefs().getShufflePref());
+				o.put("repeat", repeatMode(cur));
 				o.put("folder", cur.getParent().getName());
 
 				if (list != null) {
@@ -340,6 +367,13 @@ class VedatBridge {
 		} catch (JSONException ex) {
 			Log.e(ex);
 		}
+	}
+
+	// 0 off, 1 this song, 2 the whole list
+	private static int repeatMode(PlayableItem cur) {
+		BrowsableItemPrefs p = cur.getParent().getPrefs();
+		if (p.getRepeatPref()) return 2;
+		return cur.getId().equals(p.getRepeatItemPref()) ? 1 : 0;
 	}
 
 	private static int number(String s, int def) {
