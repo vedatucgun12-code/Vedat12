@@ -5,8 +5,7 @@ window.driveInit=function(){
 var VIEWS=[['ruzgar','Rüzgâr'],['motor','Motor'],['aurora','Aurora'],['yorunge','Yörünge'],['kure','Küre'],
  ['tunel','Tünel'],['mercek','Mercek'],['kokpit','Kokpit'],['ufuk','Ufuk'],['kadran','Kadran'],['harita','Harita']];
 var MAPPED={mercek:1,kokpit:1,ufuk:1,harita:1};
-var STYLE='https://tiles.openfreemap.org/styles/dark',SEARCH='https://photon.komoot.io/api/',
- ROUTE='https://router.project-osrm.org/route/v1/driving/';
+var STYLE='https://tiles.openfreemap.org/styles/dark';
 var mode=null,view=load('dial','kokpit');
 if(!VIEWS.some(function(v){return v[0]===view}))view='kokpit';
 
@@ -14,20 +13,20 @@ var root=document.createElement('div');root.id='drive';root.className='hide';
 root.innerHTML='<div id="dmapbox"><div id="dmap"></div></div><canvas id="dcv"></canvas>'+
  '<div id="dmsg" class="hide"></div>'+
  '<div id="dturn" class="hide"><b></b><span></span><small></small></div>'+
- '<div id="dtop" class="ctrl"><button id="dexit" aria-label="Ana sayfaya dön">✕</button><button id="dwhere">📍 Nereye?</button><b id="dname"></b></div>'+
+ '<div id="dtop" class="ctrl"><button id="dexit" aria-label="Ana sayfaya dön">✕</button><button id="dwhere">📍 Nereye?</button><span id="dswitch"><button id="dback" aria-label="Önceki kadran">‹</button><b id="dname"></b><button id="dfwd" aria-label="Sonraki kadran">›</button></span></div>'+
  '<div id="dside" class="ctrl"><button id="dfollow" class="hide" aria-label="Konumuma dön">◎</button><button id="dzero" aria-label="G göstergesini sıfırla">G=0</button><button id="dtrip" aria-label="Yolculuğu sıfırla">↺</button></div>'+
  '<div id="dinfo"></div><div id="dattr">OpenFreeMap © OpenMapTiles · © OpenStreetMap</div>'+
  '<div id="dplay" class="ctrl"><span id="dtitle"></span><button data-d="prev" aria-label="Önceki">⏮</button><button data-d="play" aria-label="Oynat veya duraklat">▶</button><button data-d="next" aria-label="Sonraki">⏭</button><button id="dgrid" aria-label="Kadran seç">▦</button></div>'+
  '<div id="dpick" class="hide"><div class="dhead"><h2>Kadranlar</h2><button id="dpclose" aria-label="Kapat">✕</button></div><div id="dtiles"></div></div>'+
  '<div id="dsearch" class="hide"><div class="dhead"><h2>Rota oluştur</h2><button id="dsclose" aria-label="Kapat">✕</button></div>'+
   '<input id="dfrom" placeholder="Başlangıç: Konumum" autocomplete="off"><input id="dto" placeholder="Varış: nereye?" autocomplete="off">'+
-  '<p id="dshint"></p><div id="dres"></div><button id="dclear" class="hide">Rotayı kaldır</button><small>Arama: Photon · Rota: OSRM · Harita verisi © OpenStreetMap</small></div>'+
+  '<p id="dshint"></p><div id="dres"></div><button id="dclear" class="hide">Rotayı kaldır</button><small>Arama: Photon · Rota: OSRM (FOSSGIS) · Veri © OpenStreetMap · Harita hatası bildirmek için: openstreetmap.org/fixthemap</small></div>'+
  '<div id="dask" class="hide"><div><h2>Harita için konum</h2><p>Harita açıkken bulunduğunuz çevrenin haritası <b>OpenFreeMap</b> sunucusundan indirilir. Yer araması <b>Photon</b>, rota <b>OSRM</b> sunucusuna gönderilir (başlangıç ve varış konumu). İnternet adresiniz de bu hizmetlere görünür.</p><button id="dyes">Kabul et, haritayı aç</button><button id="dno">Vazgeç</button></div></div>';
 document.body.appendChild(root);
 var cv=$('dcv'),g=cv.getContext('2d'),W=0,H=0;
 
-/* ---- real data ---- */
-var fix=null,fixTime=0,gpsError=0,speed=null,gpsHead=null,compass=null,prev=null;
+/* ---- real data, all of it measured by the Android side (VedatDrive.java) ---- */
+var fix=null,fixTime=0,has=null,speed=null,gpsHead=null,compass=null,compassTime=0,prev=null;
 var trip=load('trip',null);
 function newTrip(){trip={dist:0,start:0,last:Date.now(),moving:0,max:0};save('trip',trip)}
 if(!trip||Date.now()-trip.last>1800000)newTrip();
@@ -36,62 +35,66 @@ var acc={lon:0,lat:0,seen:0,off:[0,0]},grav=null;
 function meters(a,b){var r=Math.PI/180,x=(b[0]-a[0])*r*Math.cos((a[1]+b[1])*r/2),y=(b[1]-a[1])*r;return Math.sqrt(x*x+y*y)*6371000}
 function fresh(){return fix&&Date.now()-fixTime<15000}
 function kmh(){return fresh()&&speed!==null?speed:null}
-function heading(){if(fresh()&&gpsHead!==null&&speed>7)return gpsHead;return compass!==null?compass:gpsHead}
+function heading(){if(fresh()&&gpsHead!==null&&speed>7)return gpsHead;if(compass!==null&&Date.now()-compassTime<3000)return compass;return fresh()?gpsHead:null}
 
-window.driveFix=function(p){
- var c=p.coords,now=Date.now(),here=[c.longitude,c.latitude],v=c.speed;
- /* a phone that gives no speed: work it out of two good positions */
- if((v===null||isNaN(v))&&prev&&c.accuracy<25){var dt=(now-prev.t)/1000;if(dt>.5&&dt<6)v=meters(prev.p,here)/dt}
- speed=v===null||v===undefined||isNaN(v)?null:Math.max(0,Math.round(v*3.6));
- if(c.heading!==null&&!isNaN(c.heading)&&c.heading!==undefined&&speed>3)gpsHead=c.heading;
- if(!prev||c.accuracy>40)prev={p:here,t:now};
- else{var d=meters(prev.p,here),dt2=(now-prev.t)/1000;
-  if(speed>2&&d>2&&dt2<120){if(!trip.start)trip.start=prev.t;trip.dist+=d;trip.moving+=Math.min(dt2,10);trip.last=now}
-  prev={p:here,t:now}}
- if(speed>trip.max&&c.accuracy<30)trip.max=speed;
- save('trip',trip);
- fix=c;fixTime=now;gpsError=0;
+window.vedatFix=function(o){
+ var now=Date.now(),here=[o.lon,o.lat],v=o.spd===undefined?null:o.spd;
+ var c={latitude:o.lat,longitude:o.lon,accuracy:o.acc,heading:o.crs===undefined?null:o.crs,
+  altitude:o.alt===undefined?null:o.alt,net:!!o.net};
+ /* a position from the mobile network is only shown: no speed or distance is worked out of it */
+ speed=v===null?null:Math.max(0,Math.round(v*3.6));
+ if(c.heading!==null&&speed>3)gpsHead=c.heading;
+ if(!c.net){
+  if(!prev||c.accuracy>40)prev={p:here,t:now};
+  else{var d=meters(prev.p,here),dt=(now-prev.t)/1000;
+   if(speed>2&&d>2&&dt<120){if(!trip.start)trip.start=prev.t;trip.dist+=d;trip.moving+=Math.min(dt,10);trip.last=now}
+   prev={p:here,t:now}}
+  if(speed>trip.max&&c.accuracy<30)trip.max=speed;
+  save('trip',trip)}
+ fix=c;fixTime=now;
  if(mode){onPosition(here);info()}};
-window.driveGpsError=function(code){gpsError=code;if(mode)info()};
+window.vedatStatus=function(o){has=o};
+window.vedatSensor=function(o){
+ if(o.h!==undefined){compass=o.h;compassTime=Date.now()}
+ if(o.a&&o.g)motion(o.a,o.g)};
 
-/* the phone is taken to be fixed in the car with its screen towards the driver; lying flat, its top points ahead */
-function motion(e){
- var i=e.accelerationIncludingGravity,a=e.acceleration;
- if(!i||i.x===null)return;
- var hasA=a&&a.x!==null,raw=hasA?[i.x-a.x,i.y-a.y,i.z-a.z]:[i.x,i.y,i.z],k=hasA?.1:.01;
- grav=grav?grav.map(function(v,n){return v+(raw[n]-v)*k}):raw;
- var l=Math.hypot(grav[0],grav[1],grav[2]);if(l<5)return;
- var up=grav.map(function(v){return v/l}),m=hasA?[a.x,a.y,a.z]:[i.x-grav[0],i.y-grav[1],i.z-grav[2]];
+/* the phone is taken to be fixed in the car with its screen towards the driver; lying flat, its top points ahead.
+   m: acceleration without gravity, g: gravity, both in the phone's own axes */
+function motion(m,g){
+ var l=Math.hypot(g[0],g[1],g[2]);if(l<5)return;
+ var up=g.map(function(v){return v/l});
  function flat(v){var d=v[0]*up[0]+v[1]*up[1]+v[2]*up[2];return[v[0]-d*up[0],v[1]-d*up[1],v[2]-d*up[2]]}
  var f=flat([0,0,-1]);if(Math.hypot(f[0],f[1],f[2])<.45)f=flat([0,1,0]);
  var n=Math.hypot(f[0],f[1],f[2]);f=f.map(function(v){return v/n});
  var r=[f[1]*up[2]-f[2]*up[1],f[2]*up[0]-f[0]*up[2],f[0]*up[1]-f[1]*up[0]];
  function dot(x){return m[0]*x[0]+m[1]*x[1]+m[2]*x[2]}
- acc.lon+=(dot(f)/9.81-acc.lon)*.15;acc.lat+=(dot(r)/9.81-acc.lat)*.15;acc.seen=Date.now()}
+ acc.lon+=(dot(f)/9.81-acc.lon)*.25;acc.lat+=(dot(r)/9.81-acc.lat)*.25;acc.seen=Date.now()}
 function gforce(){if(Date.now()-acc.seen>2000)return null;
  var x=acc.lat-acc.off[0],y=acc.lon-acc.off[1];return{x:x,y:y,v:Math.hypot(x,y)}}
-function orient(e){
- if(e.alpha===null||e.beta===null)return;
- var r=Math.PI/180,x=e.beta*r,y=e.gamma*r,z=e.alpha*r,h;
- if(Math.abs(e.beta)<35&&Math.abs(e.gamma)<35)h=360-e.alpha+((screen.orientation&&screen.orientation.angle)||0);
- else{var vx=-Math.cos(z)*Math.sin(y)-Math.sin(z)*Math.sin(x)*Math.cos(y),vy=-Math.sin(z)*Math.sin(y)+Math.cos(z)*Math.sin(x)*Math.cos(y);h=Math.atan2(vx,vy)/r}
- compass=(h+360)%360}
-function sensors(on){var f=on?'addEventListener':'removeEventListener';
- window[f]('devicemotion',motion);window[f]('deviceorientationabsolute',orient)}
+/* search and route requests go through the Android side */
+var netId=0,netWait={};
+function net(query){return new Promise(function(ok,fail){
+ var id=++netId;netWait[id]={ok:ok,fail:fail,t:setTimeout(function(){delete netWait[id];fail()},25000)};
+ send('net?id='+id+query)})}
+window.vedatNet=function(id,body){var w=netWait[id];if(!w)return;delete netWait[id];clearTimeout(w.t);
+ try{if(body===null)throw 0;w.ok(JSON.parse(body))}catch(e){w.fail()}};
 
 /* ---- texts ---- */
 var DIRS=['K','KD','D','GD','G','GB','B','KB'];
-function dirName(){var h=heading();return h===null?'--':DIRS[Math.round(h/45)%8]}
+function dirName(){var h=heading();return h===null?(has&&!has.compass?'yok':'--'):DIRS[Math.round(h/45)%8]}
 function km(m){return m<1000?Math.round(m)+' m':(m/1000).toFixed(1).replace('.',',')+' km'}
 function duration(){if(!trip.start)return'0 dk';var m=Math.floor((Date.now()-trip.start)/60000);return m<60?m+' dk':Math.floor(m/60)+' sa '+m%60+' dk'}
 function altitude(){return fresh()&&fix.altitude!==null&&fix.altitude!==undefined?Math.round(fix.altitude)+' m':'--'}
 function num(v){return v===null?'--':v}
 function message(){
  if(mode==='map'||MAPPED[view]){if(mapError)return mapError}
- if(gpsError===1)return'Konum izni yok · telefonda Ayarlar, Uygulamalar, Vedat, İzinler, Konum';
- if(gpsError===2&&!fresh())return'GPS sinyali yok · telefonun konumunu açın';
+ if(!has)return'Telefonun GPS ve sensör verisi alınamıyor';
+ if(has.loc==='perm')return'Konum izni yok · telefonda Ayarlar, Uygulamalar, Vedat, İzinler, Konum (tam konum)';
+ if(has.loc==='none')return'GPS kullanılamıyor: bu cihazda GPS yok';
+ if(has.loc==='off'&&!fresh())return'GPS verisi yok · telefonun konumunu açın';
  if(!fix)return'GPS konumu bekleniyor…';
  if(!fresh())return'GPS sinyali kayboldu';
+ if(fix.net)return'GPS sinyali yok · yaklaşık konum gösteriliyor, hız ölçülemiyor';
  return''}
 var lastInfo='';
 function info(){
@@ -158,14 +161,13 @@ function onPosition(here){
  guide(here);camera()}
 
 /* ---- search and route ---- */
-var start=null,dest=null,route=null,routeAt=0,routeGen=0,offCount=0,routeNote='';
+var rTimer=0,start=null,dest=null,route=null,routeAt=0,routeGen=0,offCount=0,routeNote='';
 function place(f){var p=f.properties,sub=[p.street&&p.street+(p.housenumber?' '+p.housenumber:''),p.district,p.city,p.state,p.country].filter(function(x,i,a){return x&&a.indexOf(x)===i});
  return{p:f.geometry.coordinates,name:p.name||sub.shift()||'Adsız yer',sub:sub.join(', ')}}
 var sTimer=0,sGen=0,field='to';
 function search(q){
  var gen=++sGen;$('dshint').textContent='Aranıyor…';
- var u=SEARCH+'?limit=6&q='+encodeURIComponent(q)+(fix?'&lat='+fix.latitude.toFixed(3)+'&lon='+fix.longitude.toFixed(3):'');
- fetch(u).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(o){
+ net('&k=search&q='+encodeURIComponent(q)+(fix?'&lat='+fix.latitude.toFixed(3)+'&lon='+fix.longitude.toFixed(3):'')).then(function(o){
   if(gen!==sGen)return;var list=(o.features||[]).map(place),box=$('dres');box.textContent='';
   $('dshint').textContent=list.length?'':'Sonuç bulunamadı';
   list.forEach(function(it){var b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('small');
@@ -182,10 +184,10 @@ function setEnd(which,it){
 function findRoute(fit){
  if(!dest)return;var from=start?start.p:fix?[fix.longitude,fix.latitude]:null;
  if(!from){routeNote='Rota için GPS konumu bekleniyor';turnInfo();return}
- if(Date.now()-routeAt<3000){setTimeout(function(){findRoute(fit)},3000);return}
+ if(Date.now()-routeAt<3000){clearTimeout(rTimer);rTimer=setTimeout(function(){findRoute(fit)},3000);return}
  routeAt=Date.now();var gen=++routeGen;routeNote='Rota hesaplanıyor…';turnInfo();
- fetch(ROUTE+from[0].toFixed(6)+','+from[1].toFixed(6)+';'+dest.p[0].toFixed(6)+','+dest.p[1].toFixed(6)+'?overview=full&geometries=geojson&steps=true')
- .then(function(r){return r.json()}).then(function(o){
+ net('&k=route&c='+from[0].toFixed(6)+','+from[1].toFixed(6)+';'+dest.p[0].toFixed(6)+','+dest.p[1].toFixed(6))
+ .then(function(o){
   if(gen!==routeGen)return;
   if(o.code!=='Ok'||!o.routes.length){route=null;routeNote='Bu iki nokta arasında yol bulunamadı';drawRoute();turnInfo();return}
   setRoute(o.routes[0]);
@@ -265,7 +267,7 @@ function gmeter(c,x,y,r){
  c.fillStyle='rgba(255,255,255,.22)';c.fillRect(x-r*.52,y,r*1.04,1);c.fillRect(x,y-r*.52,1,r*1.04);
  var s=Math.max(9,r*.13);
  text(c,'Gaz',x,y-r*.72,s,'#dfe4ee',600);text(c,'Fren',x,y+r*.62,s,'#dfe4ee',600);text(c,'Sol',x-r*.72,y,s,'#dfe4ee',600);text(c,'Sağ',x+r*.72,y,s,'#dfe4ee',600);
- if(!f){text(c,'Sensör yok',x,y+r*.82,s,'#9aa3b5');return}
+ if(!f){text(c,has&&!has.acc?'Sensör yok':'Veri yok',x,y+r*.82,s,'#9aa3b5');return}
  /* half a g reaches the outer circle */
  var dx=f.x/.5*r*.52,dy=-f.y/.5*r*.52,d=Math.hypot(dx,dy);if(d>r*.52){dx*=r*.52/d;dy*=r*.52/d}
  c.beginPath();c.arc(x+dx,y+dy,r*.08,0,6.2832);c.fillStyle='#ff4a3d';c.fill();
@@ -291,7 +293,7 @@ function draw(c,v,W,H,m,speedNow){
  else if(v==='kadran')speedo(c,x,y,r,speedNow,true);
  else if(v==='motor'){var land=m.land,sr=land?Math.min(r,W*.19):Math.min(r*.62,W*.3),sx=land?W*.31:x,sy=land?y:m.t+sr+6,f=gforce();
    speedo(c,sx,sy,sr,speedNow,true);
-   var cells=[['Ortalama',trip.moving>5?Math.round(trip.dist/trip.moving*3.6)+' km/s':'--'],['En yüksek',trip.max?trip.max+' km/s':'--'],['G kuvveti',f?f.v.toFixed(2).replace('.',',')+' G':'--'],['Rakım',altitude()]];
+   var cells=[['Ortalama',trip.moving>5?Math.round(trip.dist/trip.moving*3.6)+' km/s':'--'],['En yüksek',trip.max?trip.max+' km/s':'--'],['G kuvveti',f?f.v.toFixed(2).replace('.',',')+' G':has&&!has.acc?'yok':'--'],['Rakım',altitude()]];
    var gx=land?W*.52:16,gw=land?W*.46:W-32,gy=land?m.t+4:sy+sr+10,ch=Math.max(34,Math.min(64,((H-m.b-gy)-30)/2-8));
    cells.forEach(function(cl,i){var cx=gx+(i%2)*(gw/2)+gw/4,cy=gy+Math.floor(i/2)*(ch+8)+ch/2;c.fillStyle=rgba(accent,.12);c.fillRect(cx-gw/4+4,cy-ch/2,gw/2-8,ch);
      text(c,cl[0],cx,cy-ch*.22,Math.min(13,ch*.26),'#9aa3b5',600);text(c,cl[1],cx,cy+ch*.18,Math.min(22,ch*.38))});
@@ -337,7 +339,7 @@ function touch(){if(!mode)return;root.classList.remove('idle');clearTimeout(idle
 function show(){
  root.classList.toggle('mapmode',mode==='map');root.dataset.view=mode==='map'?'harita':view;
  $('dname').textContent=mode==='map'?'':VIEWS.find(function(v){return v[0]===view})[1];
- $('dwhere').classList.toggle('hide',mode!=='map');$('dgrid').classList.toggle('hide',mode!=='dials');
+ $('dwhere').classList.toggle('hide',mode!=='map');$('dgrid').classList.toggle('hide',mode!=='dials');$('dswitch').classList.toggle('hide',mode!=='dials');
  $('dzero').classList.toggle('hide',!(mode==='dials'&&(view==='kokpit'||view==='motor')));
  $('dattr').classList.toggle('hide',!(mode==='map'||MAPPED[view]));
  if((mode==='map'||MAPPED[view])&&!load('mapok',false))$('dask').classList.remove('hide');else $('dask').classList.add('hide');
@@ -349,15 +351,18 @@ window.driveRoute=function(h){
  var was=mode;mode=m;window.driving=!!m;
  root.classList.toggle('hide',!m);document.body.classList.toggle('driving',!!m);
  $('dpick').classList.add('hide');$('dsearch').classList.add('hide');
- if(m){if(!was){sensors(true);gps(false);gps(true)}follow=true;$('dfollow').classList.add('hide');show();run()}
- else{clearTimeout(idleTimer);sensors(false);$('dask').classList.add('hide');gps(false);gps(true)}
+ if(m){if(!was){has=null;send('drive?on=1')}follow=true;$('dfollow').classList.add('hide');show();run()}
+ else{clearTimeout(idleTimer);send('drive?on=0');$('dask').classList.add('hide')}
  touched()};
 /* sideways swipe: the next dial */
 var sx=0,sy=0,swipe=false;
 root.addEventListener('pointerdown',function(e){swipe=mode==='dials'&&!open_()&&!e.target.closest('button,input');sx=e.clientX;sy=e.clientY},true);
 root.addEventListener('pointerup',function(e){if(!swipe)return;swipe=false;var dx=e.clientX-sx,dy=e.clientY-sy;
  if(Math.abs(dx)<45||Math.abs(dx)<1.4*Math.abs(dy))return;
- var i=VIEWS.findIndex(function(v){return v[0]===view});setView(VIEWS[(i+(dx<0?1:-1)+VIEWS.length)%VIEWS.length][0])},true);
+ step(dx<0?1:-1)},true);
+function step(n){var i=VIEWS.findIndex(function(v){return v[0]===view});setView(VIEWS[(i+n+VIEWS.length)%VIEWS.length][0])}
+$('dback').onclick=function(){step(-1)};$('dfwd').onclick=function(){step(1)};
+addEventListener('keydown',function(e){if(mode!=='dials'||open_()||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;step(e.key==='ArrowRight'?1:-1)});
 function picker(){
  var box=$('dtiles');box.textContent='';
  VIEWS.forEach(function(v){var b=document.createElement('button'),c=document.createElement('canvas'),n=document.createElement('span'),x=c.getContext('2d');
@@ -387,7 +392,7 @@ all('#dplay [data-d]').forEach(function(b){b.onclick=function(){var t=document.q
 setInterval(function(){if(!mode||document.hidden)return;
  $('dtitle').textContent=$('mtitle').textContent;
  document.querySelector('#dplay [data-d="play"]').textContent=$('dock').classList.contains('on')?'⏸':'▶';
- info();send('bars?h=1')},1000);
+ info();send('bars?h=1');send('drive?on=1')},1000);
 addEventListener('resize',function(){if(mode)layout()});
 addEventListener('visibilitychange',function(){if(!document.hidden&&mode){layout();run()}});
 };

@@ -11,7 +11,7 @@ body.driving>#dock,body.driving>#home,body.driving>#tip{display:none!important}
 #drive .ctrl{transition:opacity .25s} #drive.idle .ctrl{opacity:0;pointer-events:none}
 #drive button{min-width:44px;height:44px;border-radius:22px;background:#15171bdd;border:1px solid color-mix(in srgb,var(--accent) 45%,#15171b);color:#fff;font-weight:800}
 #dtop{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:8px;align-items:center;z-index:2;pointer-events:none}
-#dtop button{pointer-events:auto} #dwhere{padding:0 18px} #dname{margin-left:auto;font-size:18px;text-shadow:0 1px 6px #000}
+#dtop button{pointer-events:auto} #dswitch{margin-left:auto;display:flex;align-items:center;gap:6px} #dwhere{padding:0 18px} #dname{min-width:86px;text-align:center;font-size:18px;text-shadow:0 1px 6px #000}
 #drive.idle #dtop button{pointer-events:none}
 #dside{position:absolute;right:8px;top:60px;display:flex;flex-direction:column;gap:8px;z-index:2}
 #dside button{font-size:14px}

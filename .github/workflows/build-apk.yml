@@ -117,6 +117,8 @@ jobs:
           cp package/dist/maplibre-gl.js package/dist/maplibre-gl.css $dir/
           cp package/LICENSE* $dir/ || true
           rm -rf package maplibre-gl-5.6.1.tgz
+          # stop the build rather than ship an app without its map
+          test -s $dir/maplibre-gl.js && test -s $dir/maplibre-gl.css
 
       - name: Build APKs
         env:

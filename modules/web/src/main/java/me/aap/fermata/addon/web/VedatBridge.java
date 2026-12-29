@@ -116,6 +116,8 @@ class VedatBridge {
 			case "bars" -> {
 				if (view.isShown() && !a.getBody().isVideoMode()) a.setBarsHidden("1".equals(uri.getQueryParameter("h")));
 			}
+			case "drive" -> VedatDrive.run(view, a, "1".equals(uri.getQueryParameter("on")) && view.isShown());
+			case "net" -> VedatDrive.request(view, uri);
 			case "seek" -> cb.onSeekTo(number(uri.getQueryParameter("p"), 0));
 			case "info" -> sendInfo(view, uri.getQueryParameter("k"), uri.getQueryParameter("i"));
 			case "play" -> {

@@ -387,16 +387,16 @@ function showSpeed(v){raw=v;var x=v>0?Math.max(0,v+cal):0;$('kmh').textContent=x
 var pos=null,watch=null,fixAt=0;
 /* GPS runs only while the page is on screen, and starts again by itself: after getting into
    the car, after the car reconnects, and after the permission or the phone's location comes back */
-function gps(on){on=on&&(useGps||useWx||window.driving)&&!document.hidden;
+function gps(on){on=on&&(useGps||useWx)&&!document.hidden;
  if(!navigator.geolocation)return;
  if(on&&watch===null){fixAt=Date.now();watch=navigator.geolocation.watchPosition(function(p){
-   pos=p.coords;fixAt=Date.now();if(window.driveFix)driveFix(p);showSpeed(useGps?Math.round((pos.speed||0)*3.6):0);if(locErr){locErr=0;wxShow()}weather()
-  },function(e){locErr=e.code;$('kmh').textContent='--';if(window.driveGpsError)driveGpsError(e.code);wxShow();
+   pos=p.coords;fixAt=Date.now();showSpeed(useGps?Math.round((pos.speed||0)*3.6):0);if(locErr){locErr=0;wxShow()}weather()
+  },function(e){locErr=e.code;$('kmh').textContent='--';wxShow();
    /* a refused watch is dead: drop it, so that it can be asked for again */
-   if(e.code===1&&watch!==null){navigator.geolocation.clearWatch(watch);watch=null}},{enableHighAccuracy:useGps||!!window.driving,maximumAge:useGps||window.driving?3000:600000,timeout:30000})}
+   if(e.code===1&&watch!==null){navigator.geolocation.clearWatch(watch);watch=null}},{enableHighAccuracy:useGps,maximumAge:useGps?3000:600000,timeout:30000})}
  else if(!on&&watch!==null){navigator.geolocation.clearWatch(watch);watch=null}}
 function gpsCheck(){if(document.hidden)return;
- if(watch!==null&&Date.now()-fixAt>(useGps||window.driving?60000:1200000))gps(false);
+ if(watch!==null&&Date.now()-fixAt>(useGps?60000:1200000))gps(false);
  gps(true);weather()}
 setInterval(gpsCheck,15000);
 addEventListener('visibilitychange',function(){if(!document.hidden)wAt=0;gps(!document.hidden)});
