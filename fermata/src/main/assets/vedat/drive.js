@@ -5,12 +5,11 @@ window.driveInit=function(){
 var VIEWS=[['ruzgar','Rüzgâr'],['motor','Motor'],['aurora','Aurora'],['yorunge','Yörünge'],['kure','Küre'],
  ['tunel','Tünel'],['mercek','Mercek'],['kokpit','Kokpit'],['ufuk','Ufuk'],['kadran','Kadran'],['harita','Harita']];
 var MAPPED={mercek:1,kokpit:1,ufuk:1,harita:1};
-var STYLE='https://tiles.openfreemap.org/styles/dark';
 var mode=null,view=load('dial','kokpit');
 if(!VIEWS.some(function(v){return v[0]===view}))view='kokpit';
 
 var root=document.createElement('div');root.id='drive';root.className='hide';
-root.innerHTML='<div id="dmapbox"><div id="dmap"></div></div><canvas id="dcv"></canvas>'+
+root.innerHTML='<canvas id="dcv"></canvas><div id="dload" class="hide"><i></i><span></span><button id="dretry" class="hide">Yeniden dene</button></div>'+
  '<div id="dmsg" class="hide"></div>'+
  '<div id="dturn" class="hide"><b></b><span></span><small></small></div>'+
  '<div id="dtop" class="ctrl"><button id="dexit" aria-label="Ana sayfaya dön">✕</button><button id="dwhere">📍 Nereye?</button><span id="dswitch"><button id="dback" aria-label="Önceki kadran">‹</button><b id="dname"></b><button id="dfwd" aria-label="Sonraki kadran">›</button></span></div>'+
@@ -77,7 +76,7 @@ function net(query){return new Promise(function(ok,fail){
  var id=++netId;netWait[id]={ok:ok,fail:fail,t:setTimeout(function(){delete netWait[id];fail()},25000)};
  send('net?id='+id+query)})}
 window.vedatNet=function(id,body){var w=netWait[id];if(!w)return;delete netWait[id];clearTimeout(w.t);
- try{if(body===null)throw 0;w.ok(JSON.parse(body))}catch(e){w.fail()}};
+ try{if(body===null)throw 0;var o=JSON.parse(body);o.netId=id;w.ok(o)}catch(e){w.fail()}};
 
 /* ---- texts ---- */
 var DIRS=['K','KD','D','GD','G','GB','B','KB'];
@@ -87,8 +86,8 @@ function duration(){if(!trip.start)return'0 dk';var m=Math.floor((Date.now()-tri
 function altitude(){return fresh()&&fix.altitude!==null&&fix.altitude!==undefined?Math.round(fix.altitude)+' m':'--'}
 function num(v){return v===null?'--':v}
 function message(){
- if(mode==='map'||MAPPED[view]){if(mapError)return mapError}
  if(!has)return'Telefonun GPS ve sensör verisi alınamıyor';
+ if(mapWanted()&&!navigator.onLine)return'İnternet yok · haritanın yeni bölgeleri, arama ve rota çalışmaz';
  if(has.loc==='perm')return'Konum izni yok · telefonda Ayarlar, Uygulamalar, Vedat, İzinler, Konum (tam konum)';
  if(has.loc==='none')return'GPS kullanılamıyor: bu cihazda GPS yok';
  if(has.loc==='off'&&!fresh())return'GPS verisi yok · telefonun konumunu açın';
@@ -105,60 +104,51 @@ function info(){
  if(html!==lastInfo){lastInfo=html;$('dinfo').innerHTML=html}
  turnInfo()}
 
-/* ---- the one map ---- */
-var map=null,marker=null,mapError='',follow=true,loading=false,styled=false,askedLib=false;
-function lib(done){
- if(window.maplibregl)return done();
- if(askedLib)return;askedLib=true;
- var css=document.createElement('link');css.rel='stylesheet';css.href='maplibre/maplibre-gl.css';document.head.appendChild(css);
- var s=document.createElement('script');s.src='maplibre/maplibre-gl.js';
- s.onload=done;s.onerror=function(){askedLib=false;mapError='Harita kütüphanesi bu sürümde yok';s.remove();info()};
- document.head.appendChild(s)}
-/* darker than the ready made style: near black ground, grey roads, readable names */
-function darken(){
- map.getStyle().layers.forEach(function(l){
-  var id=l.id,src=l['source-layer']||'';
-  function set(k,v){try{map.setPaintProperty(id,k,v)}catch(e){}}
-  if(l.type==='background')set('background-color','#0b0c0e');
-  else if(l.type==='fill')set('fill-color',src==='water'?'#0f1722':src==='building'?'#17191d':'#0e0f11');
-  else if(l.type==='line'&&src==='transportation')set('line-color',/casing|outline/.test(id)?'#07080a':/motorway|major|trunk|primary/.test(id)?'#5d646f':'#383c44');
-  else if(l.type==='symbol'&&/^(place|transportation_name|water_name)$/.test(src)){
-   set('text-color',src==='place'?'#f2f4f8':'#c9ced8');set('text-halo-color','#050607');set('text-halo-width',1.4);
-   if(!/shield|ref/.test(id))try{map.setLayoutProperty(id,'text-field',['coalesce',['get','name:tr'],['get','name']])}catch(e){}}})}
-function startMap(){
- if(map||loading||!load('mapok',false))return;
- loading=true;mapError='';
- lib(function(){
-  loading=false;if(map||!mode)return;
-  try{map=new maplibregl.Map({container:'dmap',style:STYLE,center:fix?[fix.longitude,fix.latitude]:[35.2,39],zoom:fix?16.5:5,pitch:fix?55:0,attributionControl:false,fadeDuration:0})}
-  catch(e){mapError='Bu cihaz haritayı çizemiyor (WebGL yok)';info();return}
-  var arrow=document.createElement('div');arrow.className='darrow';arrow.innerHTML='<svg viewBox="0 0 40 40"><path d="M20 4L32 34L20 28L8 34Z"/></svg>';
-  marker=new maplibregl.Marker({element:arrow,rotationAlignment:'map',pitchAlignment:'map'});
-  if(fix)marker.setLngLat([fix.longitude,fix.latitude]).addTo(map);
-  /* the map stays hidden until it has its dark colours */
-  map.on('style.load',function(){darken();styled=true;mapError='';$('dmap').classList.add('ready');drawRoute();camera();info()});
-  map.on('error',function(){if(!styled){mapError='Harita indirilemedi · internet bağlantısını kontrol edin';info()}});
-  map.on('dragstart',function(e){if(e.originalEvent){follow=false;$('dfollow').classList.remove('hide')}});
-  map.on('contextmenu',function(e){if(mode!=='map')return;setEnd('to',{p:[e.lngLat.lng,e.lngLat.lat],name:'Haritada seçilen nokta'})});
-  gestures();layout()})}
-addEventListener('online',function(){if(map&&!styled)map.setStyle(STYLE);if(dest&&!route)findRoute(true)});
+/* ---- the one map: a native MapLibre view behind this page (VedatMap.java) ---- */
+var mapState='',follow=true,fitId=0,fitAsked=0,loadTimer=0;
+function mapWanted(){return!!mode&&(mode==='map'||!!MAPPED[view])}
+function mapShown(){return mapWanted()&&load('mapok',false)&&mapState==='ready'}
+/* the parts of the screen where a touch is for the page, not for the map */
+function buttons(){
+ if(open_())return[0,0,W,H].join(',');
+ var list=root.classList.contains('idle')?['#dturn']:['#dexit','#dwhere','#dfollow','#dzero','#dtrip','#dplay','#dturn','#dload button'];
+ return list.map(function(q){var e=document.querySelector(q),r=e&&e.getBoundingClientRect();
+  return r&&r.width?[r.left,r.top,r.right,r.bottom].map(Math.round).join(','):''}).filter(Boolean).join(';')}
+function mapSync(retry){
+ var on=mapWanted()&&load('mapok',false);
+ if(on)send('map?s=1&pan='+(mode==='map'&&!open_()?1:0)+'&vw='+W+'&r='+buttons()+'&c='+accent.slice(1)+(route?'&route='+route.id:'')+(route&&fitAsked===route.id?'&fit='+fitId:'')+(retry?'&retry=1':''));
+ else send('map?s=0');
+ loading()}
+/* what is seen until the map is there, or instead of it */
+function loading(){
+ var on=mapWanted()&&load('mapok',false)&&mapState!=='ready',el=$('dload');
+ el.classList.toggle('hide',!on);
+ document.documentElement.classList.toggle('nativemap',mapShown());
+ if(!on){clearTimeout(loadTimer);loadTimer=0;return}
+ var failed=mapState==='error'||mapState==='unsupported';
+ el.classList.toggle('failed',failed);
+ el.querySelector('span').textContent=mapState==='unsupported'?'Bu ekran haritayı çizemiyor':
+  failed?'Harita yüklenemedi · internet bağlantısını kontrol edin':'Harita yükleniyor…';
+ $('dretry').classList.toggle('hide',mapState!=='error');
+ if(!failed&&!loadTimer)loadTimer=setTimeout(function(){loadTimer=0;if(mapState!=='ready'){mapState='error';loading()}},20000)}
+window.vedatMapState=function(s){if(mapState===s)return;mapState=s;loading();if(s==='ready'&&mode){lastInfo='';info();camera()}};
+window.vedatMapMoved=function(){follow=false;$('dfollow').classList.remove('hide')};
+window.vedatMapLong=function(lon,lat){if(mode==='map')setEnd('to',{p:[lon,lat],name:'Haritada seçilen nokta'})};
+$('dretry').onclick=function(){mapState='loading';mapSync(true)};
+addEventListener('online',function(){if(mapState==='error'){mapState='loading';mapSync(true)}if(dest&&!route)findRoute(true)});
 /* in the dials a finger swipes to the next dial, the map only follows the car */
-function gestures(){if(!map)return;var on=mode==='map';
- ['dragPan','scrollZoom','touchZoomRotate','doubleClickZoom','touchPitch','dragRotate'].forEach(function(k){if(map[k])map[k][on?'enable':'disable']()});
- if(!on){follow=true;$('dfollow').classList.add('hide')}}
+function gestures(){if(mode!=='map'){follow=true;$('dfollow').classList.add('hide')}}
 function padding(){
  var v=mode==='map'?'harita':view,land=W>H;
- if(v==='kokpit')return land?{top:H*.2,right:W*.36,left:0,bottom:0}:{top:H*.08,bottom:H*.34,left:0,right:0};
- if(v==='mercek')return{top:0,bottom:0,left:0,right:0};
- return{top:H*.3,bottom:0,left:0,right:0}}
+ if(v==='kokpit')return land?[0,H*.2,W*.36,0]:[0,H*.08,0,H*.34];
+ if(v==='mercek')return[0,0,0,0];
+ return[0,H*.3,0,0]}
 function camera(){
- if(!map||!follow||!fix)return;
+ if(!mapShown()||!fix)return;
  var h=heading(),v=kmh()||0;
- map.easeTo({center:[fix.longitude,fix.latitude],bearing:h===null?map.getBearing():h,pitch:view==='ufuk'&&mode==='dials'?60:55,
-  zoom:v>90?15:v>50?15.8:16.6,padding:padding(),duration:900,essential:true})}
-function onPosition(here){
- if(marker){marker.setLngLat(here);if(map&&!marker._map)marker.addTo(map);var h=heading();if(h!==null)marker.setRotation(h)}
- guide(here);camera()}
+ send('cam?lat='+fix.latitude+'&lon='+fix.longitude+(h===null?'':'&h='+Math.round(h))+'&z='+(v>90?15:v>50?15.8:16.6)+
+  '&t='+(view==='ufuk'&&mode==='dials'?60:55)+'&p='+padding().map(Math.round).join(',')+'&vw='+W+'&f='+(follow?1:0))}
+function onPosition(here){guide(here);camera()}
 
 /* ---- search and route ---- */
 var rTimer=0,start=null,dest=null,route=null,routeAt=0,routeGen=0,offCount=0,routeNote='';
@@ -180,7 +170,7 @@ function setEnd(which,it){
  if(which==='from'){start=it;$('dfrom').value=it.name}else{dest=it;$('dto').value=it.name}
  $('dres').textContent='';sGen++;
  if(!dest){$('dshint').textContent='Şimdi varış noktasını yazın';return}
- $('dsearch').classList.add('hide');touch();route=null;drawRoute();findRoute(true)}
+ $('dsearch').classList.add('hide');touch();route=null;mapSync();findRoute(true)}
 function findRoute(fit){
  if(!dest)return;var from=start?start.p:fix?[fix.longitude,fix.latitude]:null;
  if(!from){routeNote='Rota için GPS konumu bekleniyor';turnInfo();return}
@@ -189,21 +179,19 @@ function findRoute(fit){
  net('&k=route&c='+from[0].toFixed(6)+','+from[1].toFixed(6)+';'+dest.p[0].toFixed(6)+','+dest.p[1].toFixed(6))
  .then(function(o){
   if(gen!==routeGen)return;
-  if(o.code!=='Ok'||!o.routes.length){route=null;routeNote='Bu iki nokta arasında yol bulunamadı';drawRoute();turnInfo();return}
-  setRoute(o.routes[0]);
-  if(fit&&map&&styled&&(start||!(kmh()>5))){follow=false;$('dfollow').classList.remove('hide');
-   var b=route.line.reduce(function(b,p){return[[Math.min(b[0][0],p[0]),Math.min(b[0][1],p[1])],[Math.max(b[1][0],p[0]),Math.max(b[1][1],p[1])]]},[route.line[0],route.line[0]]);
-   map.fitBounds(b,{padding:70,pitch:0,bearing:0,duration:800})}
+  if(o.code!=='Ok'||!o.routes.length){route=null;routeNote='Bu iki nokta arasında yol bulunamadı';mapSync();turnInfo();return}
+  setRoute(o.routes[0],o.netId);
+  if(fit&&(start||!(kmh()>5))){follow=false;$('dfollow').classList.remove('hide');fitAsked=route.id;fitId++;mapSync()}
  }).catch(function(){if(gen===routeGen){routeNote='Rota alınamadı · internet bağlantısını kontrol edin';turnInfo()}})}
-function setRoute(r){
+function setRoute(r,id){
  var line=r.geometry.coordinates,along=[0];
  for(var i=1;i<line.length;i++)along.push(along[i-1]+meters(line[i-1],line[i]));
  var steps=[],from=0;
  (r.legs[0].steps||[]).forEach(function(s){var best=from,bd=1e12;
   for(var i=from;i<line.length;i++){var d=meters(line[i],s.maneuver.location);if(d<bd){bd=d;best=i}if(bd<5&&d>60)break}
   from=best;steps.push({at:along[best],text:maneuver(s),road:s.name||''})});
- route={line:line,along:along,total:along[along.length-1],time:r.duration,dist:r.distance,steps:steps,here:0};
- offCount=0;routeNote='';$('dclear').classList.remove('hide');drawRoute();if(fix&&!start)guide([fix.longitude,fix.latitude]);turnInfo()}
+ route={id:id,line:line,along:along,total:along[along.length-1],time:r.duration,dist:r.distance,steps:steps,here:0};
+ offCount=0;routeNote='';$('dclear').classList.remove('hide');mapSync();if(fix&&!start)guide([fix.longitude,fix.latitude]);turnInfo()}
 function maneuver(s){var t=s.maneuver.type,m=s.maneuver.modifier||'';
  var dir={left:'Sola dön',right:'Sağa dön','slight left':'Hafif sola','slight right':'Hafif sağa','sharp left':'Keskin sola','sharp right':'Keskin sağa',uturn:'U dönüşü yap',straight:'Düz devam et'}[m]||'Devam et';
  if(t==='arrive')return'Hedefe varış';if(t==='depart')return'Yola çık';
@@ -230,15 +218,8 @@ function turnInfo(){
  b.textContent=!start&&next?km(next.at-route.here)+' · '+next.text:'→ '+dest.name;
  t.textContent=!start&&next&&next.road?next.road:'';
  s.textContent=km(left)+' · '+Math.max(1,Math.round(sec/60))+' dk · varış '+('0'+eta.getHours()).slice(-2)+':'+('0'+eta.getMinutes()).slice(-2)+(routeNote?' · '+routeNote:'')}
-function drawRoute(){
- if(!map||!styled)return;
- var data={type:'Feature',properties:{},geometry:{type:'LineString',coordinates:route?route.line:[]}};
- if(map.getSource('route')){map.getSource('route').setData(data);map.setPaintProperty('route','line-color',accent);return}
- map.addSource('route',{type:'geojson',data:data});
- map.addLayer({id:'route-case',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#000','line-width':11}});
- map.addLayer({id:'route',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':accent,'line-width':7}})}
 function clearRoute(keepNote){route=null;dest=null;start=null;routeGen++;if(!keepNote)routeNote='';
- $('dfrom').value=$('dto').value='';$('dclear').classList.add('hide');drawRoute();turnInfo();
+ $('dfrom').value=$('dto').value='';$('dclear').classList.add('hide');mapSync();turnInfo();
  if(keepNote)setTimeout(function(){routeNote='';turnInfo()},8000)}
 
 /* ---- drawing ---- */
@@ -312,11 +293,7 @@ function layout(){
  var d=Math.min(2,window.devicePixelRatio||1);W=w;H=h;
  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
  g.setTransform(d,0,0,d,0,0);
- var box=$('dmapbox'),st=box.style,m=room();
- if(mode==='dials'&&view==='mercek'){var R=lens(m);st.left=(m.x-R)+'px';st.top=(m.y-R)+'px';st.width=st.height=2*R+'px';st.borderRadius='50%'}
- else{st.left=st.top='0';st.width=w+'px';st.height=h+'px';st.borderRadius='0'}
- box.style.visibility=mode==='map'||MAPPED[view]?'visible':'hidden';
- if(map){map.resize();camera()}}
+ camera()}
 function loop(t){
  if(!mode||document.hidden){frame=0;return}
  frame=requestAnimationFrame(loop);
@@ -326,6 +303,7 @@ function loop(t){
  /* the decoration moves as fast as the car, it stands still with it */
  if(!car)phase+=dt*Math.min(3,(v||0)/40);
  g.clearRect(0,0,W,H);
+ if(mode==='dials'&&view==='mercek'&&mapShown()){var m=room();g.fillStyle='#07080a';g.fillRect(0,0,W,H);g.save();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(m.x,m.y,lens(m),0,6.2832);g.fill();g.restore()}
  if(mode==='dials'&&view!=='harita')draw(g,view,W,H,room(),shown)}
 function run(){if(!frame&&mode)frame=requestAnimationFrame(loop)}
 
@@ -343,7 +321,7 @@ function show(){
  $('dzero').classList.toggle('hide',!(mode==='dials'&&(view==='kokpit'||view==='motor')));
  $('dattr').classList.toggle('hide',!(mode==='map'||MAPPED[view]));
  if((mode==='map'||MAPPED[view])&&!load('mapok',false))$('dask').classList.remove('hide');else $('dask').classList.add('hide');
- gestures();layout();startMap();lastInfo='';info();touch()}
+ gestures();layout();mapSync();lastInfo='';info();touch()}
 function setView(v){view=v;save('dial',v);show()}
 window.driveRoute=function(h){
  var m=h==='#map'?'map':h==='#dials'?'dials':null;
@@ -351,8 +329,8 @@ window.driveRoute=function(h){
  var was=mode;mode=m;window.driving=!!m;
  root.classList.toggle('hide',!m);document.body.classList.toggle('driving',!!m);
  $('dpick').classList.add('hide');$('dsearch').classList.add('hide');
- if(m){if(!was){has=null;send('drive?on=1')}follow=true;$('dfollow').classList.add('hide');show();run()}
- else{clearTimeout(idleTimer);send('drive?on=0');$('dask').classList.add('hide')}
+ if(m){if(!was){has=null;mapState='';send('drive?on=1')}follow=true;$('dfollow').classList.add('hide');show();run()}
+ else{clearTimeout(idleTimer);send('map?s=0');send('drive?on=0');$('dask').classList.add('hide');mapState='';loading()}
  touched()};
 /* sideways swipe: the next dial */
 var sx=0,sy=0,swipe=false;
@@ -385,14 +363,14 @@ $('dclear').onclick=function(){clearRoute();$('dsearch').classList.add('hide')};
 $('dfollow').onclick=function(){follow=true;this.classList.add('hide');camera()};
 $('dzero').onclick=function(){acc.off=[acc.lat,acc.lon]};
 $('dtrip').onclick=function(){newTrip();prev=null;info()};
-$('dyes').onclick=function(){save('mapok',true);$('dask').classList.add('hide');startMap();touch()};
+$('dyes').onclick=function(){save('mapok',true);$('dask').classList.add('hide');mapState='';mapSync();touch()};
 $('dno').onclick=function(){$('dask').classList.add('hide');if(mode==='map')location.hash='';else setView('kadran')};
 /* the buttons of the home screen's player do the work */
 all('#dplay [data-d]').forEach(function(b){b.onclick=function(){var t=document.querySelector('#dock [data-cmd="'+b.dataset.d+'"]');if(t)t.click()}});
 setInterval(function(){if(!mode||document.hidden)return;
  $('dtitle').textContent=$('mtitle').textContent;
  document.querySelector('#dplay [data-d="play"]').textContent=$('dock').classList.contains('on')?'⏸':'▶';
- info();send('bars?h=1');send('drive?on=1')},1000);
+ info();send('bars?h=1');send('drive?on=1');mapSync()},1000);
 addEventListener('resize',function(){if(mode)layout()});
 addEventListener('visibilitychange',function(){if(!document.hidden&&mode){layout();run()}});
 };

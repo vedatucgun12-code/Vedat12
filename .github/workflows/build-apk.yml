@@ -1,7 +1,9 @@
 name: Build APK
 
 on:
+  # Vedat: only main makes an APK; other branches can be checked without one
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -106,19 +108,6 @@ jobs:
           keyPassword=${{ secrets.CI_KEY_PWD }}
           storePassword=${{ secrets.CI_KEYSTORE_PWD }}
           EOF
-
-      # Vedat: the map library goes into the app, npm checks it against the registry's checksum
-      - name: Add MapLibre GL JS
-        run: |
-          npm pack maplibre-gl@5.6.1
-          tar -xzf maplibre-gl-5.6.1.tgz
-          dir=fermata/src/main/assets/vedat/maplibre
-          mkdir -p $dir
-          cp package/dist/maplibre-gl.js package/dist/maplibre-gl.css $dir/
-          cp package/LICENSE* $dir/ || true
-          rm -rf package maplibre-gl-5.6.1.tgz
-          # stop the build rather than ship an app without its map
-          test -s $dir/maplibre-gl.js && test -s $dir/maplibre-gl.css
 
       - name: Build APKs
         env:

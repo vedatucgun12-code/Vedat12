@@ -1,0 +1,34 @@
+name: Derleme Kontrolu
+
+# Vedat: compiles the app to find errors, including the libraries from Maven Central and R8.
+# It makes no APK and publishes nothing. Runs only for the branch "derleme-kontrol".
+on:
+  push:
+    branches: [derleme-kontrol]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Compile only, no APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compile
+        env:
+          NO_GS: true
+        run: |
+          chmod +x gradlew
+          ./gradlew fermata:compileAutoReleaseJavaWithJavac web:compileAutoReleaseJavaWithJavac \
+            fermata:minifyAutoReleaseWithR8 fermata:mergeAutoReleaseNativeLibs -PABI=arm64-v8a -PAPP_ID_SFX=.vedatapp

@@ -104,6 +104,8 @@ dependencies {
     autoCompileOnly files('lib/auto/xposed-api-82.jar')
     implementation project(':utils')
     implementation libs.androidxMedia
+    // Vedat: the Harita screen; the OpenGL build, which also suits older screens
+    implementation libs.maplibreAndroid
     implementation libs.androidxAppcompat
     implementation libs.androidMaterial
     implementation libs.androidxConstraintlayout

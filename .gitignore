@@ -16,4 +16,3 @@ res/*.jks
 # Custom builds
 fermata/src/custom/
 build-custom.gradle
-fermata/src/main/assets/vedat/maplibre/

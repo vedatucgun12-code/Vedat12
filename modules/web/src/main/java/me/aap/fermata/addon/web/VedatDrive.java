@@ -32,11 +32,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 
 import me.aap.fermata.ui.activity.MainActivityDelegate;
+import me.aap.fermata.ui.view.VedatMap;
 import me.aap.utils.log.Log;
 
 /**
@@ -52,6 +55,8 @@ class VedatDrive implements SensorEventListener, LocationListener {
 	private static VedatDrive current;
 	private static boolean asked;
 	private static long lastRequest;
+	/** The lines of the last routes, for the map to draw. */
+	private static final Map<String, String> ROUTES = new LinkedHashMap<>();
 
 	private final Handler handler = new Handler(Looper.getMainLooper());
 	private final WebView view;
@@ -65,6 +70,8 @@ class VedatDrive implements SensorEventListener, LocationListener {
 	private final boolean hasCompass;
 	private final boolean hasBaro;
 	private boolean running;
+	private VedatMap map;
+	private String fitted;
 	private boolean located;
 	private boolean linearSeen;
 	private boolean gravitySeen;
@@ -178,6 +185,7 @@ class VedatDrive implements SensorEventListener, LocationListener {
 		running = false;
 		handler.removeCallbacks(watch);
 		view.setKeepScreenOn(false);
+		if (map != null) map.hide();
 		if (sensors != null) sensors.unregisterListener(this);
 		if (located) locations.removeUpdates(this);
 		located = linearSeen = gravitySeen = false;
@@ -342,6 +350,82 @@ class VedatDrive implements SensorEventListener, LocationListener {
 	public void onProviderDisabled(@NonNull String provider) {
 	}
 
+	static boolean onScreen(WebView view) {
+		return (current != null) && (current.view == view) && current.running;
+	}
+
+	/** Shows or hides the native map behind the page, with its route and the page's buttons. */
+	static void map(WebView view, Uri uri) {
+		if (!onScreen(view)) return;
+		VedatDrive d = current;
+
+		if (!"1".equals(uri.getQueryParameter("s"))) {
+			if (d.map != null) d.map.hide();
+			return;
+		}
+
+		if (d.map == null) {
+			d.map = new VedatMap(view, js -> {
+				String page = view.getUrl();
+				if ((page != null) && page.startsWith(WebBrowserAddon.HOME_URL))
+					view.evaluateJavascript(js, null);
+			});
+		}
+
+		if ("1".equals(uri.getQueryParameter("retry"))) d.map.load();
+		d.map.show("1".equals(uri.getQueryParameter("pan")));
+		d.map.setButtons(uri.getQueryParameter("r"), number(uri.getQueryParameter("vw"), 0));
+		int color = 0xff2f8cff;
+		String c = uri.getQueryParameter("c");
+		if ((c != null) && c.matches("[0-9a-fA-F]{6}")) color = 0xff000000 | Integer.parseInt(c, 16);
+		String id = uri.getQueryParameter("route");
+		String line = (id == null) ? null : ROUTES.get(id);
+		d.map.setRoute(line, color);
+		String fit = uri.getQueryParameter("fit");
+
+		if ((line != null) && (fit != null) && !fit.equals(d.fitted)) {
+			d.fitted = fit;
+			d.map.fit();
+		}
+	}
+
+	static void camera(WebView view, Uri uri) {
+		if (!onScreen(view) || (current.map == null)) return;
+		double lat = number(uri.getQueryParameter("lat"), Double.NaN);
+		double lon = number(uri.getQueryParameter("lon"), Double.NaN);
+		if (Double.isNaN(lat) || Double.isNaN(lon)) return;
+		double[] padding = new double[4];
+		String p = uri.getQueryParameter("p");
+
+		if (p != null) {
+			String[] v = p.split(",");
+			for (int i = 0; (i < v.length) && (i < 4); i++) padding[i] = number(v[i], 0);
+		}
+
+		current.map.camera(lat, lon, number(uri.getQueryParameter("h"), Double.NaN),
+				number(uri.getQueryParameter("z"), 16.6), number(uri.getQueryParameter("t"), 55), padding,
+				number(uri.getQueryParameter("vw"), 0), "1".equals(uri.getQueryParameter("f")));
+	}
+
+	private static double number(String s, double def) {
+		if (s == null) return def;
+		try {
+			return Double.parseDouble(s);
+		} catch (NumberFormatException ex) {
+			return def;
+		}
+	}
+
+	private static void keepRoute(String id, String body) {
+		try {
+			ROUTES.put(id, new JSONObject(body).getJSONArray("routes").getJSONObject(0)
+					.getJSONObject("geometry").toString());
+			if (ROUTES.size() > 4) ROUTES.remove(ROUTES.keySet().iterator().next());
+		} catch (JSONException ex) {
+			Log.d(ex, "No route in the reply");
+		}
+	}
+
 	/**
 	 * Place search (Photon) and route (OSRM). Done here rather than in the page to tell the free
 	 * servers who is asking and to keep to one request a second, as their rules require.
@@ -369,10 +453,12 @@ class VedatDrive implements SensorEventListener, LocationListener {
 
 		if (url == null) return;
 		String address = url;
+		boolean isRoute = "route".equals(kind);
 
 		NET.execute(() -> {
 			String body = fetch(address);
 			view.post(() -> {
+				if (isRoute && (body != null)) keepRoute(id, body);
 				String page = view.getUrl();
 				if ((page == null) || !page.startsWith(WebBrowserAddon.HOME_URL)) return;
 				view.evaluateJavascript("window.vedatNet&&vedatNet(" + id + "," +

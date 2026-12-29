@@ -3,11 +3,7 @@ body.driving{overflow:hidden}
 body.driving>#dock,body.driving>#home,body.driving>#tip{display:none!important}
 #drive{position:fixed;inset:0;z-index:40;background:#07080a;overflow:hidden;touch-action:none;color:#fff}
 #drive input{touch-action:auto}
-#dmapbox{position:absolute;overflow:hidden;background:#0b0c0e;isolation:isolate}
-#dmap{position:absolute!important;inset:0;width:100%;height:100%;opacity:0}
-#dmap.ready{opacity:1}
 #dcv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-.darrow{width:44px;height:44px} .darrow svg{width:100%;height:100%;filter:drop-shadow(0 0 8px var(--accent))} .darrow path{fill:#fff;stroke:var(--accent);stroke-width:2}
 #drive .ctrl{transition:opacity .25s} #drive.idle .ctrl{opacity:0;pointer-events:none}
 #drive button{min-width:44px;height:44px;border-radius:22px;background:#15171bdd;border:1px solid color-mix(in srgb,var(--accent) 45%,#15171b);color:#fff;font-weight:800}
 #dtop{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:8px;align-items:center;z-index:2;pointer-events:none}
@@ -52,3 +48,11 @@ body.driving>#dock,body.driving>#home,body.driving>#tip{display:none!important}
  .mapmode.idle #dattr,#drive.idle[data-view=harita] #dattr{bottom:4px}
 }
 @media (max-width:340px){#dtitle{display:none} #dinfo b{font-size:15px}}
+/* the native map is behind the page: the page is see-through there */
+html.nativemap,html.nativemap body{background:transparent!important}
+html.nativemap body::before,html.nativemap body::after{display:none!important}
+html.nativemap #drive{background:transparent}
+#dload{position:absolute;left:0;right:0;top:34%;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:0 20px;z-index:1}
+#dload i{width:34px;height:34px;border-radius:50%;border:4px solid #ffffff22;border-top-color:var(--accent);animation:dspin 1s linear infinite}
+#dload.failed i{display:none} #dload span{font-size:14px;text-shadow:0 1px 6px #000} #drive #dretry{padding:0 20px}
+@keyframes dspin{to{transform:rotate(360deg)}}

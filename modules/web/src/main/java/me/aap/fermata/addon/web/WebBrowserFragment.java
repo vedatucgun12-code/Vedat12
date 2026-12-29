@@ -226,6 +226,12 @@ public class WebBrowserFragment extends MainActivityFragment
 		return (v == null) ? null : v.getUrl();
 	}
 
+	// Vedat: dragging the map down must move it, not reload the page
+	@Override
+	public boolean canScrollUp() {
+		return VedatDrive.onScreen(getWebView()) || super.canScrollUp();
+	}
+
 	@Override
 	public boolean isRootPage() {
 		FermataWebView v = getWebView();
