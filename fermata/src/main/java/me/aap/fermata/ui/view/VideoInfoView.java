@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.support.v4.media.MediaDescriptionCompat;
 import android.support.v4.media.MediaMetadataCompat;
@@ -53,6 +54,11 @@ public class VideoInfoView extends ConstraintLayout
 			title.setTextColor(Color.WHITE);
 			title.setTypeface(Typeface.DEFAULT_BOLD);
 			((TextView) findViewById(R.id.media_item_subtitle)).setTextColor(VedatTheme.accent(a));
+			VedatTheme.paintShape(this, null, VedatTheme.accent(a), 1);
+			if (getBackground().mutate() instanceof GradientDrawable bg) {
+				bg.setColors(new int[]{VedatTheme.shade(VedatTheme.accent(a), 0xF2122150),
+						VedatTheme.shade(VedatTheme.accent(a), 0xE6030712)});
+			}
 			onPlayableChanged(null, a.getCurrentPlayable());
 		});
 	}

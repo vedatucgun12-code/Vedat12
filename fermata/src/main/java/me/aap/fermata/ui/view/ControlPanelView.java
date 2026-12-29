@@ -148,6 +148,13 @@ public class ControlPanelView extends ConstraintLayout
 			bg.setColors(new int[]{0xFF050B1C, VedatTheme.surface(getActivity())});
 			bg.setStroke(Math.round(1.5f * getResources().getDisplayMetrics().density), accent);
 		}
+		for (int id : new int[]{R.id.control_prev, R.id.control_next}) {
+			VedatTheme.paintShape(findViewById(id), VedatTheme.shade(accent, 0xFF122150),
+					VedatTheme.shade(accent, 0xFF2B4C8F), 1);
+		}
+		for (int id : new int[]{R.id.control_rw, R.id.control_play_pause, R.id.control_ff}) {
+			VedatTheme.paintShape(findViewById(id), (accent & 0x00FFFFFF) | 0x40000000, accent, 3);
+		}
 		VedatTheme.setBackgroundTint(findViewById(R.id.control_play_pause), VedatTheme.tint(accent));
 		ControlPanelSeekView seek = findViewById(R.id.seek_bar);
 		seek.setProgressTintList(VedatTheme.tint(accent));

@@ -131,8 +131,11 @@ public class BodyLayout extends SplitLayout
 		View back = findViewById(R.id.vedat_video_back);
 		if (back != null) {
 			back.setVisibility((mode == Mode.VIDEO) ? VISIBLE : GONE);
-			if (mode == Mode.VIDEO)
-				((android.widget.ImageView) back).setColorFilter(VedatTheme.accent(a));
+			if (mode == Mode.VIDEO) {
+				int accent = VedatTheme.accent(a);
+				((android.widget.ImageView) back).setColorFilter(accent);
+				VedatTheme.paintShape(back, VedatTheme.shade(accent, 0xCC0A1430), accent, 2);
+			}
 			back.setOnClickListener(v -> {
 				if (!a.getMediaSessionCallback().resumeInterrupted()) a.getMediaSessionCallback().onPause();
 				setMode(Mode.FRAME);

@@ -45,7 +45,10 @@ public class FermataNavBarView extends NavBarView implements GestureListener {
 	@Override
 	protected void onAttachedToWindow() {
 		super.onAttachedToWindow();
-		post(() -> VedatTheme.paintBar(this, getMainActivity()));
+		post(() -> {
+			VedatTheme.paintBar(this, getMainActivity());
+			VedatTheme.paintWindow(this, getMainActivity());
+		});
 		getViewTreeObserver().addOnPreDrawListener(() -> {
 			for (int i = 0; i < getChildCount(); i++) {
 				if ((getChildAt(i) instanceof NavButtonView b) && (b.getIcon().getAlpha() != 1f)) {
@@ -85,6 +88,9 @@ public class FermataNavBarView extends NavBarView implements GestureListener {
 		boolean side = !isBottom();
 		ImageView icon = b.getIcon();
 		ImageViewCompat.setImageTintList(icon, null);
+		// YouTube keeps its own red
+		icon.setColorFilter(child.getId() == R.id.youtube_fragment ? null :
+				VedatTheme.iconFilter(accent));
 		child.setBackgroundTintList(null);
 
 		if (!side && (child.getId() == R.id.vedat_voice)) {
