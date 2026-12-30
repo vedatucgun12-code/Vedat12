@@ -421,6 +421,8 @@ class VedatDrive implements SensorEventListener, LocationListener {
 
 		if ("1".equals(uri.getQueryParameter("retry"))) d.map.load();
 		d.map.show("1".equals(uri.getQueryParameter("pan")));
+		// the arranged home screen shows the map in a part of the page, the other screens on all of it
+		d.map.setBounds(uri.getQueryParameter("b"), number(uri.getQueryParameter("vw"), 0));
 		d.map.setButtons(uri.getQueryParameter("r"), number(uri.getQueryParameter("vw"), 0));
 		int color = 0xff2f8cff;
 		String c = uri.getQueryParameter("c");

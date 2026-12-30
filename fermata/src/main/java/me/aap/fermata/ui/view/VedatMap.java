@@ -327,6 +327,42 @@ public class VedatMap implements View.OnTouchListener, View.OnAttachStateChangeL
 		}
 	}
 
+	/**
+	 * Where on the page the map is: "left,top,width,height" in CSS pixels of a page that is width wide,
+	 * null for the whole page.
+	 */
+	public void setBounds(String rect, double width) {
+		if (view == null) return;
+		int w = ViewGroup.LayoutParams.MATCH_PARENT;
+		int h = ViewGroup.LayoutParams.MATCH_PARENT;
+		float x = 0;
+		float y = 0;
+		String[] v = (rect == null) ? null : rect.split(",");
+
+		if ((v != null) && (v.length == 4)) {
+			float f = (float) scale(width);
+			try {
+				x = Float.parseFloat(v[0]) * f;
+				y = Float.parseFloat(v[1]) * f;
+				w = Math.max(1, Math.round(Float.parseFloat(v[2]) * f));
+				h = Math.max(1, Math.round(Float.parseFloat(v[3]) * f));
+			} catch (NumberFormatException ignore) {
+				return;
+			}
+		}
+
+		ViewGroup.LayoutParams p = view.getLayoutParams();
+
+		if ((p.width != w) || (p.height != h)) {
+			p.width = w;
+			p.height = h;
+			view.setLayoutParams(p);
+		}
+
+		view.setTranslationX(x);
+		view.setTranslationY(y);
+	}
+
 	private double scale(double width) {
 		return (width > 0) ? page.getWidth() / width : 1;
 	}

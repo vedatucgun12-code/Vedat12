@@ -250,7 +250,7 @@ body.car .eq u{animation-duration:1.4s!important}
 /* narrow screen, e.g. phone with the side menu */
 @media (max-width:340px){.app i{display:none} body{overflow-x:hidden} #dock{padding-left:8px;padding-right:8px} body .ctl{gap:2px!important} body .ctl button.side{width:28px!important;min-width:0!important;padding:0!important} body .ctl button:not(.side){width:36px!important;height:36px!important;min-width:0!important;padding:0!important} body .ctl button.main{width:46px!important;height:46px!important} #listpage,#tabs{max-width:100%;min-width:0} .tiles>*{min-width:0;overflow:hidden} .tiles b{font-size:13px;overflow-wrap:anywhere} .box.demo{flex-wrap:wrap}}
 @media (max-width:340px){.music #np div.ctl{gap:2px!important} .music #np div.ctl button.side{width:28px!important;height:34px!important} .music #np div.ctl button:not(.side){width:40px!important;height:40px!important} .music #np div.ctl button.main{width:52px!important;height:52px!important}}
-</style><link rel="stylesheet" href="drive.css"></head><body>
+</style><link rel="stylesheet" href="drive.css"><link rel="stylesheet" href="lay.css"></head><body>
 
 <div id="home">
 <div id="editbar" class="hide"><p>Kartı sürükle: yer değişir. Köşedeki ⤡ ile büyüt, küçült.</p><div><button id="fit">Ekrana sığdır</button><button id="reset">Sıfırla</button><button id="done">Kaydet</button></div></div>
@@ -309,6 +309,7 @@ body.car .eq u{animation-duration:1.4s!important}
  <h4>GÖRÜNÜM</h4>
  <a class="opt" href="#homestyle"><i>⌂</i><span>Ana sayfa görünümü<small id="stylename"></small></span><em>›</em></a>
  <h4>YERLEŞTİRME</h4>
+ <a class="opt" href="#layout"><i>▦</i><span>Arabadaki ana sayfa<small>Kendi düzenini kur: araç ve telefon ayrı</small></span><em>›</em></a>
  <button class="opt" id="arrange"><i>✥</i><span>Parmakla yerleştir<small>Kartları taşı, büyüt, gizle</small></span><em>›</em></button>
  <h4>ARAÇ</h4>
  <label class="opt"><i>▶</i><span>Araca Bağlanınca Otomatik Başlat<small id="carstartsum">Kapalı</small></span><input type="checkbox" id="carstart"></label>
@@ -367,7 +368,7 @@ body.car .eq u{animation-duration:1.4s!important}
 <div id="tip"></div>
 <audio id="audio"></audio>
 
-<script src="drive.js"></script>
+<script src="drive.js"></script><script src="lay.js"></script>
 <script>
 function $(i){return document.getElementById(i)}
 function all(s){return [].slice.call(document.querySelectorAll(s))}
@@ -722,5 +723,5 @@ function carStart(on){$('carstart').checked=on;$('carstartsum').textContent=on?'
 $('carstart').onchange=function(){carStart(this.checked);send('autostart?on='+(this.checked?1:0))};
 $('wxon').onchange=function(){useWx=this.checked;save('wx',useWx);wxGen++;wAt=0;gps(false);gps(true);wxShow();weather()};
 $('gpson').onchange=function(){useGps=this.checked;save('gps',useGps);if(!useGps)showSpeed(0);gps(false);gps(true);wxShow()};
-gps(true);wxShow();applyStyle();showCal();screen_();apply();driveInit();route();need();touched();
+gps(true);wxShow();applyStyle();showCal();screen_();apply();driveInit();route();layInit();need();touched();
 </script></body></html>

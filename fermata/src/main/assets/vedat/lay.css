@@ -1,0 +1,59 @@
+/* Vedat: the home screen arranged by the user. Colours come from the app's theme variables only. */
+#lay,#layed{position:fixed;inset:0;font-family:sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#lay{z-index:11;overflow:hidden;background:var(--bg)}
+.layhead{position:absolute;left:8px;right:8px;top:0;height:36px;display:flex;align-items:center;justify-content:space-between;z-index:3;font-weight:800;font-size:15px}
+.layhead a{width:34px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--accent);text-decoration:none;font-size:18px}
+.litem{position:absolute;overflow:hidden;border-radius:16px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 0 10px color-mix(in srgb,var(--accent) 16%,transparent)}
+.litem[data-id=map]{z-index:0}.litem:not([data-id=map]){z-index:1}
+.litem canvas{display:block;width:100%;height:100%}
+.litem a{color:inherit;text-decoration:none}
+.litem button{font:inherit;color:#fff;background:none;border:0}
+.lmini{display:flex;align-items:center;gap:10px;height:100%;padding:8px}
+.lmini i{height:100%;max-height:64px;aspect-ratio:1;flex:none;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--accent);background:var(--card);font-size:24px}
+.lmini i img{width:100%;height:100%;object-fit:cover}
+.lmini span{min-width:0}.lmini b,.lmini small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmini small{color:var(--muted)}
+.lkeys{display:flex;align-items:center;justify-content:space-evenly;height:100%}
+.lkeys button{height:min(100%,64px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.lkeys button.main{border:2px solid var(--accent);box-shadow:0 0 12px var(--glow)}
+.lkeys svg{width:45%;height:45%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lkeys svg.fill{fill:currentColor}.lkeys button.on{color:var(--accent)}
+.lcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));grid-auto-rows:minmax(44px,1fr);gap:4px;padding:4px;height:100%;overflow:auto}
+.lcards a{display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:13px}
+.lcards.row1{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(76px,1fr);grid-template-rows:1fr}
+.lqueue{height:100%;overflow:auto;padding:6px}
+.lqueue button{display:block;width:100%;text-align:left;padding:8px;margin-bottom:4px;border-radius:10px;background:var(--card);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.lqueue p{color:var(--muted);text-align:center;font-size:13px;padding-top:12px}
+.lrain{height:100%}.lrain .stage{height:100%;margin:0}
+.lspd{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;line-height:1}
+.lspd b{font-weight:900}.lspd small{color:var(--accent);margin-top:4px}
+.lnote{position:absolute;left:6px;right:6px;bottom:4px;text-align:center;font-size:11px;color:var(--muted);text-shadow:0 1px 3px #000;pointer-events:none}
+.lmap .lnote{top:8px;bottom:auto}
+.lmap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:8px;font-size:13px}
+.lmap a{padding:10px 16px;border-radius:20px;background:var(--accent);color:var(--ink);font-weight:800}
+.lattr{position:absolute;right:6px;bottom:3px;font-size:9px;color:#cdd3df;text-shadow:0 1px 3px #000}
+/* the native map is behind the page: only its own rectangle is see-through */
+html.mymap,html.mymap body{background:transparent!important}
+html.mymap body::before,html.mymap body::after,html.mymap #scene,html.mymap #home{display:none!important}
+html.mymap #lay{background:transparent}
+html.mymap #lay .litem[data-id=map]{background:transparent;box-shadow:0 0 0 4000px var(--bg)}
+/* the editor */
+#layed{z-index:40;background:var(--bg);overflow:auto;padding:10px 10px 16px;display:flex;flex-direction:column;gap:8px;text-align:center}
+#layed h2{font-size:21px}#layed>p{color:var(--muted);font-size:13px}
+#layed button,#layed a{font:inherit;color:#fff;border:1px solid var(--line);background:var(--card2);border-radius:20px;padding:10px 6px;font-weight:800;font-size:13px;text-decoration:none}
+#layed button.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+#layed button.used{border-color:var(--accent);color:var(--accent)}
+#layed button.on.used{color:var(--ink)}
+#layed button:disabled{opacity:.4}
+.ltabs,.ltools,.lfoot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ltabs button,.lfoot button{flex:1}
+.ltools button{min-width:64px}
+.lchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lbox{position:relative;margin:0 auto;flex:none;touch-action:none;overflow:hidden;border-radius:14px;border:2px solid var(--line);background:var(--bg);box-sizing:content-box}
+.lstage{position:absolute;left:0;top:0;transform-origin:0 0;text-align:left}
+.lstage .litem>*{pointer-events:none}
+.lstage .litem.sel{border:3px solid var(--accent);box-shadow:0 0 18px var(--accent)}
+.lstage .litem .ltag{position:absolute;left:4px;top:4px;z-index:2;background:#000b;border-radius:8px;padding:2px 8px;font-size:14px;color:var(--accent);font-weight:800}
+.ldock{position:absolute;left:8px;right:8px;bottom:8px;border-radius:22px;border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.lempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:30px;text-align:center;font-size:24px}
+#laymsg{min-height:18px;color:var(--accent);font-size:13px;font-weight:700}
+body.layout.nodock>#dock{visibility:hidden}

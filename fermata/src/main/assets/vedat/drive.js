@@ -398,6 +398,12 @@ $('dzero').onclick=function(){acc.off=[acc.lat,acc.lon]};
 $('dtrip').onclick=function(){newTrip();prev=null;info()};
 $('dyes').onclick=function(){save('mapok',true);$('dask').classList.add('hide');mapState='';mapSync();touch()};
 $('dno').onclick=function(){$('dask').classList.add('hide');if(mode==='map')location.hash='';else setView('kadran')};
+/* for the arranged home screen (lay.js): the measured values, and the dials drawn into its own canvases */
+window.vedatData=function(){return{kmh:kmh(),h:heading(),lat:fresh()?fix.latitude:undefined,lon:fresh()?fix.longitude:undefined,msg:has?message():''}};
+window.vedatPaint=function(c,kind,w,h){var v=kmh()||0,r=Math.max(20,Math.min(w,h)/2-4),k=kind==='dial'?(MAPPED[view]?'kadran':view):kind;
+ if(k==='g')gmeter(c,w/2,h/2,r);
+ else if(k==='kadran')speedo(c,w/2,h/2,r,v,true);
+ else draw(c,k,w,h,{x:w/2,y:k==='motor'?Math.min(h/2,r+4):h/2,r:k==='ruzgar'?Math.min(h*.6,w/3):r*.75,t:4,b:4,land:w>h},v)};
 /* the buttons of the home screen's player do the work */
 all('#dplay [data-d]').forEach(function(b){b.onclick=function(){var t=document.querySelector('#dock [data-cmd="'+b.dataset.d+'"]');if(t)t.click()}});
 setInterval(function(){if(!mode||document.hidden)return;
