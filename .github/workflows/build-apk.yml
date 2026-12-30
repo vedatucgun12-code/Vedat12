@@ -125,6 +125,27 @@ jobs:
           ./gradlew fermata:packageAutoReleaseUniversalApk -PABI=armeabi-v7a "${ARGS[@]}"
           mv $out/*.apk dist/arm/
 
+      # Vedat: test builds (not main) get a file name of their own, and their details go to the log
+      - name: Name and describe the test APKs
+        if: github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          code=$(grep -Po '(?<=appVersionCode = ")[0-9]+' gradle/libs.versions.toml)
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for abi in arm64 arm; do
+            apk="dist/$abi/vedat-test-2.0.3-$code-$(git rev-parse --short HEAD)-$abi.apk"
+            mv dist/$abi/*.apk "$apk"
+            echo "APKINFO file $(basename "$apk")"
+            echo "APKINFO size $(stat -c %s "$apk")"
+            echo "APKINFO sha256 $(sha256sum "$apk" | cut -d' ' -f1)"
+            "$tools/aapt" dump badging "$apk" | grep -E "^(package:|sdkVersion|minSdkVersion|targetSdkVersion|native-code)" | sed 's/^/APKINFO /'
+            "$tools/apksigner" verify --print-certs "$apk" | grep -E "certificate SHA-256" | sed 's/^/APKINFO new /'
+          done
+          # the same signature as the released APK means it installs over the app as an update
+          gh release download vedat-21-1 -R "$GITHUB_REPOSITORY" -p vedat-arm64.apk -O /tmp/released.apk
+          "$tools/apksigner" verify --print-certs /tmp/released.apk | grep -E "certificate SHA-256" | sed 's/^/APKINFO released /'
+
       - name: Upload arm64 APK
         uses: actions/upload-artifact@v4
         with:
