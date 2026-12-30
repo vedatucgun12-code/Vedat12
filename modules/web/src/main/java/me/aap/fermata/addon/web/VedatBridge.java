@@ -32,6 +32,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import me.aap.fermata.ui.view.VedatOffline;
 import me.aap.fermata.media.lib.M3uTrackItem;
 import me.aap.fermata.media.lib.MediaLib.BrowsableItem;
 import me.aap.fermata.media.engine.MediaEngine;
@@ -118,6 +119,11 @@ class VedatBridge {
 			}
 			case "drive" -> VedatDrive.run(view, a, "1".equals(uri.getQueryParameter("on")) && view.isShown());
 			case "net" -> VedatDrive.request(view, uri);
+			case "off" -> VedatOffline.handle(view.getContext(), uri, js -> {
+				// only our own page may receive the list
+				String url = view.getUrl();
+				if ((url != null) && url.startsWith(WebBrowserAddon.HOME_URL)) view.evaluateJavascript(js, null);
+			});
 			case "map" -> VedatDrive.map(view, uri);
 			case "cam" -> VedatDrive.camera(view, uri);
 			case "seek" -> cb.onSeekTo(number(uri.getQueryParameter("p"), 0));

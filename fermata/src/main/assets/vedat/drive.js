@@ -33,7 +33,9 @@ var acc={lon:0,lat:0,seen:0,off:[0,0]},grav=null;
 
 function meters(a,b){var r=Math.PI/180,x=(b[0]-a[0])*r*Math.cos((a[1]+b[1])*r/2),y=(b[1]-a[1])*r;return Math.sqrt(x*x+y*y)*6371000}
 function fresh(){return fix&&Date.now()-fixTime<15000}
-function kmh(){return fresh()&&speed!==null?speed:null}
+/* rawKmh: what GPS measured, for the app's own decisions; kmh: what is shown, corrected like the car's gauge */
+function rawKmh(){return fresh()&&speed!==null?speed:null}
+function kmh(){var v=rawKmh();return v===null?null:calibrated(v)}
 function heading(){if(fresh()&&gpsHead!==null&&speed>7)return gpsHead;if(compass!==null&&Date.now()-compassTime<3000)return compass;return fresh()?gpsHead:null}
 
 window.vedatFix=function(o){
@@ -91,7 +93,7 @@ function altitude(){return fresh()&&fix.altitude!==null&&fix.altitude!==undefine
 function num(v){return v===null?'--':v}
 function message(){
  if(!has)return Date.now()-since<5000?'GPS aranıyor…':'Telefonun GPS ve sensör verisi alınamıyor';
- if(mapWanted()&&!navigator.onLine)return'İnternet yok · haritanın yeni bölgeleri, arama ve rota çalışmaz';
+ /* without internet the message must not hide what GPS says, so it is only the last one */
  if(has.loc==='perm')return'Konum izni yok · telefonda Ayarlar, Uygulamalar, Vedat, İzinler, Konum (tam konum)';
  if(has.loc==='coarse')return'Kesin konum kapalı · telefonda Ayarlar, Uygulamalar, Vedat, İzinler, Konum: “Kesin konum”u açın';
  if(has.loc==='none')return'GPS kullanılamıyor: bu cihazda GPS yok';
@@ -100,6 +102,7 @@ function message(){
  if(!fix||!fixTime)return'GPS aranıyor…'+sats;
  if(!fresh())return'GPS sinyali kayboldu · GPS aranıyor…'+sats;
  if(fix.net)return'GPS aranıyor…'+sats+' · gösterilen konum yaklaşık, hız ölçülemiyor'+(Date.now()-since>30000?' · açık havada deneyin':'');
+ if(mapWanted()&&!navigator.onLine)return window.vedatCover?'İnternet yok · indirilen harita gösteriliyor (arama ve rota çalışmaz)':'İnternet yok · bu bölge indirilmemiş (Ayarlar, Çevrimdışı Haritalarım)';
  return''}
 var lastInfo='';
 function info(){
@@ -151,7 +154,7 @@ function padding(){
  return[0,H*.3,0,0]}
 function camera(){
  if(!mapShown()||!fix)return;
- var h=heading(),v=kmh()||0;
+ var h=heading(),v=rawKmh()||0;
  send('cam?lat='+fix.latitude+'&lon='+fix.longitude+(h===null?'':'&h='+Math.round(h))+'&z='+(v>90?15:v>50?15.8:16.6)+
   '&t='+(view==='ufuk'&&mode==='dials'?60:55)+'&p='+padding().map(Math.round).join(',')+'&vw='+W+'&f='+(follow?1:0))}
 function onPosition(here){guide(here);camera()}
@@ -187,7 +190,7 @@ function findRoute(fit){
   if(gen!==routeGen)return;
   if(o.code!=='Ok'||!o.routes.length){route=null;routeNote='Bu iki nokta arasında yol bulunamadı';mapSync();turnInfo();return}
   setRoute(o.routes[0],o.netId);
-  if(fit&&(start||!(kmh()>5))){follow=false;$('dfollow').classList.remove('hide');fitAsked=route.id;fitId++;mapSync()}
+  if(fit&&(start||!(rawKmh()>5))){follow=false;$('dfollow').classList.remove('hide');fitAsked=route.id;fitId++;mapSync()}
  }).catch(function(){if(gen===routeGen){routeNote='Rota alınamadı · internet bağlantısını kontrol edin';turnInfo()}})}
 function setRoute(r,id){
  var line=r.geometry.coordinates,along=[0];
@@ -280,7 +283,7 @@ function draw(c,v,W,H,m,speedNow){
  else if(v==='kadran')speedo(c,x,y,r,speedNow,true);
  else if(v==='motor'){var land=m.land,sr=land?Math.min(r,W*.19):Math.min(r*.62,W*.3),sx=land?W*.31:x,sy=land?y:m.t+sr+6,f=gforce();
    speedo(c,sx,sy,sr,speedNow,true);
-   var cells=[['Ortalama',trip.moving>5?Math.round(trip.dist/trip.moving*3.6)+' km/s':'--'],['En yüksek',trip.max?trip.max+' km/s':'--'],['G kuvveti',f?f.v.toFixed(2).replace('.',',')+' G':has&&!has.acc?'yok':'--'],['Rakım',altitude()]];
+   var cells=[['Ortalama',trip.moving>5?calibrated(Math.round(trip.dist/trip.moving*3.6))+' km/s':'--'],['En yüksek',trip.max?calibrated(trip.max)+' km/s':'--'],['G kuvveti',f?f.v.toFixed(2).replace('.',',')+' G':has&&!has.acc?'yok':'--'],['Rakım',altitude()]];
    var gx=land?W*.52:16,gw=land?W*.46:W-32,gy=land?m.t+4:sy+sr+10,ch=Math.max(34,Math.min(64,((H-m.b-gy)-30)/2-8));
    cells.forEach(function(cl,i){var cx=gx+(i%2)*(gw/2)+gw/4,cy=gy+Math.floor(i/2)*(ch+8)+ch/2;c.fillStyle=rgba(accent,.12);c.fillRect(cx-gw/4+4,cy-ch/2,gw/2-8,ch);
      text(c,cl[0],cx,cy-ch*.22,Math.min(13,ch*.26),'#9aa3b5',600);text(c,cl[1],cx,cy+ch*.18,Math.min(22,ch*.38))});
@@ -387,7 +390,7 @@ $('dgrid').onclick=function(){picker();show()};
 $('dpclose').onclick=function(){if(chosen){$('dpick').classList.add('hide');show()}else location.hash=''};
 $('dwhere').onclick=function(){
  /* no typing on the car screen while driving */
- var moving=document.body.classList.contains('car')&&kmh()>8;
+ var moving=document.body.classList.contains('car')&&rawKmh()>8;
  $('dfrom').disabled=$('dto').disabled=moving;$('dres').textContent='';
  $('dshint').textContent=moving?'Güvenlik için araç dururken arayın':'En az 3 harf yazın. Haritaya uzun basarak da varış seçebilirsiniz.';
  $('dsearch').classList.remove('hide')};
@@ -399,7 +402,7 @@ $('dtrip').onclick=function(){newTrip();prev=null;info()};
 $('dyes').onclick=function(){save('mapok',true);$('dask').classList.add('hide');mapState='';mapSync();touch()};
 $('dno').onclick=function(){$('dask').classList.add('hide');if(mode==='map')location.hash='';else setView('kadran')};
 /* for the arranged home screen (lay.js): the measured values, and the dials drawn into its own canvases */
-window.vedatData=function(){return{kmh:kmh(),h:heading(),lat:fresh()?fix.latitude:undefined,lon:fresh()?fix.longitude:undefined,msg:has?message():''}};
+window.vedatData=function(){return{kmh:kmh(),raw:rawKmh(),h:heading(),lat:fresh()?fix.latitude:undefined,lon:fresh()?fix.longitude:undefined,msg:has?message():''}};
 window.vedatPaint=function(c,kind,w,h){var v=kmh()||0,r=Math.max(20,Math.min(w,h)/2-4),k=kind==='dial'?(MAPPED[view]?'kadran':view):kind;
  if(k==='g')gmeter(c,w/2,h/2,r);
  else if(k==='kadran')speedo(c,w/2,h/2,r,v,true);

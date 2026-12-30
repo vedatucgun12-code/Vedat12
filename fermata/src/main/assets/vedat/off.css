@@ -1,0 +1,16 @@
+/* Vedat: "Çevrimdışı Haritalarım". Colours come from the app's theme variables only. */
+#offm{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--bg);color:#fff;font-family:sans-serif;padding:10px 10px 30px}
+#offm h2{font-size:21px;margin:4px 0}#offm h4{margin:16px 4px 8px}
+#offm p{color:var(--muted);font-size:13px;margin:6px 4px}
+#offm button,#offm input{font:inherit;color:#fff;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:10px 12px}
+#offm button{font-weight:800;font-size:13px}
+#offm button.go{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+#offm input{width:100%;margin-bottom:8px}
+.offbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:8px}
+.offbox b{display:block}.offbox small{display:block;color:var(--muted);margin:2px 0 6px}
+.offbox .acts{display:flex;gap:6px;flex-wrap:wrap}
+.offbar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 8px}.offbar i{display:block;height:100%;background:var(--accent)}
+.offgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.offgrid button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:10px 4px!important}
+#offm .offgrid button.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+#offmsg{color:var(--accent);font-weight:700;font-size:13px;margin:8px 4px;min-height:18px}

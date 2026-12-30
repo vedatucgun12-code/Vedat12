@@ -25,6 +25,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -54,6 +55,7 @@ import org.maplibre.android.style.sources.GeoJsonSource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 import me.aap.utils.log.Log;
@@ -80,6 +82,9 @@ public class VedatMap implements View.OnTouchListener, View.OnAttachStateChangeL
 	private boolean pan;
 	private boolean gesture;
 	private boolean unsupported;
+	/** The downloaded map's style that is shown while there is no internet, null for the online one. */
+	private String offline;
+	private long differsSince;
 	private String route;
 	private int color = 0xff2f8cff;
 	private double lat = Double.NaN;
@@ -130,6 +135,7 @@ public class VedatMap implements View.OnTouchListener, View.OnAttachStateChangeL
 
 		view.setVisibility(View.VISIBLE);
 		page.setBackgroundColor(Color.TRANSPARENT);
+		chooseStyle();
 		// the page may have been loaded again and not know the state
 		if (style != null) state("ready");
 	}
@@ -174,7 +180,11 @@ public class VedatMap implements View.OnTouchListener, View.OnAttachStateChangeL
 		if (map == null) return;
 		style = null;
 		state("loading");
-		map.setStyle(new Style.Builder().fromUri(STYLE), s -> {
+		offline = wantedStyle();
+		String json = (offline == null) ? null : VedatOffline.read(offline);
+		Style.Builder builder = (json == null) ? new Style.Builder().fromUri(STYLE) :
+				new Style.Builder().fromJson(json);
+		map.setStyle(builder, s -> {
 			style = s;
 			darken(s);
 			add(s);
@@ -182,6 +192,40 @@ public class VedatMap implements View.OnTouchListener, View.OnAttachStateChangeL
 			drawRoute();
 			state("ready");
 		});
+	}
+
+	/** The downloaded area to draw from: only without internet, the one around the car if there is one. */
+	private String wantedStyle() {
+		Context ctx = page.getContext();
+		return VedatOffline.isOnline(ctx) ? null : VedatOffline.styleAt(ctx, lat, lon);
+	}
+
+	/** Changes between the online map and the downloaded one, and tells the page what is covered. */
+	private void chooseStyle() {
+		Context ctx = page.getContext();
+		boolean online = VedatOffline.isOnline(ctx);
+		events.accept("window.vedatCover=" + (!online && VedatOffline.covers(ctx, lat, lon)));
+		if (map == null) return;
+
+		String wanted = wantedStyle();
+
+		if (Objects.equals(offline, wanted) || sameStyle(offline, wanted)) {
+			// another area with the same map: nothing to load again
+			offline = wanted;
+			differsSince = 0;
+		} else if (differsSince == 0) {
+			differsSince = SystemClock.elapsedRealtime();
+		} else if (SystemClock.elapsedRealtime() - differsSince > 4000) {
+			// not for a short loss of the connection, the map would blink
+			differsSince = 0;
+			load();
+		}
+	}
+
+	private static boolean sameStyle(String a, String b) {
+		if ((a == null) || (b == null)) return false;
+		String text = VedatOffline.read(a);
+		return (text != null) && text.equals(VedatOffline.read(b));
 	}
 
 	/** Darker than the ready made style: near black ground, grey roads, readable names. */

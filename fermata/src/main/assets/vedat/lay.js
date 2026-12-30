@@ -141,7 +141,7 @@ function sensors(on){
  else if(gps){gps=false;if(!on&&!window.driving)send('drive?on=0')}}
 function tick(){
  if(document.hidden)return;
- if(car()&&known){save('caralive',[Date.now(),window.vedatData?vedatData().kmh:null]);
+ if(car()&&known){save('caralive',[Date.now(),window.vedatData?vedatData().raw:null]);
   if(!location.hash&&innerWidth>innerHeight)save('carsize',[innerWidth,innerHeight])}
  place();editorTick();
  var need=!!ed;
@@ -182,7 +182,7 @@ function open(dev){
  ed.draft=d?JSON.parse(JSON.stringify(d)):starter(dev,size);
  say(d?'Kayıtlı düzeniniz':'Örnek düzen: "Bitti" demeden hiçbir şey değişmez');draw()}
 function say(t){if($('laymsg'))$('laymsg').textContent=t}
-function moving(){var c=load('caralive',null),v=c&&Date.now()-c[0]<4000?c[1]:window.vedatData?vedatData().kmh:null;return v>5}
+function moving(){var c=load('caralive',null),v=c&&Date.now()-c[0]<4000?c[1]:window.vedatData?vedatData().raw:null;return v>5}
 function add(id){
  var d=ed.draft;
  if(!d.items[id]){var s=spot(d,edArea(),id);

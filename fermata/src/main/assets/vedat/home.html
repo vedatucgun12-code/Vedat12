@@ -250,7 +250,7 @@ body.car .eq u{animation-duration:1.4s!important}
 /* narrow screen, e.g. phone with the side menu */
 @media (max-width:340px){.app i{display:none} body{overflow-x:hidden} #dock{padding-left:8px;padding-right:8px} body .ctl{gap:2px!important} body .ctl button.side{width:28px!important;min-width:0!important;padding:0!important} body .ctl button:not(.side){width:36px!important;height:36px!important;min-width:0!important;padding:0!important} body .ctl button.main{width:46px!important;height:46px!important} #listpage,#tabs{max-width:100%;min-width:0} .tiles>*{min-width:0;overflow:hidden} .tiles b{font-size:13px;overflow-wrap:anywhere} .box.demo{flex-wrap:wrap}}
 @media (max-width:340px){.music #np div.ctl{gap:2px!important} .music #np div.ctl button.side{width:28px!important;height:34px!important} .music #np div.ctl button:not(.side){width:40px!important;height:40px!important} .music #np div.ctl button.main{width:52px!important;height:52px!important}}
-</style><link rel="stylesheet" href="drive.css"><link rel="stylesheet" href="lay.css"></head><body>
+</style><link rel="stylesheet" href="drive.css"><link rel="stylesheet" href="lay.css"><link rel="stylesheet" href="off.css"></head><body>
 
 <div id="home">
 <div id="editbar" class="hide"><p>Kartı sürükle: yer değişir. Köşedeki ⤡ ile büyüt, küçült.</p><div><button id="fit">Ekrana sığdır</button><button id="reset">Sıfırla</button><button id="done">Kaydet</button></div></div>
@@ -309,6 +309,7 @@ body.car .eq u{animation-duration:1.4s!important}
  <h4>GÖRÜNÜM</h4>
  <a class="opt" href="#homestyle"><i>⌂</i><span>Ana sayfa görünümü<small id="stylename"></small></span><em>›</em></a>
  <h4>YERLEŞTİRME</h4>
+ <a class="opt" href="#offline"><i>⬇</i><span>Çevrimdışı Haritalarım<small>İl ve ilçe haritasını indir, internetsiz kullan</small></span><em>›</em></a>
  <a class="opt" href="#layout"><i>▦</i><span>Arabadaki ana sayfa<small>Kendi düzenini kur: araç ve telefon ayrı</small></span><em>›</em></a>
  <button class="opt" id="arrange"><i>✥</i><span>Parmakla yerleştir<small>Kartları taşı, büyüt, gizle</small></span><em>›</em></button>
  <h4>ARAÇ</h4>
@@ -368,7 +369,7 @@ body.car .eq u{animation-duration:1.4s!important}
 <div id="tip"></div>
 <audio id="audio"></audio>
 
-<script src="drive.js"></script><script src="lay.js"></script>
+<script src="drive.js"></script><script src="lay.js"></script><script src="off.js"></script>
 <script>
 function $(i){return document.getElementById(i)}
 function all(s){return [].slice.call(document.querySelectorAll(s))}
@@ -383,7 +384,9 @@ function tick(){var d=new Date();
 tick();setInterval(tick,10000);
 
 var cal=load('cal',0),raw=0;
-function showSpeed(v){raw=v;var x=v>0?Math.max(0,v+cal):0;$('kmh').textContent=x;
+/* the one correction of the GPS speed to the car's own gauge: every speed that is shown goes through it */
+function calibrated(v){return v>0?Math.max(0,v+cal):0}
+function showSpeed(v){raw=v;var x=calibrated(v);$('kmh').textContent=x;
  all('.spd').forEach(function(e){e.textContent=x});
  all('.arc').forEach(function(a){a.style.strokeDasharray=Math.min(1,x/180)*212+' 400'});
  document.documentElement.style.setProperty('--wind',Math.max(.8,4-x/35)+'s');
@@ -632,7 +635,7 @@ $('bgt').oninput=function(){tintv=+this.value;paintTint()};$('bgt').onchange=fun
 $('defcolor').onclick=function(){tintv=null;save('tint',null);keep(DEF,true)};
 paint(accent,true);
 /* the car and the phone share these settings: pick up changes made on the other */
-function reread(){var c=load('accent',DEF),t=load('tint',null);if(c!==accent||t!==tintv){tintv=t;paint(c,true)}var n=load('scr',null);if(n&&JSON.stringify(n)!==JSON.stringify(SCR)){SCR=n;screen_()}}
+function reread(){var k=load('cal',0);if(k!==cal){cal=k;showCal()}var c=load('accent',DEF),t=load('tint',null);if(c!==accent||t!==tintv){tintv=t;paint(c,true)}var n=load('scr',null);if(n&&JSON.stringify(n)!==JSON.stringify(SCR)){SCR=n;screen_()}}
 setInterval(reread,2000);
 $('arrange').onclick=function(){location.hash='';setTimeout(function(){setEdit(true)},50)};
 
@@ -723,5 +726,5 @@ function carStart(on){$('carstart').checked=on;$('carstartsum').textContent=on?'
 $('carstart').onchange=function(){carStart(this.checked);send('autostart?on='+(this.checked?1:0))};
 $('wxon').onchange=function(){useWx=this.checked;save('wx',useWx);wxGen++;wAt=0;gps(false);gps(true);wxShow();weather()};
 $('gpson').onchange=function(){useGps=this.checked;save('gps',useGps);if(!useGps)showSpeed(0);gps(false);gps(true);wxShow()};
-gps(true);wxShow();applyStyle();showCal();screen_();apply();driveInit();route();layInit();need();touched();
+gps(true);wxShow();applyStyle();showCal();screen_();apply();driveInit();route();layInit();offInit();need();touched();
 </script></body></html>
