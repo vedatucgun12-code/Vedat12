@@ -274,7 +274,7 @@ public class VedatDeviceTest {
 	// --- helpers ---
 
 	private void start() throws Exception {
-		MapLibre.getInstance(ctx);
+		in.runOnMainSync(() -> MapLibre.getInstance(ctx));
 		Intent i = new Intent(ctx, HarnessActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 		activity = (HarnessActivity) in.startActivitySync(i);
 		sleep(6000);
