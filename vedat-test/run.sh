@@ -15,7 +15,7 @@ phase() {
 	adb shell am instrument -w -e class $T#$1 $P.test/androidx.test.runner.AndroidJUnitRunner | tee $1.txt
 	adb logcat -d -s VEDATTEST:I | sed 's/^.*VEDATTEST: //'
 	echo "--- app errors"
-	adb logcat -d -s VEDATAPP:E AndroidRuntime:E Mbgl:E | tail -40
+	adb logcat -d -s VEDATAPP:E AndroidRuntime:E Mbgl:W 'Mbgl-HttpRequest:S' | tail -40
 	adb logcat -c
 }
 phase phase1

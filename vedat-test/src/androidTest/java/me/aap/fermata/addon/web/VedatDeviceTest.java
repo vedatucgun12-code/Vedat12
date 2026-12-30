@@ -51,6 +51,8 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 @RunWith(AndroidJUnit4.class)
 public class VedatDeviceTest {
+	private static final double TOWN_LAT = 37.9497;
+	private static final double TOWN_LON = 42.0125;
 	private final Instrumentation in = InstrumentationRegistry.getInstrumentation();
 	private final Context ctx = in.getTargetContext();
 	private final List<String> failed = new ArrayList<>();
@@ -109,7 +111,7 @@ public class VedatDeviceTest {
 			if (!r.isEmpty()) {
 				OfflineRegionStatus s = status(r.get(0));
 				if (s.isComplete()) break;
-				if (s.getCompletedResourceCount() >= 3 && click("#offlist", "Duraklat")) {
+				if (s.getCompletedResourceCount() >= 70 && click("#offlist", "Duraklat")) {
 					paused = true;
 					break;
 				}
@@ -159,10 +161,15 @@ public class VedatDeviceTest {
 
 		// only the downloaded region may serve phase 2, not what the map viewing remembered
 		final double[] b = box(regions().get(0));
-		lat = (b[1] + b[3]) / 2;
-		lon = (b[0] + b[2]) / 2;
+		check("Tillo ilce merkezi indirilen alanin icinde", b[0] < TOWN_LON && TOWN_LON < b[2] &&
+				b[1] < TOWN_LAT && TOWN_LAT < b[3], java.util.Arrays.toString(b));
+		lat = TOWN_LAT;
+		lon = TOWN_LON;
 		startGps();
 		drive("online");
+		int[] o = rendered();
+		check("cevrimici: yollar ciziliyor", o[0] > 0, "yol parcasi=" + o[0] + " isim=" + o[1] + " " + names);
+		check("cevrimici: konum oku ciziliyor", o[2] > 0, o[2]);
 		save(snapshot(), "online.png");
 		image("harita-online", snapshot());
 		clearAmbient();
@@ -181,8 +188,8 @@ public class VedatDeviceTest {
 		check("uygulama yeniden acilinca kayit duruyor", regions().size() == 1 && complete() &&
 				text("#offlist").contains("İndirildi"), text("#offlist"));
 		double[] b = box(regions().get(0));
-		lat = (b[1] + b[3]) / 2;
-		lon = (b[0] + b[2]) / 2;
+		lat = TOWN_LAT;
+		lon = TOWN_LON;
 		startGps();
 		drive("offline");
 		Object vm = vedatMap();
@@ -191,6 +198,7 @@ public class VedatDeviceTest {
 		int[] n = rendered();
 		check("internetsiz: yollar ciziliyor", n[0] > 0, "yol parcasi=" + n[0]);
 		check("internetsiz: yol/sokak isimleri ciziliyor", n[1] > 0, "isim=" + n[1] + " ornek=" + names);
+		check("internetsiz: konum oku ciziliyor", n[2] > 0, n[2]);
 		Bitmap now = snapshot();
 		image("harita-internetsiz", now);
 		Bitmap before = BitmapFactory.decodeFile(new File(ctx.getFilesDir(), "online.png").getPath());
@@ -209,8 +217,8 @@ public class VedatDeviceTest {
 		lon = 32.85;
 		sleep(8000);
 		check("indirilmemis bolgede kullaniciya bilgi", text("#dmsg").contains("indirilmemiş"), text("#dmsg"));
-		lat = (b[1] + b[3]) / 2;
-		lon = (b[0] + b[2]) / 2;
+		lat = TOWN_LAT;
+		lon = TOWN_LON;
 
 		// the network comes back
 		shell("cmd connectivity airplane-mode disable");
@@ -230,6 +238,7 @@ public class VedatDeviceTest {
 		String[] left = new File(ctx.getFilesDir(), "vedat-offline").list((dir, f) -> f.endsWith(".style"));
 		check("silme: bolge ve dosyalari gider", regions().isEmpty() && left != null && left.length == 0,
 				regions().size());
+		gps = false;
 		finish();
 	}
 
@@ -282,7 +291,7 @@ public class VedatDeviceTest {
 
 	private void finish() throws Exception {
 		if (gps) {
-			cockpit("son");
+			cockpit("cevrimici");
 			gps = false;
 		}
 		js("location.hash='';0", null);
@@ -476,7 +485,7 @@ public class VedatDeviceTest {
 	/** How many roads and road names the map really draws. */
 	private int[] rendered() throws Exception {
 		MapLibreMap map = (MapLibreMap) field(vedatMap(), "map");
-		int[] n = {0, 0};
+		int[] n = {0, 0, 0};
 		in.runOnMainSync(() -> {
 			Style style = map.getStyle();
 			List<String> roads = new ArrayList<>();
@@ -488,6 +497,7 @@ public class VedatDeviceTest {
 			}
 			RectF all = new RectF(0, 0, activity.web.getWidth(), activity.web.getHeight());
 			n[0] = map.queryRenderedFeatures(all, roads.toArray(new String[0])).size();
+			n[2] = map.queryRenderedFeatures(all, "vedat-me").size();
 			var found = map.queryRenderedFeatures(all, labels.toArray(new String[0]));
 			n[1] = found.size();
 			StringBuilder b = new StringBuilder();
