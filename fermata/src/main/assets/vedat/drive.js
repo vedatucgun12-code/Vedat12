@@ -50,9 +50,13 @@ window.vedatFix=function(o){
    prev={p:here,t:now}}
   if(speed>trip.max&&c.accuracy<30)trip.max=speed;
   save('trip',trip)}
+ if(!c.net)since=now;
  fix=c;fixTime=now;
  if(mode){onPosition(here);info()}};
 window.vedatStatus=function(o){has=o};
+/* a new search: nothing measured before counts as the present position or speed */
+var since=Date.now();
+function searching(){since=Date.now();fixTime=0;speed=null;prev=null}
 window.vedatSensor=function(o){
  if(o.h!==undefined){compass=o.h;compassTime=Date.now()}
  if(o.a&&o.g)motion(o.a,o.g)};
@@ -86,14 +90,16 @@ function duration(){if(!trip.start)return'0 dk';var m=Math.floor((Date.now()-tri
 function altitude(){return fresh()&&fix.altitude!==null&&fix.altitude!==undefined?Math.round(fix.altitude)+' m':'--'}
 function num(v){return v===null?'--':v}
 function message(){
- if(!has)return'Telefonun GPS ve sensör verisi alınamıyor';
+ if(!has)return Date.now()-since<5000?'GPS aranıyor…':'Telefonun GPS ve sensör verisi alınamıyor';
  if(mapWanted()&&!navigator.onLine)return'İnternet yok · haritanın yeni bölgeleri, arama ve rota çalışmaz';
  if(has.loc==='perm')return'Konum izni yok · telefonda Ayarlar, Uygulamalar, Vedat, İzinler, Konum (tam konum)';
+ if(has.loc==='coarse')return'Kesin konum kapalı · telefonda Ayarlar, Uygulamalar, Vedat, İzinler, Konum: “Kesin konum”u açın';
  if(has.loc==='none')return'GPS kullanılamıyor: bu cihazda GPS yok';
  if(has.loc==='off'&&!fresh())return'GPS verisi yok · telefonun konumunu açın';
- if(!fix)return'GPS konumu bekleniyor…';
- if(!fresh())return'GPS sinyali kayboldu';
- if(fix.net)return'GPS sinyali yok · yaklaşık konum gösteriliyor, hız ölçülemiyor';
+ var sats=has.seen===undefined?'':' (uydu '+has.used+'/'+has.seen+')';
+ if(!fix||!fixTime)return'GPS aranıyor…'+sats;
+ if(!fresh())return'GPS sinyali kayboldu · GPS aranıyor…'+sats;
+ if(fix.net)return'GPS aranıyor…'+sats+' · gösterilen konum yaklaşık, hız ölçülemiyor'+(Date.now()-since>30000?' · açık havada deneyin':'');
  return''}
 var lastInfo='';
 function info(){
@@ -329,7 +335,7 @@ window.driveRoute=function(h){
  var was=mode;mode=m;window.driving=!!m;
  root.classList.toggle('hide',!m);document.body.classList.toggle('driving',!!m);
  $('dpick').classList.add('hide');$('dsearch').classList.add('hide');
- if(m){if(!was){has=null;mapState='';send('drive?on=1')}follow=true;$('dfollow').classList.add('hide');show();run()}
+ if(m){if(!was){has=null;searching();mapState='';send('drive?on=1')}follow=true;$('dfollow').classList.add('hide');show();run()}
  else{clearTimeout(idleTimer);send('map?s=0');send('drive?on=0');$('dask').classList.add('hide');mapState='';loading()}
  touched()};
 /* sideways swipe: the next dial */

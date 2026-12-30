@@ -9,9 +9,11 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.location.GnssStatus;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.location.LocationRequest;
 import android.location.altitude.AltitudeConverter;
 import android.net.Uri;
 import android.os.Build;
@@ -19,6 +21,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.view.View;
 import android.webkit.WebView;
 
 import androidx.annotation.NonNull;
@@ -80,6 +83,8 @@ class VedatDrive implements SensorEventListener, LocationListener {
 	private long beat;
 	private long motionSent;
 	private long lastGps;
+	private int satsSeen = -1;
+	private int satsUsed;
 	private float heading = Float.NaN;
 	private float declination;
 	private double geoid = Double.NaN;
@@ -99,6 +104,19 @@ class VedatDrive implements SensorEventListener, LocationListener {
 		}
 	};
 
+	// how many satellites the GPS receiver hears, shown while it is searching
+	private final GnssStatus.Callback satellites = new GnssStatus.Callback() {
+		@Override
+		public void onSatelliteStatusChanged(@NonNull GnssStatus s) {
+			int used = 0;
+			for (int i = 0; i < s.getSatelliteCount(); i++) {
+				if (s.usedInFix(i)) used++;
+			}
+			satsSeen = s.getSatelliteCount();
+			satsUsed = used;
+		}
+	};
+
 	private VedatDrive(WebView view) {
 		this.view = view;
 		ctx = view.getContext().getApplicationContext();
@@ -115,7 +133,8 @@ class VedatDrive implements SensorEventListener, LocationListener {
 
 	/** Called every second by the page while the map or the dials are on screen. */
 	static void run(WebView view, MainActivityDelegate a, boolean on) {
-		if (!on) {
+		// a phone app in the background must not keep the GPS on
+		if (!on || (!a.isCarActivityNotMirror() && (view.getWindowVisibility() != View.VISIBLE))) {
 			if (current != null) current.stop();
 			return;
 		}
@@ -167,10 +186,29 @@ class VedatDrive implements SensorEventListener, LocationListener {
 
 		try {
 			boolean any = false;
+			boolean fused = false;
 
-			for (String p : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
-				if (!locations.getAllProviders().contains(p)) continue;
-				locations.requestLocationUpdates(p, 1000L, 0f, this, Looper.getMainLooper());
+			// the position that other map apps use: satellites, Wi-Fi, cells and motion together
+			if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) &&
+					locations.getAllProviders().contains(LocationManager.FUSED_PROVIDER)) {
+				LocationRequest r = new LocationRequest.Builder(1000L)
+						.setQuality(LocationRequest.QUALITY_HIGH_ACCURACY).build();
+				locations.requestLocationUpdates(LocationManager.FUSED_PROVIDER, r, ctx.getMainExecutor(),
+						this);
+				any = fused = true;
+			}
+
+			if (locations.getAllProviders().contains(LocationManager.GPS_PROVIDER)) {
+				// the only source of the speed
+				locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, this,
+						Looper.getMainLooper());
+				locations.registerGnssStatusCallback(satellites, handler);
+				any = true;
+			}
+
+			if (!fused && locations.getAllProviders().contains(LocationManager.NETWORK_PROVIDER)) {
+				locations.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1000L, 0f, this,
+						Looper.getMainLooper());
 				any = true;
 			}
 
@@ -187,7 +225,12 @@ class VedatDrive implements SensorEventListener, LocationListener {
 		view.setKeepScreenOn(false);
 		if (map != null) map.hide();
 		if (sensors != null) sensors.unregisterListener(this);
-		if (located) locations.removeUpdates(this);
+		if (located) {
+			locations.removeUpdates(this);
+			locations.unregisterGnssStatusCallback(satellites);
+		}
+		lastGps = 0;
+		satsSeen = -1;
 		located = linearSeen = gravitySeen = false;
 		heading = Float.NaN;
 		baro = baroOffset = Double.NaN;
@@ -196,14 +239,16 @@ class VedatDrive implements SensorEventListener, LocationListener {
 	private void sendStatus() {
 		try {
 			String loc = "ok";
-			if (!granted(Manifest.permission.ACCESS_FINE_LOCATION)) loc = "perm";
+			if (!granted(Manifest.permission.ACCESS_FINE_LOCATION))
+				loc = granted(Manifest.permission.ACCESS_COARSE_LOCATION) ? "coarse" : "perm";
 			else if ((locations == null) ||
 					!locations.getAllProviders().contains(LocationManager.GPS_PROVIDER)) loc = "none";
 			else if (!locations.isProviderEnabled(LocationManager.GPS_PROVIDER)) loc = "off";
 
-			send("vedatStatus", new JSONObject().put("loc", loc).put("acc", hasAccel)
-					.put("compass", hasCompass).put("baro", hasBaro)
-					.put("unreliable", compassUnreliable).toString());
+			JSONObject o = new JSONObject().put("loc", loc).put("acc", hasAccel)
+					.put("compass", hasCompass).put("baro", hasBaro).put("unreliable", compassUnreliable);
+			if (satsSeen >= 0) o.put("seen", satsSeen).put("used", satsUsed);
+			send("vedatStatus", o.toString());
 		} catch (JSONException ex) {
 			Log.e(ex);
 		}
@@ -278,10 +323,12 @@ class VedatDrive implements SensorEventListener, LocationListener {
 	@Override
 	public void onLocationChanged(@NonNull Location l) {
 		if (!running) return;
+		// a remembered old position is not where the car is now
+		if (SystemClock.elapsedRealtimeNanos() - l.getElapsedRealtimeNanos() > 10_000_000_000L) return;
 		boolean gps = LocationManager.GPS_PROVIDER.equals(l.getProvider());
 		long now = SystemClock.elapsedRealtime();
 		if (gps) lastGps = now;
-		// the mobile network only fills in until the satellites are found
+		// the other sources only fill in while the satellites give no position
 		else if ((lastGps != 0) && (now - lastGps < 10000)) return;
 
 		try {
