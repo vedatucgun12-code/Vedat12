@@ -10,7 +10,9 @@ var PARTS={dial:['Kadran alanı',150,110,300,200,1],keys:['Oynatma tuşları',20
  mini:['Mini oynatıcı',200,60,300,80],speedo:['Kadran',100,100,180,180,1],wind:['Rüzgâr',150,80,260,140,1],
  queue:['Sıradakiler',150,100,220,200],rain:['Yağmurlu cam',130,90,220,150,1],map:['Harita',160,110,380,230,1],
  spd:['Hız',80,60,140,100,1],acc:['İvme',110,100,150,150,1]};
-var CARDS=[['#music','Müzik'],['#videos','Video'],['#youtube','YouTube'],['#tv','TV'],['#radio','Radyo'],['#map','Harita'],['#dials','Kadranlar'],['https://www.google.com','Web'],['#settings','Ayarlar']];
+var CARDS=[['#music','Müzik','music'],['#videos','Video','video'],['#youtube','YouTube','youtube'],['#tv','TV','tv'],['#radio','Radyo','radio'],['#map','Harita','navmap'],['#dials','Kadranlar','dials'],['https://www.google.com','Web','web'],['#settings','Ayarlar','settings']];
+/* the home screen card, or other drawing of the app, that stands for each part */
+var ICONS={dial:'dials',mini:'music',cards:'▦',keys:'play',speedo:'kadran',wind:'waves',queue:'♫',rain:'weather',map:'navmap',spd:'88',acc:'g'};
 function $(i){return document.getElementById(i)}
 function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html)e.innerHTML=html;return e}
 function key(dev){return 'lay.'+dev}
@@ -29,6 +31,22 @@ function area(d,size,dockH){return{x:6,y:TOP,w:size[0]-12,h:size[1]-TOP-6-(needs
 function box(d,a,id){if(id==='map'&&d.full)return{l:a.x,t:a.y,w:a.w,h:a.h};
  var r=d.items[id],cw=a.w/d.cols,ch=a.h/d.rows;return{l:a.x+r[0]*cw+2,t:a.y+r[1]*ch+2,w:r[2]*cw-4,h:r[3]*ch-4}}
 
+/* ---- icons: copies of the drawings the app already has, the originals stay as they are ---- */
+/* their gradients are copied too: those of a hidden home screen are not painted */
+function ownIds(svg){return svg.replace(/(id="|url\(#|url\(&quot;#|href="#)/g,'$1lay-')}
+function defs(){
+ if($('layicons'))return;var first=document.querySelector('.card svg.pic [fill^="url"]'),src=$('gA');
+ if(!first||!src)return;var holder=el('div','',ownIds(src.closest('svg').outerHTML));holder.firstChild.id='layicons';document.documentElement.appendChild(holder.firstChild)}
+function icon(name){
+ var i=el('i','lico');i.setAttribute('aria-hidden','true');
+ var card=document.querySelector('.card[data-id="'+name+'"] svg');
+ if(card){defs();i.innerHTML=ownIds(card.outerHTML)}
+ else if(name==='play')i.innerHTML=document.querySelector('#dock [data-cmd=prev]').innerHTML.replace(/<path[^>]*>/,'<path d="M8 5.5v13L19 12z"/>');
+ else if(name==='waves')i.innerHTML=waves();
+ else if((name==='kadran'||name==='g')&&window.vedatPaint){var c=document.createElement('canvas');c.width=c.height=120;vedatPaint(c.getContext('2d'),name,120,120);i.appendChild(c)}
+ else i.textContent=name;
+ return i}
+
 /* ---- the parts ---- */
 function make(id,edit){
  var it=el('div','litem');it.dataset.id=id;var body;
@@ -36,7 +54,7 @@ function make(id,edit){
  else if(id==='keys'){body=el('div','lkeys');[['.shuf',''],['[data-cmd=prev]',''],['[data-cmd=play]','main'],['[data-cmd=next]',''],['.rept','']].forEach(function(k){
    var b=el('button',k[1]);b.dataset.q=k[0];b.setAttribute('aria-label',document.querySelector('#dock '+k[0]).getAttribute('aria-label'));
    b.onclick=function(){document.querySelector('#dock '+k[0]).click();setTimeout(tick,700)};body.appendChild(b)})}
- else if(id==='cards'){body=el('div','lcards');CARDS.forEach(function(c){var a=el('a');a.href=c[0];a.textContent=c[1];body.appendChild(a)})}
+ else if(id==='cards'){body=el('div','lcards');CARDS.forEach(function(c){var a=el('a');a.href=c[0];a.appendChild(icon(c[2]));a.appendChild(el('span')).textContent=c[1];body.appendChild(a)})}
  else if(id==='queue')body=el('div','lqueue');
  else if(id==='rain')body=el('div','lrain','<div class="stage rain">'+drops()+'<div class="num"><b class="lclk">--:--</b><span class="lkmh">--</span> km/sa</div></div>');
  else if(id==='spd')body=el('div','lspd','<b class="lkmh">--</b><small>km/sa</small>');
@@ -263,7 +281,7 @@ function editor(){
   '<div class="lbox"><div class="lstage"></div></div><div id="laymsg"></div>'+
   '<div class="ltools"><button data-act="w-">Genişlik −</button><button data-act="w+">Genişlik +</button><button data-act="h-">Yükseklik −</button><button data-act="h+">Yükseklik +</button><button data-act="del">Kaldır</button><button data-act="full"></button></div>'+
   '<div class="lfoot"><button data-act="reset">Sıfırla</button><button data-act="done">Bitti</button></div><p>Araç park hâlindeyken düzenleyin. Vazgeçmek için geri tuşu.</p>';
- var chips=root.querySelector('.lchips');Object.keys(PARTS).forEach(function(id){var b=el('button');b.dataset.part=id;b.textContent=PARTS[id][0];b.onclick=function(){if(!moving())add(id)};chips.appendChild(b)});
+ var chips=root.querySelector('.lchips');Object.keys(PARTS).forEach(function(id){var b=el('button');b.dataset.part=id;b.appendChild(icon(ICONS[id]));b.appendChild(el('span')).textContent=PARTS[id][0];b.onclick=function(){if(!moving())add(id)};chips.appendChild(b)});
  ed.boxEl=root.querySelector('.lbox');ed.stage=root.querySelector('.lstage');
  [].forEach.call(root.querySelectorAll('[data-side]'),function(b){b.onclick=function(){open(b.dataset.side)}});
  [].forEach.call(root.querySelectorAll('[data-act]'),function(b){b.onclick=function(){act(b.dataset.act)}});

@@ -17,9 +17,15 @@
 .lkeys button.main{border:2px solid var(--accent);box-shadow:0 0 12px var(--glow)}
 .lkeys svg{width:45%;height:45%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lkeys svg.fill{fill:currentColor}.lkeys button.on{color:var(--accent)}
-.lcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));grid-auto-rows:minmax(44px,1fr);gap:4px;padding:4px;height:100%;overflow:auto}
-.lcards a{display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:13px}
-.lcards.row1{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(76px,1fr);grid-template-rows:1fr}
+.lcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));grid-auto-rows:minmax(44px,1fr);gap:4px;padding:4px;height:100%;overflow:auto}
+.lcards a{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:2px 6px;overflow:hidden;white-space:nowrap;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:13px}
+.lcards.row1{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(112px,1fr);grid-template-rows:1fr}
+.lico{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;font-style:normal;font-size:19px;font-weight:900;color:var(--accent)}
+.lico svg,.lico canvas{width:100%;height:100%}
+.lico svg[viewBox="0 0 24 24"]{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lico svg.fill{fill:var(--accent)}
+/* the wind drawing is made to fill a whole stage: kept inside its icon */
+.lico svg.waves{position:static;width:100%}.lico .waves g{stroke-width:5;animation:none}
 .lqueue{height:100%;overflow:auto;padding:6px}
 .lqueue button{display:block;width:100%;text-align:left;padding:8px;margin-bottom:4px;border-radius:10px;background:var(--card);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
 .lqueue p{color:var(--muted);text-align:center;font-size:13px;padding-top:12px}
@@ -48,6 +54,11 @@ html.mymap #lay .litem[data-id=map]{background:transparent;box-shadow:0 0 0 4000
 .ltabs button,.lfoot button{flex:1}
 .ltools button{min-width:64px}
 .lchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#layed .lchips button{display:flex;align-items:center;gap:4px;min-height:44px;padding:5px;text-align:left;line-height:1.15;font-size:12px}
+.lchips .lico{width:28px;height:28px}
+/* a dark disc keeps the icon visible on the selected, neon blue button */
+#layed .lchips button.on .lico{background:var(--card);border-radius:50%}
+#layed .lchips button span{min-width:0}
 .lbox{position:relative;margin:0 auto;flex:none;touch-action:none;overflow:hidden;border-radius:14px;border:2px solid var(--line);background:var(--bg);box-sizing:content-box}
 .lstage{position:absolute;left:0;top:0;transform-origin:0 0;text-align:left}
 .lstage .litem>*{pointer-events:none}
