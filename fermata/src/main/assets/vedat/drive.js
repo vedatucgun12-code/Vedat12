@@ -112,7 +112,7 @@ function info(){
 
 /* ---- the one map: a native MapLibre view behind this page (VedatMap.java) ---- */
 var mapState='',follow=true,fitId=0,fitAsked=0,loadTimer=0;
-function mapWanted(){return!!mode&&(mode==='map'||!!MAPPED[view])}
+function mapWanted(){return!!mode&&(mode==='map'||(!picking()&&!!MAPPED[view]))}
 function mapShown(){return mapWanted()&&load('mapok',false)&&mapState==='ready'}
 /* the parts of the screen where a touch is for the page, not for the map */
 function buttons(){
@@ -146,7 +146,7 @@ addEventListener('online',function(){if(mapState==='error'){mapState='loading';m
 function gestures(){if(mode!=='map'){follow=true;$('dfollow').classList.add('hide')}}
 function padding(){
  var v=mode==='map'?'harita':view,land=W>H;
- if(v==='kokpit')return land?[0,H*.2,W*.36,0]:[0,H*.08,0,H*.34];
+ if(v==='kokpit')return[0,H*(land?.2:.25),0,0];
  if(v==='mercek')return[0,0,0,0];
  return[0,H*.3,0,0]}
 function camera(){
@@ -287,12 +287,28 @@ function draw(c,v,W,H,m,speedNow){
    var ny=gy+2*(ch+8)+8;text(c,'Motor sıcaklığı, devir ve turbo için araçtan veri (OBD-II) gerekir;',gx+gw/2,ny,Math.min(12,gw/32),'#9aa3b5',600);text(c,'bu sürümde yoktur.',gx+gw/2,ny+15,Math.min(12,gw/32),'#9aa3b5',600)}
  else if(v==='mercek'){var R=lens(m);ring(c,x,y,R+4,8,'#aeb6c4');ring(c,x,y,R+16,6,'rgba(255,255,255,.12)',A0,A0+SPAN);ring(c,x,y,R+16,6,accent,A0,A0+Math.max(.001,SPAN*Math.min(1,speedNow/240)));
    c.fillStyle='rgba(5,7,12,.8)';c.fillRect(x-R*.3,y+R*.45,R*.6,R*.4);text(c,kmh()===null?'--':Math.round(speedNow),x,y+R*.6,R*.24);text(c,'km/s',x,y+R*.77,R*.08,'#9aa3b5')}
- else if(v==='kokpit'){if(m.land){var br=Math.min((H-m.t-m.b)/2,W*.2),bx=W-br-64,by=m.t+br;speedo(c,bx,by,br,speedNow,true);gmeter(c,bx-br-br*.55-6,by+br*.42,br*.56)}
-   else{var gr2=Math.min(W/4-8,(H-m.t-m.b)*.2),cy2=H-m.b-gr2-8;speedo(c,W/4,cy2,gr2,speedNow,true);gmeter(c,W*3/4,cy2,gr2)}}
+ else if(v==='kokpit')cockpit(c,W,H,speedNow);
  else if(v==='ufuk'){var hy=m.t+(m.land?52:90),lg=c.createLinearGradient(0,hy-60,0,hy+60);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(.5,rgba('#ff9a55',.45));lg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=lg;c.fillRect(0,hy-60,W,120);
    text(c,kmh()===null?'--':Math.round(speedNow),x,m.t+(m.land?26:40),m.land?56:80,'#fff',300);text(c,'km/s',x,hy+(m.land?6:4),13,'#cdd3df',600);
    var ar=Math.min(W*.46,H*.5),ay=H-m.b+ar*.55;ring(c,x,ay,ar,10,'rgba(255,255,255,.14)',Math.PI*1.2,Math.PI*1.8);ring(c,x,ay,ar,10,accent,Math.PI*1.2,Math.PI*1.2+Math.max(.001,Math.PI*.6*Math.min(1,speedNow/240)));
    [0,60,120,180,240].forEach(function(n){var a=Math.PI*(1.2+.6*n/240);text(c,n,x+Math.cos(a)*(ar+18),ay+Math.sin(a)*(ar+18),11,'#cdd3df',600)})}}
+/* Cockpit: the map is the picture; speed and acceleration are one small plate in the lower right corner */
+function plate(W,H){
+ var car=document.body.classList.contains('car'),land=W>H,w=car?156:176,h=car?54:62;
+ var up=root.classList.contains('idle')?(land?20:72):(land?60:128);
+ return{x:W-w-8,y:H-up-h,w:w,h:h}}
+function bar(c,x,y,w,v,label,size){
+ /* from the middle: half a g fills one side */
+ var f=Math.max(-1,Math.min(1,v/.5));
+ c.fillStyle='rgba(255,255,255,.18)';c.fillRect(x,y-2,w,4);c.fillStyle=accent;c.fillRect(x+w/2,y-2,f*w/2,4);
+ c.fillStyle='#fff';c.fillRect(x+w/2-.5,y-4,1,8);text(c,label,x+w/2,y-10,size,'#c3cad8',600)}
+function cockpit(c,W,H,v){
+ var p=plate(W,H),f=gforce(),left=p.w*.4,bx=p.x+left+4,bw=p.w-left-14,s=Math.round(p.h*.17);
+ c.fillStyle='rgba(8,9,12,.78)';c.beginPath();if(c.roundRect)c.roundRect(p.x,p.y,p.w,p.h,14);else c.rect(p.x,p.y,p.w,p.h);c.fill();
+ text(c,kmh()===null?'--':Math.round(v),p.x+left/2+4,p.y+p.h*.4,p.h*.5);text(c,'km/s',p.x+left/2+4,p.y+p.h*.8,s,accent,600);
+ if(!f){text(c,has&&!has.acc?'İvme sensörü yok':'İvme verisi yok',bx+bw/2,p.y+p.h/2,s,'#9aa3b5',600);return}
+ bar(c,bx,p.y+p.h*.36,bw,f.y,'Gaz / Fren  '+Math.abs(f.y).toFixed(2).replace('.',',')+' G',s);
+ bar(c,bx,p.y+p.h*.8,bw,f.x,'Sol / Sağ  '+Math.abs(f.x).toFixed(2).replace('.',',')+' G',s)}
 function lens(m){return Math.max(60,Math.min(W/2-28,(H-m.t-m.b)/2-22))}
 function layout(){
  var w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;
@@ -310,11 +326,13 @@ function loop(t){
  if(!car)phase+=dt*Math.min(3,(v||0)/40);
  g.clearRect(0,0,W,H);
  if(mode==='dials'&&view==='mercek'&&mapShown()){var m=room();g.fillStyle='#07080a';g.fillRect(0,0,W,H);g.save();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(m.x,m.y,lens(m),0,6.2832);g.fill();g.restore()}
- if(mode==='dials'&&view!=='harita')draw(g,view,W,H,room(),shown)}
+ if(mode==='dials'&&view!=='harita'&&!picking())draw(g,view,W,H,room(),shown)}
 function run(){if(!frame&&mode)frame=requestAnimationFrame(loop)}
 
 /* ---- screens and controls ---- */
 var idleTimer=0;
+var chosen=true;
+function picking(){return!$('dpick').classList.contains('hide')}
 function open_(){return !$('dpick').classList.contains('hide')||!$('dsearch').classList.contains('hide')||!$('dask').classList.contains('hide')}
 /* ten seconds without a touch: only the map or the dial is left */
 function touch(){if(!mode)return;root.classList.remove('idle');clearTimeout(idleTimer);
@@ -326,7 +344,7 @@ function show(){
  $('dwhere').classList.toggle('hide',mode!=='map');$('dgrid').classList.toggle('hide',mode!=='dials');$('dswitch').classList.toggle('hide',mode!=='dials');
  $('dzero').classList.toggle('hide',!(mode==='dials'&&(view==='kokpit'||view==='motor')));
  $('dattr').classList.toggle('hide',!(mode==='map'||MAPPED[view]));
- if((mode==='map'||MAPPED[view])&&!load('mapok',false))$('dask').classList.remove('hide');else $('dask').classList.add('hide');
+ if(!picking()&&(mode==='map'||MAPPED[view])&&!load('mapok',false))$('dask').classList.remove('hide');else $('dask').classList.add('hide');
  gestures();layout();mapSync();lastInfo='';info();touch()}
 function setView(v){view=v;save('dial',v);show()}
 window.driveRoute=function(h){
@@ -335,7 +353,9 @@ window.driveRoute=function(h){
  var was=mode;mode=m;window.driving=!!m;
  root.classList.toggle('hide',!m);document.body.classList.toggle('driving',!!m);
  $('dpick').classList.add('hide');$('dsearch').classList.add('hide');
- if(m){if(!was){has=null;searching();mapState='';send('drive?on=1')}follow=true;$('dfollow').classList.add('hide');show();run()}
+ if(m){if(!was){has=null;searching();mapState='';send('drive?on=1')}follow=true;$('dfollow').classList.add('hide');
+  /* the dials start with their menu; a dial is opened from it */
+  chosen=m!=='dials';if(!chosen)picker();show();run()}
  else{clearTimeout(idleTimer);send('map?s=0');send('drive?on=0');$('dask').classList.add('hide');mapState='';loading()}
  touched()};
 /* sideways swipe: the next dial */
@@ -352,12 +372,19 @@ function picker(){
  VIEWS.forEach(function(v){var b=document.createElement('button'),c=document.createElement('canvas'),n=document.createElement('span'),x=c.getContext('2d');
   c.width=300;c.height=170;n.textContent=v[1];b.append(c,n);b.className=v[0]===view?'on':'';
   if(MAPPED[v[0]]){x.lineCap='round';[[20,140,280,90,'#383c44',6],[120,20,190,160,'#383c44',6],[60,150,240,40,accent,7]].forEach(function(l){x.beginPath();x.moveTo(l[0],l[1]);x.lineTo(l[2],l[3]);x.strokeStyle=l[4];x.lineWidth=l[5];x.stroke()});
-   if(v[0]==='mercek')ring(x,150,85,70,8,'#aeb6c4');if(v[0]==='kokpit'){speedo(x,235,100,58,shown,true);gmeter(x,65,110,45)}if(v[0]==='ufuk')text(x,num(kmh()),150,35,44,'#fff',300)}
+   var dot=function(px,py){x.beginPath();x.arc(px,py,9,0,6.2832);x.fillStyle='#fff';x.fill();ring(x,px,py,9,4,accent)};
+   if(v[0]==='mercek'){ring(x,150,85,72,10,'#aeb6c4');ring(x,150,85,64,4,accent,A0,A0+SPAN*.45);dot(150,85)}
+   else if(v[0]==='kokpit'){dot(150,90);x.fillStyle='rgba(8,9,12,.85)';x.fillRect(186,120,102,40);text(x,num(kmh()),210,140,24);x.fillStyle=accent;x.fillRect(234,132,42,4);x.fillRect(234,148,26,4)}
+   else if(v[0]==='ufuk'){var hz=x.createLinearGradient(0,20,0,80);hz.addColorStop(0,'rgba(0,0,0,0)');hz.addColorStop(.5,rgba('#ff9a55',.55));hz.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=hz;x.fillRect(0,20,300,60);
+    text(x,num(kmh()),150,34,44,'#fff',300);ring(x,150,235,120,8,accent,Math.PI*1.25,Math.PI*1.75)}
+   else dot(240,40)}
   else{var W0=W,H0=H;W=300;H=170;draw(x,v[0],300,170,{x:150,y:v[0]==='motor'?85:85,r:70,t:4,b:4,land:true},shown);W=W0;H=H0}
-  b.onclick=function(){$('dpick').classList.add('hide');setView(v[0])};box.appendChild(b)});
+  b.onclick=function(){$('dpick').classList.add('hide');chosen=true;setView(v[0])};box.appendChild(b)});
  $('dpick').classList.remove('hide')}
 $('dexit').onclick=function(){location.hash=''};
-$('dgrid').onclick=picker;$('dpclose').onclick=function(){$('dpick').classList.add('hide')};
+$('dgrid').onclick=function(){picker();show()};
+/* closing the menu goes back to the open dial, or home when none was opened yet */
+$('dpclose').onclick=function(){if(chosen){$('dpick').classList.add('hide');show()}else location.hash=''};
 $('dwhere').onclick=function(){
  /* no typing on the car screen while driving */
  var moving=document.body.classList.contains('car')&&kmh()>8;

@@ -31,6 +31,8 @@ body.driving>#dock,body.driving>#home,body.driving>#tip{display:none!important}
 .dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 #dtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} @media (min-width:600px){#dtiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #drive #dtiles button{height:auto;border-radius:18px;padding:6px 6px 10px;background:var(--card);min-width:0} #drive #dtiles button.on{border:3px solid var(--accent)}
+#dtiles span{display:block;font-size:15px}
+@media (min-width:460px) and (max-width:599px){#dtiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #dtiles canvas{width:100%;display:block;border-radius:12px;background:#07080a;margin-bottom:6px}
 #dsearch input{display:block;width:100%;height:52px;border-radius:26px;padding:0 18px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);user-select:text;-webkit-user-select:text}
 #dsearch p{font-size:13px;color:var(--muted);margin:4px 6px 8px}
@@ -47,6 +49,12 @@ body.driving>#dock,body.driving>#home,body.driving>#tip{display:none!important}
  .mapmode #dattr,#drive[data-view=harita] #dattr{bottom:116px}
  .mapmode.idle #dattr,#drive.idle[data-view=harita] #dattr{bottom:4px}
 }
+/* Cockpit: the trip figures are a small box like on the map, so that the map stays wide */
+#drive[data-view=kokpit] #dinfo{left:8px;right:auto;gap:12px;justify-content:flex-start;background:#0d0f13d9;border-radius:14px;padding:5px 10px;bottom:74px}
+#drive[data-view=kokpit] #dinfo b{font-size:15px} #drive[data-view=kokpit] #dinfo small{font-size:11px}
+#drive.idle[data-view=kokpit] #dinfo{bottom:20px}
+#drive[data-view=kokpit] #dattr{bottom:194px} #drive.idle[data-view=kokpit] #dattr{bottom:4px}
+@media (orientation:landscape){#drive[data-view=kokpit] #dinfo{bottom:60px} #drive[data-view=kokpit] #dattr{bottom:128px} #drive.idle[data-view=kokpit] #dinfo{bottom:20px} #drive.idle[data-view=kokpit] #dattr{bottom:4px}}
 @media (max-width:340px){#dtitle{display:none} #dinfo b{font-size:15px}}
 /* the native map is behind the page: the page is see-through there */
 html.nativemap,html.nativemap body{background:transparent!important}

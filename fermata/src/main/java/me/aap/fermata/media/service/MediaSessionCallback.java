@@ -1492,10 +1492,12 @@ public class MediaSessionCallback extends MediaSessionCompat.Callback
 		boolean repeat = p.getRepeatPref();
 		boolean shuffle = p.getShufflePref();
 		return new PlaybackStateCompat.Builder().setActions(SUPPORTED_ACTIONS)
-				.setState(state, position, speed).setActiveQueueItemId(qid).addCustomAction(customRewind)
+				.setState(state, position, speed).setActiveQueueItemId(qid)
+				// Vedat: Android Auto shows only the first extra buttons, shuffle must be one of them
+				.addCustomAction(shuffle ? customShuffleDisable : customShuffleEnable)
+				.addCustomAction(customRewind)
 				.addCustomAction(customFastForward)
 				.addCustomAction(repeat ? customRepeatDisable : customRepeatEnable)
-				.addCustomAction(shuffle ? customShuffleDisable : customShuffleEnable)
 				.addCustomAction(i.isFavoriteItem() ? customFavoritesRemove : customFavoritesAdd).build();
 	}
 
