@@ -1,0 +1,52 @@
+name: Cevrimdisi Harita Testi
+
+# Vedat: tests the offline map on an Android emulator with real downloads from OpenFreeMap (one small
+# district). It builds a throwaway test package (not the Vedat app); nothing is uploaded or published.
+on:
+  push:
+    branches: [derleme-kontrol]
+    paths:
+      - 'vedat-test/**'
+      - '.github/workflows/cevrimdisi-testi.yml'
+      - 'fermata/src/main/java/me/aap/fermata/ui/view/VedatOffline.java'
+      - 'fermata/src/main/java/me/aap/fermata/ui/view/VedatMap.java'
+      - 'fermata/src/main/assets/vedat/off.js'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Emulator test, nothing published
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build the test package
+        run: |
+          chmod +x gradlew
+          vedat-test/prepare.sh
+          ./gradlew -p vedat-test assembleDebug assembleDebugAndroidTest
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: vedat-test/run.sh
