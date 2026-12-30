@@ -51,8 +51,8 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 @RunWith(AndroidJUnit4.class)
 public class VedatDeviceTest {
-	private static final double TOWN_LAT = 37.9497;
-	private static final double TOWN_LON = 42.0125;
+	private static final double TOWN_LAT = 37.9293;
+	private static final double TOWN_LON = 41.9420;
 	private final Instrumentation in = InstrumentationRegistry.getInstrumentation();
 	private final Context ctx = in.getTargetContext();
 	private final List<String> failed = new ArrayList<>();
@@ -102,7 +102,7 @@ public class VedatDeviceTest {
 				"if(i)i.click()})()", null);
 
 		// a real district, the way the user does it
-		pick("Tillo");
+		pick("Siirt Merkez");
 		log("tahmin | " + text("#offchosen .offbox"));
 		boolean paused = false;
 		long end = SystemClock.elapsedRealtime() + 120000;
@@ -111,7 +111,7 @@ public class VedatDeviceTest {
 			if (!r.isEmpty()) {
 				OfflineRegionStatus s = status(r.get(0));
 				if (s.isComplete()) break;
-				if (s.getCompletedResourceCount() >= 70 && click("#offlist", "Duraklat")) {
+				if (s.getCompletedTileCount() >= 140 && click("#offlist", "Duraklat")) {
 					paused = true;
 					break;
 				}
@@ -121,6 +121,7 @@ public class VedatDeviceTest {
 		if (paused) {
 			sleep(4000);
 			long a = status(regions().get(0)).getCompletedResourceCount();
+			check("duraklat: inen kisim cihazda kalir", a > 0, a);
 			sleep(5000);
 			OfflineRegionStatus s = status(regions().get(0));
 			check("duraklat: indirme durur", s.getDownloadState() == OfflineRegion.STATE_INACTIVE &&
@@ -161,7 +162,7 @@ public class VedatDeviceTest {
 
 		// only the downloaded region may serve phase 2, not what the map viewing remembered
 		final double[] b = box(regions().get(0));
-		check("Tillo ilce merkezi indirilen alanin icinde", b[0] < TOWN_LON && TOWN_LON < b[2] &&
+		check("Siirt sehir merkezi indirilen alanin icinde", b[0] < TOWN_LON && TOWN_LON < b[2] &&
 				b[1] < TOWN_LAT && TOWN_LAT < b[3], java.util.Arrays.toString(b));
 		lat = TOWN_LAT;
 		lon = TOWN_LON;
