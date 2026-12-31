@@ -87,8 +87,12 @@ for attempt in range(3):
     for _ in range(3):
         adb('shell', 'input', 'swipe', '540', '700', '540', '1700', '300')
     time.sleep(3)
-    if find(r'^Harita'):
-        found = True
+    for _ in range(4):
+        found = find(r'^Harita') is not None
+        if found:
+            break
+        time.sleep(3)
+    if found:
         break
     shot(f'{tag}-harita-yok-{attempt}')
 if found and tap(r'^Harita', 2):
