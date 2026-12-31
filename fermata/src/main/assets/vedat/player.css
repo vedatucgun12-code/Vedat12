@@ -2,9 +2,9 @@
    music page (#np). Only the look: what the buttons do is in home.html. */
 #dock{--edge:color-mix(in srgb,var(--accent) 46%,transparent);left:10px;right:10px;border:1px solid var(--edge);border-radius:24px;
  grid-template-columns:78px minmax(0,1fr);gap:0 14px;padding:10px 14px 8px 10px;
- background:linear-gradient(180deg,color-mix(in srgb,color-mix(in srgb,var(--accent) 45%,#fff) 13%,transparent),#0000 48%),linear-gradient(165deg,color-mix(in srgb,var(--card2) 86%,transparent),color-mix(in srgb,var(--n050b1c,#050b1c) 95%,transparent) 62%);
+ background:linear-gradient(180deg,color-mix(in srgb,color-mix(in srgb,var(--accent) 45%,#fff) 13%,transparent),#0000 48%),linear-gradient(165deg,color-mix(in srgb,var(--card2) 97%,transparent),color-mix(in srgb,var(--n050b1c,#050b1c) 98%,transparent) 62%);
  box-shadow:0 10px 26px #000b,0 0 16px color-mix(in srgb,var(--accent) 20%,transparent),inset 0 1px 0 #ffffff24,inset 0 -14px 24px -18px var(--accent)}
-body:not(.car) #dock{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* no backdrop-filter here: a live blur over the page brought the emulator's graphics driver down */
 /* a fine line of light on the upper edge */
 #dock:before{content:'';position:absolute;left:14%;right:14%;top:-1px;height:1px;pointer-events:none;background:linear-gradient(90deg,#0000,var(--accent) 25%,color-mix(in srgb,var(--accent) 30%,#fff) 50%,var(--accent) 75%,#0000)}
 #dcover{grid-row:1/span 2;width:78px;height:78px;border-radius:17px;font-size:34px;border:1px solid #ffffff2e;
