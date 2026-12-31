@@ -118,12 +118,20 @@ jobs:
           echo "App name: $APP_NAME"
           echo "Package suffix: $APP_ID_SFX"
           ARGS=(--build-cache)
+          # Vedat: the main APK is always built from scratch
+          [ "$GITHUB_REF" != refs/heads/main ] || ARGS=(--no-build-cache)
            [ -z "$APP_NAME" ] || ARGS+=("-PAPP_NAME=$APP_NAME")
            [ -z "$APP_ID_SFX" ] || ARGS+=("-PAPP_ID_SFX=$APP_ID_SFX")
            ./gradlew fermata:packageAutoReleaseUniversalApk -PABI=arm64-v8a "${ARGS[@]}"
           mv $out/*.apk dist/arm64/
           ./gradlew fermata:packageAutoReleaseUniversalApk -PABI=armeabi-v7a "${ARGS[@]}"
           mv $out/*.apk dist/arm/
+
+      - name: Verify the main APKs
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/apk-dogrula.sh
 
       # Vedat: test builds (not main) get a file name of their own, and their details go to the log
       - name: Name and describe the test APKs

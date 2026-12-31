@@ -1,13 +1,9 @@
 # Vedat: tries the draft release script with a small text file. No APK is built, nothing is made public.
 name: Taslak Yayin Testi
 
+# started only by hand, so that no draft is created or removed by an ordinary push
 on:
-  push:
-    branches: [derleme-kontrol]
-    paths:
-      - '.github/scripts/taslak-yayin.sh'
-      - '.github/workflows/taslak-testi.yml'
-      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write
