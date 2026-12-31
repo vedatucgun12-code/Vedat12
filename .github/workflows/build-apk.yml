@@ -162,8 +162,8 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      # Vedat: plain APK download page, no zip
-      - name: Publish APK download page
+      # Vedat: main only prepares a DRAFT release; it is made public by hand, after approval
+      - name: Prepare draft release
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -171,6 +171,7 @@ jobs:
           [ -f keystore.jks ] || exit 0
           cp dist/arm64/*.apk vedat-arm64.apk
           cp dist/arm/*.apk vedat-arm.apk
-          gh release create "vedat-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" vedat-arm64.apk vedat-arm.apk \
-            --target "$GITHUB_SHA" --latest --title "Vedat ${APP_VERSION}" \
-            --notes "Telefon için vedat-arm64.apk dosyasını indirin. Kaynak kod: GPL-3.0, Fermata (Andrey Pavlenko) temel alınmıştır."
+          bash .github/scripts/taslak-yayin.sh "vedat-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" \
+            "Vedat ${APP_VERSION}" \
+            "Telefon için vedat-arm64.apk dosyasını indirin. Kaynak kod: GPL-3.0, Fermata (Andrey Pavlenko) temel alınmıştır." \
+            vedat-arm64.apk vedat-arm.apk
