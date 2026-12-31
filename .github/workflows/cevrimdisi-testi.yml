@@ -11,6 +11,9 @@ on:
       - 'fermata/src/main/java/me/aap/fermata/ui/view/VedatOffline.java'
       - 'fermata/src/main/java/me/aap/fermata/ui/view/VedatMap.java'
       - 'fermata/src/main/assets/vedat/off.js'
+      - 'fermata/src/main/assets/vedat/voice.js'
+      - 'fermata/src/main/assets/vedat/drive.js'
+      - 'modules/web/src/main/java/me/aap/fermata/addon/web/VedatVoice.java'
 
 permissions:
   contents: read

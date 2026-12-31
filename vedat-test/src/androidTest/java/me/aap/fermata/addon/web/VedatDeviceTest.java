@@ -210,6 +210,7 @@ public class VedatDeviceTest {
 				field(vedatMap(), "bigArrow"));
 		clearAmbient();
 		check("onbellek temizlendikten sonra bolge duruyor", complete(), "");
+		voice();
 		finish();
 	}
 
@@ -296,6 +297,115 @@ public class VedatDeviceTest {
 		ui("ekran-harita-" + tag);
 		Object vm = vedatMap();
 		check(tag + ": harita yuklu", vm != null && field(vm, "style") != null, "");
+	}
+
+	/** Spoken guidance along a real OSRM route, driven with the mock GPS. */
+	private void voice() throws Exception {
+		js("location.hash='';0", null);
+		sleep(1000);
+		lat = TOWN_LAT;
+		lon = TOWN_LON;
+		js("location.hash='#map';0", null);
+		sleep(8000);
+		js("window.__said=[];var s0=send;send=function(c){if(/^(say|hush)/.test(c))" +
+				"__said.push(decodeURIComponent(c.replace(/^say\\?v=\\d+&t=/,'')));s0(c)};" +
+				"var n0=vedatNet;vedatNet=function(i,b){if(b&&b.indexOf('\"routes\"')>0)window.__route=b;n0(i,b)};0",
+				null);
+		js("vedatMapLong(" + (TOWN_LON + 0.011) + "," + (TOWN_LAT + 0.009) + ");0", null);
+		boolean got = wait(40, () -> "true".equals(js("!!window.__route", null)));
+		check("sesli: OSRM rotasi alindi", got, text("#dturn"));
+		if (!got) return;
+		String raw = (String) new org.json.JSONTokener(js("__route", null)).nextValue();
+		JSONObject route = new JSONObject(raw).getJSONArray("routes").getJSONObject(0);
+		org.json.JSONArray line = route.getJSONObject("geometry").getJSONArray("coordinates");
+		org.json.JSONArray steps = route.getJSONArray("legs").getJSONObject(0).getJSONArray("steps");
+		for (int i = 0; i < steps.length(); i++) {
+			JSONObject s = steps.getJSONObject(i);
+			log("ROTA " + s.getJSONObject("maneuver").getString("type") + " " +
+					s.getJSONObject("maneuver").optString("modifier") + " " + s.optInt("distance") + " m");
+		}
+		log("rota uzunlugu | " + route.optInt("distance") + " m");
+		ui("ses-rota-telefon");
+		int half = line.length() / 2;
+		walk(line, 0, half);
+		ui("ses-donus-telefon");
+		// the home screen: the route goes on speaking
+		int before = Integer.parseInt(js("__said.length", null));
+		js("location.hash='';0", null);
+		sleep(2000);
+		walk(line, half, line.length());
+		sleep(3000);
+		String said = js("__said.join('\\n')", null);
+		said = (String) new org.json.JSONTokener(said).nextValue();
+		for (String s : said.split("\n")) log("SOYLENDI " + s);
+		check("sesli: rota basinda bildirim", said.contains("Rota oluşturuldu"), "");
+		check("sesli: mesafeli donus talimati", said.matches("(?s).*(metre|kilometre) sonra .*"), "");
+		check("sesli: varis bildirimi", said.contains("Hedefinize vardınız"), "");
+		check("sesli: ana sayfada da konusmaya devam eder",
+				Integer.parseInt(js("__said.length", null)) > before, before);
+		String[] all = said.split("\n");
+		boolean repeated = false;
+		for (int i = 1; i < all.length; i++) repeated |= all[i].equals(all[i - 1]);
+		check("sesli: ayni talimat ust uste okunmaz", !repeated, all.length);
+
+		java.lang.reflect.Field vi = VedatVoice.class.getDeclaredField("instance");
+		vi.setAccessible(true);
+		Object v = vi.get(null);
+		Object state = v == null ? null : field(v, "state");
+		log("TTS durumu | " + state + " | okunan " + (v == null ? 0 : field(v, "count")));
+		check("sesli: telefonun Turkce sesi calisiyor", "ok".equals(state), state);
+		log("muzik kisma sayisi | " + activity.player.engine.ducks);
+		check("sesli: muzik kisilir", activity.player.engine.ducks > 0, activity.player.engine.ducks);
+		check("sesli: konusma bitince muzik eski seviyede",
+				wait(30, () -> !activity.player.engine.ducked), "");
+
+		// the car screen with the settings of the voice, then switched off: nothing is spoken
+		js("location.hash='#map';document.body.classList.add('car');0", null);
+		sleep(6000);
+		js("document.getElementById('drive').classList.remove('idle');" +
+				"document.getElementById('dsound').click();0", null);
+		sleep(2000);
+		ui("ses-ayar-araba");
+		js("document.getElementById('dvon').click();__said.length=0;document.getElementById('dvtest').click();0",
+				null);
+		sleep(1500);
+		check("sesli: kapaliyken okumaz", js("__said.filter(function(x){return x!=='hush'}).length", null)
+				.equals("0"), js("__said.join()", null));
+		js("document.getElementById('dvon').click();document.getElementById('dvclose').click();__said.length=0;0",
+				null);
+
+		// leaving the route: recalculation is announced
+		lat = TOWN_LAT;
+		lon = TOWN_LON;
+		sleep(4000);
+		js("window.__route=null;vedatMapLong(" + (TOWN_LON + 0.011) + "," + (TOWN_LAT + 0.009) + ");0", null);
+		wait(40, () -> "true".equals(js("!!window.__route", null)));
+		sleep(5000);
+		ui("ses-rota-araba");
+		lat = TOWN_LAT - 0.004;
+		lon = TOWN_LON - 0.004;
+		boolean again = wait(40, () -> js("__said.join()", null).contains("Yeni rota hazır"));
+		check("sesli: rotadan cikinca yeniden hesaplanir", again &&
+				js("__said.join()", null).contains("yeniden hesaplanıyor"), js("__said.join()", null));
+		js("document.getElementById('dclear').click();document.body.classList.remove('car');0", null);
+		lat = TOWN_LAT;
+		lon = TOWN_LON;
+	}
+
+	/** Moves the mock GPS along the line in steps of about 25 m, one a second. */
+	private void walk(org.json.JSONArray line, int from, int to) throws Exception {
+		for (int i = Math.max(1, from); i < to; i++) {
+			double x0 = line.getJSONArray(i - 1).getDouble(0), y0 = line.getJSONArray(i - 1).getDouble(1);
+			double x1 = line.getJSONArray(i).getDouble(0), y1 = line.getJSONArray(i).getDouble(1);
+			float[] d = new float[1];
+			Location.distanceBetween(y0, x0, y1, x1, d);
+			int n = Math.max(1, (int) (d[0] / 25));
+			for (int k = 1; k <= n; k++) {
+				lat = y0 + (y1 - y0) * k / n;
+				lon = x0 + (x1 - x0) * k / n;
+				sleep(n == 1 && d[0] < 10 ? 300 : 1100);
+			}
+		}
 	}
 
 	private void cockpit(String tag) throws Exception {

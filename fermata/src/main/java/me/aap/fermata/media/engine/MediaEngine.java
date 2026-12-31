@@ -271,6 +271,10 @@ public interface MediaEngine extends Closeable {
 		if (amgr != null) amgr.adjustStreamVolume(STREAM_MUSIC, ADJUST_MUTE, FLAG_SHOW_UI);
 	}
 
+	/** Vedat: lower the own sound while the navigation speaks. */
+	default void duck(boolean on) {
+	}
+
 	default void unmute(Context ctx) {
 		var amgr = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
 		if (amgr != null) amgr.adjustStreamVolume(STREAM_MUSIC, ADJUST_UNMUTE, FLAG_SHOW_UI);

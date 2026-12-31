@@ -119,6 +119,9 @@ class VedatBridge {
 			}
 			case "drive" -> VedatDrive.run(view, a, "1".equals(uri.getQueryParameter("on")) && view.isShown());
 			case "net" -> VedatDrive.request(view, uri);
+			case "say" -> VedatVoice.say(view, cb, uri.getQueryParameter("t"),
+					number(uri.getQueryParameter("v"), 100));
+			case "hush" -> VedatVoice.hush();
 			case "off" -> VedatOffline.handle(view.getContext(), uri, js -> {
 				// only our own page may receive the list
 				String url = view.getUrl();

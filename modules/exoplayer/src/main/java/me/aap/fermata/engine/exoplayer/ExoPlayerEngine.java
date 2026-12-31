@@ -387,6 +387,11 @@ public class ExoPlayerEngine extends MediaEngineBase implements Player.Listener 
 	}
 
 	@Override
+	public void duck(boolean on) {
+		player.setVolume(on ? 0.25f : 1f);
+	}
+
+	@Override
 	public void mute(Context ctx) {
 		player.setVolume(0f);
 	}

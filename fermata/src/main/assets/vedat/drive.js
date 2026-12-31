@@ -13,13 +13,16 @@ root.innerHTML='<canvas id="dcv"></canvas><div id="dload" class="hide"><i></i><s
  '<div id="dmsg" class="hide"></div>'+
  '<div id="dturn" class="hide"><b></b><span></span><small></small></div>'+
  '<div id="dtop" class="ctrl"><button id="dexit" aria-label="Ana sayfaya dön">✕</button><button id="dwhere">📍 Nereye?</button><span id="dswitch"><button id="dback" aria-label="Önceki kadran">‹</button><b id="dname"></b><button id="dfwd" aria-label="Sonraki kadran">›</button></span></div>'+
- '<div id="dside" class="ctrl"><button id="dfollow" class="hide" aria-label="Konumuma dön">◎</button><button id="dzero" aria-label="G göstergesini sıfırla">G=0</button><button id="dtrip" aria-label="Yolculuğu sıfırla">↺</button></div>'+
+ '<div id="dside" class="ctrl"><button id="dfollow" class="hide" aria-label="Konumuma dön">◎</button><button id="dsound" class="hide" aria-label="Sesli yönlendirme ayarları">🔊</button><button id="dzero" aria-label="G göstergesini sıfırla">G=0</button><button id="dtrip" aria-label="Yolculuğu sıfırla">↺</button></div>'+
  '<div id="dinfo"></div><div id="dattr">OpenFreeMap © OpenMapTiles · © OpenStreetMap</div>'+
  '<div id="dplay" class="ctrl"><span id="dtitle"></span><button data-d="prev" aria-label="Önceki">⏮</button><button data-d="play" aria-label="Oynat veya duraklat">▶</button><button data-d="next" aria-label="Sonraki">⏭</button><button id="dgrid" aria-label="Kadran seç">▦</button></div>'+
  '<div id="dpick" class="hide"><div class="dhead"><h2>Kadranlar</h2><button id="dpclose" aria-label="Kapat">✕</button></div><div id="dtiles"></div></div>'+
  '<div id="dsearch" class="hide"><div class="dhead"><h2>Rota oluştur</h2><button id="dsclose" aria-label="Kapat">✕</button></div>'+
   '<input id="dfrom" placeholder="Başlangıç: Konumum" autocomplete="off"><input id="dto" placeholder="Varış: nereye?" autocomplete="off">'+
   '<p id="dshint"></p><div id="dres"></div><button id="dclear" class="hide">Rotayı kaldır</button><small>Arama: Photon · Rota: OSRM (FOSSGIS) · Veri © OpenStreetMap · Harita hatası bildirmek için: openstreetmap.org/fixthemap</small></div>'+
+ '<div id="dvoice" class="hide"><div class="dhead"><h2>Sesli yönlendirme</h2><button id="dvclose" aria-label="Kapat">✕</button></div>'+
+  '<button id="dvon"></button><div class="dvrow"><button id="dvless" aria-label="Sesi azalt">−</button><b id="dvvol"></b><button id="dvmore" aria-label="Sesi artır">+</button></div>'+
+  '<button id="dvrepeat">Son talimatı tekrar dinle</button><button id="dvtest">Sesi dene</button><p id="dvmsg"></p></div>'+
  '<div id="dask" class="hide"><div><h2>Harita için konum</h2><p>Harita açıkken bulunduğunuz çevrenin haritası <b>OpenFreeMap</b> sunucusundan indirilir. Yer araması <b>Photon</b>, rota <b>OSRM</b> sunucusuna gönderilir (başlangıç ve varış konumu). İnternet adresiniz de bu hizmetlere görünür.</p><button id="dyes">Kabul et, haritayı aç</button><button id="dno">Vazgeç</button></div></div>';
 document.body.appendChild(root);
 var cv=$('dcv'),g=cv.getContext('2d'),W=0,H=0;
@@ -54,7 +57,7 @@ window.vedatFix=function(o){
   save('trip',trip)}
  if(!c.net)since=now;
  fix=c;fixTime=now;
- if(mode){onPosition(here);info()}};
+ if(mode){onPosition(here);info()}else if(navigating())guide(here)};
 window.vedatStatus=function(o){has=o};
 /* a new search: nothing measured before counts as the present position or speed */
 var since=Date.now();
@@ -120,10 +123,12 @@ function mapShown(){return mapWanted()&&load('mapok',false)&&mapState==='ready'}
 /* the parts of the screen where a touch is for the page, not for the map */
 function buttons(){
  if(open_())return[0,0,W,H].join(',');
- var list=root.classList.contains('idle')?['#dturn']:['#dexit','#dwhere','#dfollow','#dzero','#dtrip','#dplay','#dturn','#dload button'];
+ var list=root.classList.contains('idle')?['#dturn']:['#dexit','#dwhere','#dfollow','#dsound','#dzero','#dtrip','#dplay','#dturn','#dload button'];
  return list.map(function(q){var e=document.querySelector(q),r=e&&e.getBoundingClientRect();
   return r&&r.width?[r.left,r.top,r.right,r.bottom].map(Math.round).join(','):''}).filter(Boolean).join(';')}
 function mapSync(retry){
+ /* away from the map a route still runs for the spoken guidance; the home screen looks after its own map */
+ if(!mode)return;
  var on=mapWanted()&&load('mapok',false);
  if(on)send('map?s=1&pan='+(mode==='map'&&!open_()?1:0)+'&vw='+W+'&r='+buttons()+'&c='+accent.slice(1)+(route?'&route='+route.id:'')+(route&&fitAsked===route.id?'&fit='+fitId:'')+(retry?'&retry=1':''));
  else send('map?s=0');
@@ -160,9 +165,11 @@ function camera(){
 /* the large arrow is only for the map screen on the car's display */
 function bigArrow(){return document.body.classList.contains('car')&&(mode==='map'||view==='harita')}
 function onPosition(here){guide(here);camera()}
+/* a route that is being followed keeps the GPS and the voice going on the home screen too */
+function navigating(){window.navigating=!!(route&&!start);return window.navigating}
 
 /* ---- search and route ---- */
-var rTimer=0,start=null,dest=null,route=null,routeAt=0,routeGen=0,offCount=0,routeNote='';
+var rerouteSaid=0,rTimer=0,start=null,dest=null,route=null,routeAt=0,routeGen=0,offCount=0,routeNote='';
 function place(f){var p=f.properties,sub=[p.street&&p.street+(p.housenumber?' '+p.housenumber:''),p.district,p.city,p.state,p.country].filter(function(x,i,a){return x&&a.indexOf(x)===i});
  return{p:f.geometry.coordinates,name:p.name||sub.shift()||'Adsız yer',sub:sub.join(', ')}}
 var sTimer=0,sGen=0,field='to';
@@ -191,18 +198,18 @@ function findRoute(fit){
  .then(function(o){
   if(gen!==routeGen)return;
   if(o.code!=='Ok'||!o.routes.length){route=null;routeNote='Bu iki nokta arasında yol bulunamadı';mapSync();turnInfo();return}
-  setRoute(o.routes[0],o.netId);
+  setRoute(o.routes[0],o.netId,fit?'Rota oluşturuldu.':'Yeni rota hazır.');
   if(fit&&(start||!(rawKmh()>5))){follow=false;$('dfollow').classList.remove('hide');fitAsked=route.id;fitId++;mapSync()}
  }).catch(function(){if(gen===routeGen){routeNote='Rota alınamadı · internet bağlantısını kontrol edin';turnInfo()}})}
-function setRoute(r,id){
+function setRoute(r,id,intro){
  var line=r.geometry.coordinates,along=[0];
  for(var i=1;i<line.length;i++)along.push(along[i-1]+meters(line[i-1],line[i]));
  var steps=[],from=0;
  (r.legs[0].steps||[]).forEach(function(s){var best=from,bd=1e12;
   for(var i=from;i<line.length;i++){var d=meters(line[i],s.maneuver.location);if(d<bd){bd=d;best=i}if(bd<5&&d>60)break}
-  from=best;steps.push({at:along[best],text:maneuver(s),road:s.name||''})});
- route={id:id,line:line,along:along,total:along[along.length-1],time:r.duration,dist:r.distance,steps:steps,here:0};
- offCount=0;routeNote='';$('dclear').classList.remove('hide');mapSync();if(fix&&!start)guide([fix.longitude,fix.latitude]);turnInfo()}
+  from=best;steps.push({at:along[best],text:maneuver(s),say:vedatVoice.phrase(s),road:s.name||''})});
+ route={id:id,line:line,along:along,total:along[along.length-1],time:r.duration,dist:r.distance,steps:steps,here:0,intro:intro};
+ offCount=0;routeNote='';$('dclear').classList.remove('hide');navigating();soundButton();mapSync();if(fix&&!start)guide([fix.longitude,fix.latitude]);turnInfo()}
 function maneuver(s){var t=s.maneuver.type,m=s.maneuver.modifier||'';
  var dir={left:'Sola dön',right:'Sağa dön','slight left':'Hafif sola','slight right':'Hafif sağa','sharp left':'Keskin sola','sharp right':'Keskin sağa',uturn:'U dönüşü yap',straight:'Düz devam et'}[m]||'Devam et';
  if(t==='arrive')return'Hedefe varış';if(t==='depart')return'Yola çık';
@@ -218,8 +225,10 @@ function guide(here){
   if(d<bd){bd=d;best=route.along[i]+t*(route.along[i+1]-route.along[i])}}
  route.here=best;
  if(bd>60&&fix.accuracy<40)offCount++;else offCount=0;
- if(offCount>=3&&Date.now()-routeAt>10000){offCount=0;findRoute(false)}
- if(route.total-best<30&&bd<60){routeNote='Hedefe vardınız';clearRoute(true)}
+ if(offCount>=3&&Date.now()-routeAt>10000){offCount=0;if(Date.now()-rerouteSaid>30000){rerouteSaid=Date.now();vedatVoice.say('Rota yeniden hesaplanıyor.')}findRoute(false)}
+ if(route.total-best<30&&bd<60){vedatVoice.say('Hedefinize vardınız.');routeNote='Hedefe vardınız';clearRoute(true,true)}
+ /* off the route the distances mean nothing */
+ else if(bd<=60||route.intro)vedatVoice.guide(route,rawKmh())
  turnInfo()}
 function turnInfo(){
  var box=$('dturn'),b=box.children[0],t=box.children[1],s=box.children[2];
@@ -229,8 +238,9 @@ function turnInfo(){
  b.textContent=!start&&next?km(next.at-route.here)+' · '+next.text:'→ '+dest.name;
  t.textContent=!start&&next&&next.road?next.road:'';
  s.textContent=km(left)+' · '+Math.max(1,Math.round(sec/60))+' dk · varış '+('0'+eta.getHours()).slice(-2)+':'+('0'+eta.getMinutes()).slice(-2)+(routeNote?' · '+routeNote:'')}
-function clearRoute(keepNote){route=null;dest=null;start=null;routeGen++;if(!keepNote)routeNote='';
- $('dfrom').value=$('dto').value='';$('dclear').classList.add('hide');mapSync();turnInfo();
+function clearRoute(keepNote,arrived){if(!arrived)vedatVoice.hush();route=null;dest=null;start=null;routeGen++;if(!keepNote)routeNote='';
+ $('dfrom').value=$('dto').value='';$('dclear').classList.add('hide');navigating();soundButton();mapSync();turnInfo();
+ if(!mode)send('drive?on=0');
  if(keepNote)setTimeout(function(){routeNote='';turnInfo()},8000)}
 
 /* ---- drawing ---- */
@@ -354,7 +364,7 @@ function run(){if(!frame&&mode)frame=requestAnimationFrame(loop)}
 var idleTimer=0;
 var chosen=true;
 function picking(){return!$('dpick').classList.contains('hide')}
-function open_(){return !$('dpick').classList.contains('hide')||!$('dsearch').classList.contains('hide')||!$('dask').classList.contains('hide')}
+function open_(){return !$('dpick').classList.contains('hide')||!$('dsearch').classList.contains('hide')||!$('dask').classList.contains('hide')||!$('dvoice').classList.contains('hide')}
 /* ten seconds without a touch: only the map or the dial is left */
 function touch(){if(!mode)return;root.classList.remove('idle');clearTimeout(idleTimer);
  idleTimer=setTimeout(function(){if(mode&&!open_())root.classList.add('idle');else touch()},10000)}
@@ -363,7 +373,7 @@ function show(){
  root.classList.toggle('mapmode',mode==='map');root.dataset.view=mode==='map'?'harita':view;
  $('dname').textContent=mode==='map'?'':VIEWS.find(function(v){return v[0]===view})[1];
  $('dwhere').classList.toggle('hide',mode!=='map');$('dgrid').classList.toggle('hide',mode!=='dials');$('dswitch').classList.toggle('hide',mode!=='dials');
- $('dzero').classList.toggle('hide',!(mode==='dials'&&(view==='kokpit'||view==='motor')));
+ $('dzero').classList.toggle('hide',!(mode==='dials'&&(view==='kokpit'||view==='motor')));soundButton();
  $('dattr').classList.toggle('hide',!(mode==='map'||MAPPED[view]));
  if(!picking()&&(mode==='map'||MAPPED[view])&&!load('mapok',false))$('dask').classList.remove('hide');else $('dask').classList.add('hide');
  gestures();layout();mapSync();lastInfo='';info();touch()}
@@ -373,11 +383,11 @@ window.driveRoute=function(h){
  if(m===mode){return}
  var was=mode;mode=m;window.driving=!!m;
  root.classList.toggle('hide',!m);document.body.classList.toggle('driving',!!m);
- $('dpick').classList.add('hide');$('dsearch').classList.add('hide');
+ $('dpick').classList.add('hide');$('dsearch').classList.add('hide');$('dvoice').classList.add('hide');
  if(m){if(!was){has=null;searching();mapState='';send('drive?on=1')}follow=true;$('dfollow').classList.add('hide');
   /* the dials start with their menu; a dial is opened from it */
   chosen=m!=='dials';if(!chosen)picker();show();run()}
- else{clearTimeout(idleTimer);send('map?s=0');send('drive?on=0');$('dask').classList.add('hide');mapState='';loading()}
+ else{clearTimeout(idleTimer);send('map?s=0');if(!navigating())send('drive?on=0');$('dask').classList.add('hide');mapState='';loading()}
  touched()};
 /* sideways swipe: the next dial */
 var sx=0,sy=0,swipe=false;
@@ -413,6 +423,15 @@ $('dwhere').onclick=function(){
  $('dshint').textContent=moving?'Güvenlik için araç dururken arayın':'En az 3 harf yazın. Haritaya uzun basarak da varış seçebilirsiniz.';
  $('dsearch').classList.remove('hide')};
 $('dsclose').onclick=function(){$('dsearch').classList.add('hide')};
+function soundButton(){$('dsound').classList.toggle('hide',!(mode==='map'||route))}
+$('dsound').onclick=function(){vedatVoice.panel();$('dvoice').classList.remove('hide');mapSync()};
+$('dvclose').onclick=function(){$('dvoice').classList.add('hide');mapSync();touch()};
+$('dvon').onclick=vedatVoice.toggle;
+$('dvless').onclick=function(){vedatVoice.volume(-20)};$('dvmore').onclick=function(){vedatVoice.volume(20)};
+$('dvrepeat').onclick=function(){vedatVoice.repeat(route)};
+$('dvtest').onclick=vedatVoice.test;
+/* a touch on the instruction says it again */
+$('dturn').onclick=function(){if(route)vedatVoice.repeat(route)};
 $('dclear').onclick=function(){clearRoute();$('dsearch').classList.add('hide')};
 $('dfollow').onclick=function(){follow=true;this.classList.add('hide');camera()};
 $('dzero').onclick=function(){acc.off=[acc.lat,acc.lon]};
@@ -427,7 +446,8 @@ window.vedatPaint=function(c,kind,w,h){var v=kmh()||0,r=Math.max(20,Math.min(w,h
  else draw(c,k,w,h,{x:w/2,y:k==='motor'?Math.min(h/2,r+4):h/2,r:k==='ruzgar'?Math.min(h*.6,w/3):r*.75,t:4,b:4,land:w>h},v)};
 /* the buttons of the home screen's player do the work */
 all('#dplay [data-d]').forEach(function(b){b.onclick=function(){var t=document.querySelector('#dock [data-cmd="'+b.dataset.d+'"]');if(t)t.click()}});
-setInterval(function(){if(!mode||document.hidden)return;
+setInterval(function(){if(!mode){if(navigating()&&!document.hidden)send('drive?on=1');return}
+ if(document.hidden)return;
  $('dtitle').textContent=$('mtitle').textContent;
  document.querySelector('#dplay [data-d="play"]').textContent=$('dock').classList.contains('on')?'⏸':'▶';
  info();send('bars?h=1');send('drive?on=1');mapSync()},1000);

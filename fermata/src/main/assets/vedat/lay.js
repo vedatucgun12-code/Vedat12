@@ -138,7 +138,7 @@ function mapOn(){
 function carBusy(){var c=load('caralive',null);return!car()&&!!c&&Date.now()-c[0]<4000}
 function sensors(on){
  if(on&&!carBusy()){gps=true;send('drive?on=1')}
- else if(gps){gps=false;if(!on&&!window.driving)send('drive?on=0')}}
+ else if(gps){gps=false;if(!on&&!window.driving&&!window.navigating)send('drive?on=0')}}
 function tick(){
  if(document.hidden)return;
  if(car()&&known){save('caralive',[Date.now(),window.vedatData?vedatData().raw:null]);

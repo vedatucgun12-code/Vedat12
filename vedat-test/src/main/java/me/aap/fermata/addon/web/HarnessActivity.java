@@ -18,6 +18,8 @@ import me.aap.fermata.ui.view.VedatOffline;
 /** The app's page in a real WebView, with the map related part of VedatBridge. */
 public class HarnessActivity extends Activity {
 	public WebView web;
+	public final me.aap.fermata.media.service.MediaSessionCallback player =
+			new me.aap.fermata.media.service.MediaSessionCallback();
 	private final MainActivityDelegate delegate = new MainActivityDelegate();
 
 	@Override
@@ -49,6 +51,10 @@ public class HarnessActivity extends Activity {
 							"1".equals(uri.getQueryParameter("on")) && view.isShown());
 					case "map" -> VedatDrive.map(view, uri);
 					case "cam" -> VedatDrive.camera(view, uri);
+					case "net" -> VedatDrive.request(view, uri);
+					case "say" -> VedatVoice.say(view, player, uri.getQueryParameter("t"),
+							Double.parseDouble(uri.getQueryParameter("v")));
+					case "hush" -> VedatVoice.hush();
 					case "off" -> VedatOffline.handle(view.getContext(), uri,
 							js -> view.evaluateJavascript(js, null));
 					default -> {}

@@ -247,6 +247,12 @@ public class MediaPlayerEngine extends MediaEngineBase
 	}
 
 	@Override
+	public void duck(boolean on) {
+		float v = on ? 0.25f : 1f;
+		player.setVolume(v, v);
+	}
+
+	@Override
 	public void mute(Context ctx) {
 		player.setVolume(0f, 0f);
 	}

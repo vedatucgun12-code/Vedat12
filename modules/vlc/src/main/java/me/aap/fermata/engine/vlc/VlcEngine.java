@@ -647,6 +647,11 @@ public class VlcEngine extends MediaEngineBase
 	}
 
 	@Override
+	public void duck(boolean on) {
+		player.setVolume(on ? 25 : 100);
+	}
+
+	@Override
 	public void mute(Context ctx) {
 		player.setVolume(0);
 	}

@@ -64,3 +64,10 @@ html.nativemap #drive{background:transparent}
 #dload i{width:34px;height:34px;border-radius:50%;border:4px solid #ffffff22;border-top-color:var(--accent);animation:dspin 1s linear infinite}
 #dload.failed i{display:none} #dload span{font-size:14px;text-shadow:0 1px 6px #000} #drive #dretry{padding:0 20px}
 @keyframes dspin{to{transform:rotate(360deg)}}
+/* spoken guidance */
+#dvoice{position:absolute;inset:0;z-index:5;background:var(--bg);overflow-y:auto;padding:12px;touch-action:pan-y}
+#drive #dvoice>button{display:block;width:100%;max-width:440px;min-height:52px;margin:0 auto 8px;border-radius:26px;background:var(--card);border:1px solid var(--line)}
+#drive #dvoice>button.on{background:var(--accent);color:var(--ink)}
+#dvoice .dvrow{display:flex;align-items:center;justify-content:space-between;max-width:440px;margin:0 auto 8px}
+#drive #dvoice .dvrow button{width:72px;height:52px;border-radius:26px;background:var(--card);border:1px solid var(--line);font-size:24px}
+#dvoice p{max-width:440px;margin:8px auto;color:var(--muted);font-size:14px}

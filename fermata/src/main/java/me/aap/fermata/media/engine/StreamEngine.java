@@ -431,6 +431,11 @@ public class StreamEngine implements MediaEngine, MediaEngine.Listener {
 	}
 
 	@Override
+	public void duck(boolean on) {
+		eng.duck(on);
+	}
+
+	@Override
 	public void mute(Context ctx) {
 		eng.mute(ctx);
 	}
