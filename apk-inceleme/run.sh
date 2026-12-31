@@ -2,6 +2,10 @@
 # runs on the emulator: 274 first, a map downloaded in it, then 275 over it without uninstalling
 cd "$(dirname "$0")/.."
 adb logcat -G 16M
+# the emulator launcher sometimes stops answering: keep its dialog away from the taps
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
+sleep 30
 echo "=== 274"
 adb install --no-streaming -g apk274/*.apk
 python3 apk-inceleme/ui.py v274
