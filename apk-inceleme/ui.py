@@ -56,7 +56,7 @@ version()
 launch()
 tag = sys.argv[1]
 shot(f'{tag}-1-acilis')
-if tag == 'v274':
+if tag == 'v275':
     # download a small district, to see that the update keeps it
     tap(r'^Ayarlar')
     if tap(r'Çevrimdışı Haritalarım') and tap(r'^Siirt$', 12):

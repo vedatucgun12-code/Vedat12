@@ -1,6 +1,6 @@
 name: APK Inceleme
 
-# Vedat: installs the 274 APK on an emulator and then the 275 APK over it, without uninstalling.
+# Vedat: installs the 275 APK on an emulator and then the 276 APK over it, without uninstalling.
 # Both APKs are already built. Builds nothing, publishes nothing.
 on:
   push:
@@ -15,18 +15,18 @@ permissions:
 
 jobs:
   inspect:
-    name: Update 274 to 275
+    name: Update 275 to 276
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Fetch the APKs of 274 and 275
+      - name: Fetch the APKs of 275 and 276
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for x in 274:18319124359 275:18332563436; do
+          for x in 275:18332563436 276:18354634579; do
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${x#*:}/zip" > a.zip
             unzip -q -o a.zip -d apk${x%:*}
             rm a.zip
@@ -45,6 +45,10 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           pip install -q pillow
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          ffmpeg -y -loglevel error -f lavfi -i color=c=orange:s=300x300:d=1 -frames:v 1 cover.png
+          ffmpeg -y -loglevel error -f lavfi -i sine=440:d=180 -i cover.png -map 0 -map 1 -c:v copy -id3v2_version 3 -metadata title="Deneme Sarkisi" -metadata artist="Deneme Sanatci" -disposition:v attached_pic DenemeSarkisi.mp3
+          ffmpeg -y -loglevel error -f lavfi -i testsrc=s=640x360:d=60 -f lavfi -i sine=300:d=60 -pix_fmt yuv420p -shortest "Deneme Video.mp4"
       - name: Open the screens on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
