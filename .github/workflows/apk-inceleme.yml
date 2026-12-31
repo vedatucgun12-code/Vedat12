@@ -1,0 +1,64 @@
+name: APK Inceleme
+
+# Vedat: looks into the test APKs already built (270 and 271): compares the pages inside with the
+# source and opens the screens on an emulator. Builds nothing, publishes nothing.
+on:
+  push:
+    branches: [derleme-kontrol]
+    paths:
+      - 'apk-inceleme/**'
+      - '.github/workflows/apk-inceleme.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  inspect:
+    name: Inspect the existing APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch the APKs of 270 and 271
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for x in 270:18282951498 271:18289186246; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${x#*:}/zip" > a.zip
+            unzip -q -o a.zip -d apk${x%:*}
+            rm a.zip
+            sha256sum apk${x%:*}/*.apk
+          done
+      - name: Compare the APK with the source
+        run: |
+          for x in 270:8ace4b7 271:31a0bfb; do
+            v=${x%:*}; c=${x#*:}
+            echo "=== APK $v, commit $c"
+            mkdir -p in$v src$v
+            unzip -q -o apk$v/*.apk 'assets/vedat/*' 'classes*.dex' -d in$v
+            git archive $c fermata/src/main/assets/vedat | tar -x -C src$v
+            ls -l in$v/assets/vedat | awk '{print "DOSYA", $5, $9}'
+            diff -rq in$v/assets/vedat src$v/fermata/src/main/assets/vedat && echo "ASSET: APK icindeki sayfalar commit $c ile birebir ayni"
+            for s in vedat-offline do=start 'tiles.openfreemap.org/styles/dark' 'case-off:off'; do
+              printf 'DEX %s: %s\n' "$s" "$(cat in$v/classes*.dex | grep -a -c -- "${s#case-off:}")"
+            done
+          done
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          pip install -q pillow
+      - name: Open the screens on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: apk-inceleme/run.sh
