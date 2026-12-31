@@ -17,7 +17,7 @@ LC=$!
 (while true; do echo "BELLEK $(date +%T) bos=$(free -m | awk '/Mem/{print $7}')MB emulator=$(ps -eo rss,comm --sort=-rss | awk '/qemu|emulator/{print int($1/1024); exit}')MB"; sleep 5; done) > /tmp/mem.txt 2>/dev/null &
 MEM=$!
 if [ "$MODE" != guncelleme ]; then
-  V=${MODE%-*}
+  V=${MODE%-*}; [ "$MODE" = mercek ] && V=276
   echo "=== $V tek basina"
   adb install --no-streaming -g apk$V/*.apk
   timeout 1500 python3 apk-inceleme/panel.py v$V

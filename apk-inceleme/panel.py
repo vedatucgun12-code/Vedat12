@@ -67,47 +67,51 @@ if b:
     time.sleep(5)
     adb('shell', 'input', 'keyevent', '127')
     time.sleep(2); shot(f'{tag}-p1-muzik')
-print('SONUC oynatici', tag, re.findall(r'state=PlaybackState \{state=\S+', adb('shell', 'dumpsys', 'media_session').decode('utf-8', 'replace'))[:2])
-for k in (1, 2, 3):
-    adb('shell', 'am', 'force-stop', PKG); time.sleep(2)
-    watch(f'soguk acilis {k}', start, 14)
+import os
+if os.environ.get('MODE') != 'mercek':
+    print('SONUC oynatici', tag, re.findall(r'state=PlaybackState \{state=\S+', adb('shell', 'dumpsys', 'media_session').decode('utf-8', 'replace'))[:2])
+    for k in (1, 2, 3):
+        adb('shell', 'am', 'force-stop', PKG); time.sleep(2)
+        watch(f'soguk acilis {k}', start, 14)
+        time.sleep(6)
+    shot(f'{tag}-p2-ana-sayfa')
+    for k, away in enumerate((3, 8, 20), 1):
+        adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); time.sleep(away)
+        watch(f'geri donus {k}', start)
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(.5)
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(4)
+    watch('geri tusuyla cikip acma', start, 14)
     time.sleep(6)
-shot(f'{tag}-p2-ana-sayfa')
-for k, away in enumerate((3, 8, 20), 1):
-    adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); time.sleep(away)
-    watch(f'geri donus {k}', start)
-adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(.5)
-adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(4)
-watch('geri tusuyla cikip acma', start, 14)
-time.sleep(6)
-adb('shell', 'am', 'force-stop', PKG); time.sleep(2)
-film('film-acilis', start)
-time.sleep(12)
-# other sections and back to the home page through the bottom bar
-def bar(pattern): return wait_for(pattern, 15, 2050, 9999)
-home = bar(r'^Ana ')
-for sec in (r'^YouTube', r'^TV', r'^Web', r'^(Ayarlar|Settings)'):
-    b = bar(sec)
-    if not b or not home: continue
-    adb('shell', 'input', 'tap', str(b[1]), str(b[2])); time.sleep(7)
-    watch('donus ' + sec, lambda: adb('shell', 'input', 'tap', str(home[1]), str(home[2])))
-# a video from the app's own list and back
-b = bar(r'^(Medya|Video)')
-if b:
-    adb('shell', 'input', 'tap', str(b[1]), str(b[2])); time.sleep(6)
-    n = wait_for(r'Deneme Video', 60)
-    if n:
-        press(n); time.sleep(8); shot(f'{tag}-p3-video')
-        watch('videodan cikis', lambda: adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'))
-        shot(f'{tag}-p4-video-sonrasi')
+    adb('shell', 'am', 'force-stop', PKG); time.sleep(2)
+    film('film-acilis', start)
+    time.sleep(12)
+    # other sections and back to the home page through the bottom bar
+    def bar(pattern): return wait_for(pattern, 15, 2050, 9999)
+    home = bar(r'^Ana ')
+    for sec in (r'^YouTube', r'^TV', r'^Web', r'^(Ayarlar|Settings)'):
+        b = bar(sec)
+        if not b or not home: continue
+        adb('shell', 'input', 'tap', str(b[1]), str(b[2])); time.sleep(7)
+        watch('donus ' + sec, lambda: adb('shell', 'input', 'tap', str(home[1]), str(home[2])))
+    # a video from the app's own list and back
+    b = bar(r'^(Medya|Video)')
+    if b:
+        adb('shell', 'input', 'tap', str(b[1]), str(b[2])); time.sleep(6)
+        n = wait_for(r'Deneme Video', 60)
+        if n:
+            press(n); time.sleep(8); shot(f'{tag}-p3-video')
+            watch('videodan cikis', lambda: adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'))
+            shot(f'{tag}-p4-video-sonrasi')
 if tag == 'v276':
     launch(); found = wait_for(r'^Kadranlar')
     if found:
         press(found)
         time.sleep(4); tap(r'^Kabul et', 0); time.sleep(4); shot(f'{tag}-p5-kadranlar')
         n = wait_for(r'^Mercek', 20)
-        if n: press(n)
-        for i in range(14):
+        if n: press(n); time.sleep(4)
+        n = wait_for(r'^Kabul et', 10)
+        if n: press(n); time.sleep(6)
+        for i in range(30):
             adb('emu', 'geo', 'fix', str(41.945 + i * .0002), str(37.932 + i * .0001), '500', '8', '45'); time.sleep(1)
         time.sleep(6)
         adb('shell', 'dumpsys', 'gfxinfo', PKG, 'reset')
@@ -115,3 +119,10 @@ if tag == 'v276':
         g = adb('shell', 'dumpsys', 'gfxinfo', PKG).decode('utf-8', 'replace')
         print('SONUC kare', re.findall(r'(Total frames rendered: \d+|Janky frames: [^\n]+)', g)[:2])
         print('SONUC bellek', re.findall(r'TOTAL PSS:\s+\d+', adb('shell', 'dumpsys', 'meminfo', PKG).decode('utf-8', 'replace'))[:1])
+        for k in range(4):
+            time.sleep(20); alive()
+        print('SONUC mercek 80 sn daha acik kaldi')
+        shot(f'{tag}-p6-mercek')
+        adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0')
+        adb('shell', 'settings', 'put', 'system', 'user_rotation', '1')
+        time.sleep(12); alive(); shot(f'{tag}-p7-mercek-yatay')

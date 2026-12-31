@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [276-a, 276-b, guncelleme]
+        mode: [mercek]
     env:
       MODE: ${{ matrix.mode }}
     runs-on: ubuntu-latest
