@@ -224,7 +224,7 @@ header{min-height:54px;border-bottom:1px solid var(--line);margin-bottom:10px;pa
 body.car #scene{opacity:.35} body.car .waves g,body.car .rain u,body.car .road .asphalt i{animation:none}
 /* second stage */
 @media (orientation:portrait){.wid{gap:8px} .wid svg.ic{width:32px;height:32px} .wid b{font-size:25px} .wid small{font-size:12px}}
-.app svg.pic{filter:drop-shadow(0 5px 5px #000b) drop-shadow(0 0 8px var(--glow))}
+.app svg.pic{filter:drop-shadow(0 5px 5px #000b) drop-shadow(0 0 8px var(--glow))} .app svg.pic.baked{filter:none;overflow:visible}
 a.wid{width:100%}
 #dsong{position:relative;padding-right:38px}
 .eq{position:absolute;right:2px;top:4px;height:26px;display:flex;align-items:flex-end;gap:3px}
@@ -637,6 +637,35 @@ function keep(c,sliders){paint(c,sliders);save('accent',c);send('color?c='+c.sli
 $('bgt').oninput=function(){tintv=+this.value;paintTint()};$('bgt').onchange=function(){save('tint',tintv);send('color?c='+accent.slice(1)+'&t='+tintv)};
 $('defcolor').onclick=function(){tintv=null;save('tint',null);keep(DEF,true)};
 paint(accent,true);
+/* The app's own colour theme is told only when the page is loaded. It is remembered, so that the next start
+   draws the page in it at once and not a second time. */
+window.vedatAccent=function(c){c=c.toLowerCase();save('acc0',c);var s=document.documentElement.style;if(s.getPropertyValue('--accent').trim().toLowerCase()!==c){s.setProperty('--accent',c);pictures()}};
+(function(){var c=load('acc0',null);if(c)document.documentElement.style.setProperty('--accent',c)})();
+/* The pictures of the cards are drawings with many parts, shadows and gradients: the most expensive thing in the
+   first frame. Once the app is at rest each is drawn into an image, in the present colours, and the next start
+   shows the images. Another colour or screen shape brings the drawings back until there are new images. */
+var PICS={},picTimer=0;
+function picKey(){var c=getComputedStyle(document.documentElement);return['1',c.getPropertyValue('--accent').trim(),NAVY.map(function(n){return c.getPropertyValue('--n'+n).trim()}).join(''),picSize()].join('|')}
+function picSize(){return innerWidth>innerHeight?440:600}
+function picSlot(){return innerWidth>innerHeight?'ikon.w':'ikon.p'}
+function pictures(){
+ var o=load(picSlot(),null),k=picKey();
+ all('#cards .card').forEach(function(c){var s=c.querySelector('svg.pic'),id=c.dataset.id;if(!s)return;
+  if(!PICS[id])PICS[id]=s.innerHTML;var img=o&&o.k===k&&o.i[id];
+  if(img){if(s.dataset.k!==k){s.innerHTML='<image x="-12" y="-12" width="124" height="116" href="'+img+'"/>';s.dataset.k=k;s.classList.add('baked')}}
+  else if(s.dataset.k){s.innerHTML=PICS[id];delete s.dataset.k;s.classList.remove('baked')}});
+ clearTimeout(picTimer);if(!o||o.k!==k)picTimer=setTimeout(function(){bake(k)},8000)}
+function bake(k){
+ if(document.hidden||window.driving||editing){picTimer=setTimeout(function(){bake(picKey())},8000);return}
+ var c=getComputedStyle(document.documentElement),w=picSize(),out={},ids=Object.keys(PICS);
+ function plain(t){return t.replace(/var\((--[\w-]+)(?:,([^()]*))?\)/g,function(m,n,d){return c.getPropertyValue(n).trim()||d||'none'})}
+ var defs=plain(document.getElementById('gA').parentNode.innerHTML);
+ (function next(){var id=ids.shift();
+  if(!id){if(k===picKey()){save(picSlot(),{k:k,i:out});pictures()}return}
+  var img=new Image();img.onerror=function(){};
+  img.onload=function(){var v=document.createElement('canvas');v.width=w;v.height=Math.round(w*116/124);
+   v.getContext('2d').drawImage(img,0,0,v.width,v.height);out[id]=v.toDataURL('image/webp',.8);setTimeout(next,60)};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 124 116" width="'+w+'" height="'+Math.round(w*116/124)+'"><defs>'+defs+'</defs><g style="filter:drop-shadow(0 3.4px 3.4px #000b) drop-shadow(0 0 5.4px '+plain('var(--glow)')+')">'+plain(PICS[id])+'</g></svg>')})()}
 /* the car and the phone share these settings: pick up changes made on the other */
 function reread(){var k=load('cal',0);if(k!==cal){cal=k;showCal()}var c=load('accent',DEF),t=load('tint',null);if(c!==accent||t!==tintv){tintv=t;paint(c,true)}var n=load('scr',null);if(n&&JSON.stringify(n)!==JSON.stringify(SCR)){SCR=n;screen_()}}
 setInterval(reread,2000);
@@ -729,5 +758,5 @@ function carStart(on){$('carstart').checked=on;$('carstartsum').textContent=on?'
 $('carstart').onchange=function(){carStart(this.checked);send('autostart?on='+(this.checked?1:0))};
 $('wxon').onchange=function(){useWx=this.checked;save('wx',useWx);wxGen++;wAt=0;gps(false);gps(true);wxShow();weather()};
 $('gpson').onchange=function(){useGps=this.checked;save('gps',useGps);if(!useGps)showSpeed(0);gps(false);gps(true);wxShow()};
-gps(true);wxShow();applyStyle();showCal();screen_();apply();driveInit();route();layInit();offInit();need();touched();
+gps(true);wxShow();applyStyle();showCal();screen_();apply();driveInit();route();layInit();offInit();pictures();setTimeout(need,6000);touched();
 </script></body></html>

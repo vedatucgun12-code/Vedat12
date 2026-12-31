@@ -13,7 +13,8 @@ root.innerHTML='<canvas id="dcv"></canvas><div id="dload" class="hide"><i></i><s
  '<div id="dmsg" class="hide"></div>'+
  '<div id="dturn" class="hide"><b></b><span></span><small></small></div>'+
  '<div id="dtop" class="ctrl"><button id="dexit" aria-label="Ana sayfaya dön">✕</button><button id="dwhere">📍 Nereye?</button><span id="dswitch"><button id="dback" aria-label="Önceki kadran">‹</button><b id="dname"></b><button id="dfwd" aria-label="Sonraki kadran">›</button></span></div>'+
- '<div id="dside" class="ctrl"><button id="dfollow" class="hide" aria-label="Konumuma dön">◎</button><button id="dsound" class="hide" aria-label="Sesli yönlendirme ayarları">🔊</button><button id="dzero" aria-label="G göstergesini sıfırla">G=0</button><button id="dtrip" aria-label="Yolculuğu sıfırla">↺</button></div>'+
+ '<div id="dside" class="ctrl"><button id="dfollow" class="hide" aria-label="Konumuma dön"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="2.200" class="dot"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4"/></svg></button><button id="dsound" class="hide" aria-label="Sesli yönlendirme ayarları">🔊</button><button id="dzero" aria-label="G göstergesini sıfırla">G=0</button><button id="dtrip" aria-label="Yolculuğu sıfırla">↺</button></div>'+
+ '<button id="dcomp" class="hide"></button><div id="dnote"></div>'+
  '<div id="dinfo"></div><div id="dattr">OpenFreeMap © OpenMapTiles · © OpenStreetMap</div>'+
  '<div id="dplay" class="ctrl"><span id="dtitle"></span><button data-d="prev" aria-label="Önceki">⏮</button><button data-d="play" aria-label="Oynat veya duraklat">▶</button><button data-d="next" aria-label="Sonraki">⏭</button><button id="dgrid" aria-label="Kadran seç">▦</button></div>'+
  '<div id="dpick" class="hide"><div class="dhead"><h2>Kadranlar</h2><button id="dpclose" aria-label="Kapat">✕</button></div><div id="dtiles"></div></div>'+
@@ -123,7 +124,7 @@ function mapShown(){return mapWanted()&&load('mapok',false)&&mapState==='ready'}
 /* the parts of the screen where a touch is for the page, not for the map */
 function buttons(){
  if(open_())return[0,0,W,H].join(',');
- var list=root.classList.contains('idle')?['#dturn']:['#dexit','#dwhere','#dfollow','#dsound','#dzero','#dtrip','#dplay','#dturn','#dload button'];
+ var list=root.classList.contains('idle')?['#dturn','#dcomp']:['#dexit','#dwhere','#dcomp','#dfollow','#dsound','#dzero','#dtrip','#dplay','#dturn','#dload button'];
  return list.map(function(q){var e=document.querySelector(q),r=e&&e.getBoundingClientRect();
   return r&&r.width?[r.left,r.top,r.right,r.bottom].map(Math.round).join(','):''}).filter(Boolean).join(';')}
 function mapSync(retry){
@@ -137,7 +138,7 @@ function mapSync(retry){
 function loading(){
  var on=mapWanted()&&load('mapok',false)&&mapState!=='ready',el=$('dload');
  el.classList.toggle('hide',!on);
- document.documentElement.classList.toggle('nativemap',mapShown());
+ document.documentElement.classList.toggle('nativemap',mapShown());followButton();
  if(!on){clearTimeout(loadTimer);loadTimer=0;return}
  var failed=mapState==='error'||mapState==='unsupported';
  el.classList.toggle('failed',failed);
@@ -146,22 +147,39 @@ function loading(){
  $('dretry').classList.toggle('hide',mapState!=='error');
  if(!failed&&!loadTimer)loadTimer=setTimeout(function(){loadTimer=0;if(mapState!=='ready'){mapState='error';loading()}},20000)}
 window.vedatMapState=function(s){if(mapState===s)return;mapState=s;loading();if(s==='ready'&&mode){lastInfo='';info();camera()}};
-window.vedatMapMoved=function(){follow=false;$('dfollow').classList.remove('hide')};
+window.vedatMapMoved=function(){follow=false;followButton()};
 window.vedatMapLong=function(lon,lat){if(mode==='map')setEnd('to',{p:[lon,lat],name:'Haritada seçilen nokta'})};
 $('dretry').onclick=function(){mapState='loading';mapSync(true)};
 addEventListener('online',function(){if(mapState==='error'){mapState='loading';mapSync(true)}if(dest&&!route)findRoute(true)});
 /* in the dials a finger swipes to the next dial, the map only follows the car */
-function gestures(){if(mode!=='map'){follow=true;$('dfollow').classList.add('hide')}}
+function gestures(){if(mode!=='map')follow=true;followButton()}
+/* the button back to the car: on every map, shining while the map has been moved away */
+function followButton(){var b=$('dfollow');b.classList.toggle('hide',!mapWanted());b.classList.toggle('away',!follow);
+ $('dcomp').classList.toggle('hide',!mapShown())}
+/* one compass and one "north up or driving direction" for the map, the dials and the home screen */
+var north=load('north',false),bearing=0;
+window.vedatCompass='<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20.500" class="r"/><g class="n"><path d="M22 3.500v4M40.500 22h-4M22 40.500v-4M3.500 22h4" class="t"/><path d="M22 8l5.500 14h-11z" class="u"/><path d="M22 36l5.500-14h-11z" class="d"/></g><circle cx="22" cy="22" r="2.200" class="c"/></svg>';
+function compassShow(){all('#dcomp,.lcomp').forEach(function(b){
+  if(!b.firstChild)b.innerHTML=vedatCompass;
+  var g=b.querySelector('.n'),t='rotate('+(-bearing)+' 22 22)';if(g.getAttribute('transform')!==t)g.setAttribute('transform',t);
+  b.classList.toggle('north',north);b.setAttribute('aria-label',north?'Pusula: kuzey yukarıda. Sürüş yönüne çevir':'Pusula: sürüş yönü yukarıda. Kuzeye sabitle')})}
+window.vedatCompassShow=compassShow;
+window.vedatBearing=function(b){if(b===bearing)return;bearing=b;compassShow()};
+window.vedatNorth=function(){return north};
+var noteTimer=0;
+window.vedatTurnMap=function(){north=!north;save('north',north);follow=true;followButton();compassShow();camera();
+ var n=$('dnote');n.textContent=north?'Kuzey yukarıda':'Sürüş yönü yukarıda';n.classList.add('show');clearTimeout(noteTimer);noteTimer=setTimeout(function(){n.classList.remove('show')},1600)};
+$('dcomp').onclick=vedatTurnMap;compassShow();
 function padding(){
  var v=mode==='map'?'harita':view,land=W>H;
  if(v==='kokpit')return[0,H*(land?.2:.25),0,0];
  if(v==='mercek')return[0,0,0,document.body.classList.contains('car')?Math.max(0,H-2*lensBox(room()).y):0];
- return[0,H*.3,0,0]}
+ return[0,H*(north?.12:.3),0,0]}
 function camera(){
  if(!mapShown()||!fix)return;
  var h=heading(),v=rawKmh()||0;
- send('cam?lat='+fix.latitude+'&lon='+fix.longitude+(h===null?'':'&h='+Math.round(h))+'&z='+(v>90?15:v>50?15.8:16.6)+
-  '&t='+(view==='ufuk'&&mode==='dials'?60:55)+'&p='+padding().map(Math.round).join(',')+'&vw='+W+'&f='+(follow?1:0)+(bigArrow()?'&big=1':''))}
+ send('cam?lat='+fix.latitude+'&lon='+fix.longitude+(h===null?'':'&h='+Math.round(h))+'&acc='+Math.round(fix.accuracy||0)+(north?'&n=1':'')+'&z='+(v>90?15:v>50?15.8:16.6)+
+  '&t='+(north?(view==='ufuk'&&mode==='dials'?45:30):view==='ufuk'&&mode==='dials'?60:55)+'&p='+padding().map(Math.round).join(',')+'&vw='+W+'&f='+(follow?1:0)+(bigArrow()?'&big=1':''))}
 /* the large arrow is only for the map screen on the car's display */
 function bigArrow(){return document.body.classList.contains('car')&&(mode==='map'||view==='harita')}
 function onPosition(here){guide(here);camera()}
@@ -199,7 +217,7 @@ function findRoute(fit){
   if(gen!==routeGen)return;
   if(o.code!=='Ok'||!o.routes.length){route=null;routeNote='Bu iki nokta arasında yol bulunamadı';mapSync();turnInfo();return}
   setRoute(o.routes[0],o.netId,fit?'Rota oluşturuldu.':'Yeni rota hazır.');
-  if(fit&&(start||!(rawKmh()>5))){follow=false;$('dfollow').classList.remove('hide');fitAsked=route.id;fitId++;mapSync()}
+  if(fit&&(start||!(rawKmh()>5))){follow=false;followButton();fitAsked=route.id;fitId++;mapSync()}
  }).catch(function(){if(gen===routeGen){routeNote='Rota alınamadı · internet bağlantısını kontrol edin';turnInfo()}})}
 function setRoute(r,id,intro){
  var line=r.geometry.coordinates,along=[0];
@@ -436,7 +454,7 @@ window.driveRoute=function(h){
  var was=mode;mode=m;window.driving=!!m;
  root.classList.toggle('hide',!m);document.body.classList.toggle('driving',!!m);
  $('dpick').classList.add('hide');$('dsearch').classList.add('hide');$('dvoice').classList.add('hide');
- if(m){if(!was){has=null;searching();mapState='';send('drive?on=1')}follow=true;$('dfollow').classList.add('hide');
+ if(m){if(!was){has=null;searching();mapState='';send('drive?on=1')}follow=true;followButton();
   /* the dials start with their menu; a dial is opened from it */
   chosen=m!=='dials';if(!chosen)picker();show();run()}
  else{clearTimeout(idleTimer);send('map?s=0');if(!navigating())send('drive?on=0');$('dask').classList.add('hide');mapState='';loading()}
@@ -485,13 +503,13 @@ $('dvtest').onclick=vedatVoice.test;
 /* a touch on the instruction says it again */
 $('dturn').onclick=function(){if(route)vedatVoice.repeat(route)};
 $('dclear').onclick=function(){clearRoute();$('dsearch').classList.add('hide')};
-$('dfollow').onclick=function(){follow=true;this.classList.add('hide');camera()};
+$('dfollow').onclick=function(){follow=true;followButton();camera()};
 $('dzero').onclick=function(){acc.off=[acc.lat,acc.lon]};
 $('dtrip').onclick=function(){newTrip();prev=null;info()};
 $('dyes').onclick=function(){save('mapok',true);$('dask').classList.add('hide');mapState='';mapSync();touch()};
 $('dno').onclick=function(){$('dask').classList.add('hide');if(mode==='map')location.hash='';else setView('kadran')};
 /* for the arranged home screen (lay.js): the measured values, and the dials drawn into its own canvases */
-window.vedatData=function(){return{kmh:kmh(),raw:rawKmh(),h:heading(),lat:fresh()?fix.latitude:undefined,lon:fresh()?fix.longitude:undefined,msg:has?message():''}};
+window.vedatData=function(){return{kmh:kmh(),raw:rawKmh(),h:heading(),acc:fresh()?fix.accuracy:0,lat:fresh()?fix.latitude:undefined,lon:fresh()?fix.longitude:undefined,msg:has?message():''}};
 window.vedatPaint=function(c,kind,w,h){var v=kmh()||0,r=Math.max(20,Math.min(w,h)/2-4),k=kind==='dial'?(MAPPED[view]?'kadran':view):kind;
  if(k==='g')gmeter(c,w/2,h/2,r);
  else if(k==='kadran')speedo(c,w/2,h/2,r,v,true);

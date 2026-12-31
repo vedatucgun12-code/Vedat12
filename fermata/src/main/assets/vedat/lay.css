@@ -68,3 +68,4 @@ html.mymap #lay .litem[data-id=map]{background:transparent;box-shadow:0 0 0 4000
 .lempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:30px;text-align:center;font-size:24px}
 #laymsg{min-height:18px;color:var(--accent);font-size:13px;font-weight:700}
 body.layout.nodock>#dock{visibility:hidden}
+#lay .lcomp{position:absolute;right:8px;top:8px;width:40px;height:40px;z-index:2}
