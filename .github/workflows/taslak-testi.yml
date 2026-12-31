@@ -36,7 +36,7 @@ jobs:
           latest() { gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name; }
           public() { curl -s -o /dev/null -w '%{http_code}' -L "$1"; }
           id() { gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name==\"$tag\" and .draft) | .id"; }
-          cleanup() { for i in $(id); do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$i"; echo "SONUC deneme taslagi silindi: $i"; done; }
+          cleanup() { if [ "$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)" = true ]; then gh release delete "$tag" --yes; echo "SONUC deneme taslagi silindi"; fi; }
           trap cleanup EXIT
           before=$(latest)
           echo "deneme" > deneme.txt
