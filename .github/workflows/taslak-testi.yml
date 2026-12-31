@@ -1,0 +1,54 @@
+# Vedat: tries the draft release script with a small text file. No APK is built, nothing is made public.
+name: Taslak Yayin Testi
+
+on:
+  push:
+    branches: [derleme-kontrol]
+    paths:
+      - '.github/scripts/taslak-yayin.sh'
+      - '.github/workflows/taslak-testi.yml'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No public publishing in the release files
+        run: |
+          files=".github/workflows/build-apk.yml .github/scripts/taslak-yayin.sh"
+          creates=$(grep -hE '^[^#]*gh release create' $files)
+          echo "$creates"
+          [ "$(echo "$creates" | wc -l)" = 1 ]
+          echo "$creates" | grep -q -- '--draft'
+          ! grep -hE '^[^#]*(--latest|--draft=false|softprops|action-gh-release)' $files
+          echo "SONUC statik: tek yayin komutu var ve taslak"
+
+      - name: Create a real draft, check it, remove only that one
+        run: |
+          tag="deneme-taslak-$GITHUB_RUN_ID"
+          latest() { gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name; }
+          public() { curl -s -o /dev/null -w '%{http_code}' -L "$1"; }
+          id() { gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name==\"$tag\" and .draft) | .id"; }
+          cleanup() { for i in $(id); do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$i"; echo "SONUC deneme taslagi silindi: $i"; done; }
+          trap cleanup EXIT
+          before=$(latest)
+          echo "deneme" > deneme.txt
+          bash .github/scripts/taslak-yayin.sh "$tag" "Deneme taslagi" "Otomatik test" deneme.txt
+          [ -n "$(id)" ]
+          echo "SONUC taslak olustu: draft=$(gh release view "$tag" --json isDraft --jq .isDraft)"
+          url=$(gh release view "$tag" --json assets --jq '.assets[0].url')
+          code=$(public "$url"); echo "SONUC taslak dosyasi oturumsuz indirme: HTTP $code"
+          [ "$code" = 404 ]
+          code=$(public "https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag"); echo "SONUC taslak sayfasi oturumsuz: HTTP $code"
+          [ "$code" = 404 ]
+          ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1
+          echo "SONUC git etiketi olusmadi"
+          after=$(latest); echo "SONUC son surum once=$before sonra=$after"
+          [ "$before" = "$after" ]
