@@ -4,15 +4,15 @@ from perfetto.trace_processor import TraceProcessor
 def adb(*a,t=90): return subprocess.run(['adb',*a],capture_output=True,timeout=t).stdout.decode('utf-8','replace')
 sys.path.insert(0,'acilis-olcum')
 import ek
-CSS=dict(ek.CSS,simdiki='',resimli='',eski275='')
+CSS=dict(ek.CSS,simdiki='',resimli='',eski275='',yeniilk='',yeni='')
 base=open('acilis-olcum/ana.html').read(); P='com.android.htmlviewer'
 print('SONUC viewer',adb('shell','pm','list','packages',P).strip())
 only=sys.argv[1:] or list(CSS)
-FILE={'resimli':'acilis-olcum/resimli.html','eski275':'acilis-olcum/eski275.html'}
+FILE={'yeniilk':'acilis-olcum/yeniilk.html','yeni':'acilis-olcum/yeni.html','resimli':'acilis-olcum/resimli.html','eski275':'acilis-olcum/eski275.html'}
 for k in only:
     open('x.html','w').write((open(FILE[k]).read() if k in FILE else base).replace('<!--EK-->','<style>'+CSS[k]+'</style>')); adb('push','x.html',f'/data/local/tmp/{k}.html'); adb('shell','chmod','644',f'/data/local/tmp/{k}.html')
 res={k:[] for k in only}
-for turn in range(4):
+for turn in range(6):
     for k in only:
         adb('shell','am','force-stop',P); time.sleep(2.5)
         p=subprocess.Popen('adb shell perfetto -o /data/misc/perfetto-traces/b.pftrace -t 12s -b 64mb sched view webview gfx am',shell=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1.5)

@@ -1,0 +1,600 @@
+<!DOCTYPE html><html lang="tr" translate="no" class="notranslate" style="--accent: #2f8cff; --ink: #fff; --tint: 0%; --wind: 4s; --road: 0s; --turn: 0deg; --tile: 126px;"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><meta name="color-scheme" content="dark"><title>Vedat</title>
+<style>
+:root{--tint:0%;--bg:color-mix(in srgb,var(--accent) calc(var(--tint)*.6),#0b0b0c);--card:color-mix(in srgb,var(--accent) var(--tint),#1c1c1e);--card2:color-mix(in srgb,var(--accent) calc(var(--tint)*1.3),#2a2a2d);--line:color-mix(in srgb,var(--accent) calc(var(--tint)*1.6),#343438);--accent:#e8b796;--ink:#17110d;--muted:#a8a8ac}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:#fff;font-family:sans-serif;padding:12px;user-select:none;-webkit-user-select:none}
+a{color:inherit;text-decoration:none} button,input{font:inherit;color:inherit;border:0;background:none}
+.hide{display:none!important}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 4px 10px;min-height:58px}
+header b{font-size:20px;letter-spacing:4px;color:var(--accent)}
+#now{text-align:right;line-height:1.2} #clock{font-size:18px;font-weight:800} #date{color:var(--muted);font-size:12px}
+h3{font-size:16px;margin:14px 4px 0}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;grid-auto-flow:dense}
+.card{background:var(--card);border-radius:22px;position:relative;min-height:126px;overflow:hidden}
+.card.wide{grid-column:span 2}
+.tile{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:12px;height:100%;min-height:126px;width:100%;text-align:left}
+.tile i{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--ink);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:18px;position:relative;z-index:1}
+.tile span{position:relative;z-index:1;text-shadow:0 1px 4px #000} .tile small{display:block;color:var(--muted);font-size:12px} .tile b{font-size:17px}
+.art{position:absolute;right:-6px;top:6px;width:104px;height:92px;pointer-events:none}
+.near{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px;height:100%;align-items:center} .near a{text-align:center;font-size:12px} .near span{display:block;font-size:24px;margin-bottom:4px}
+/* the player is drawn as a radio receiver */
+.radio{position:relative;margin-top:30px;background:var(--card2);border:3px solid var(--accent);border-radius:30px;padding:14px}
+.radio:before{content:'';position:absolute;right:38px;top:-32px;width:4px;height:40px;background:var(--accent);transform:rotate(32deg);border-radius:4px}
+.radio .top{display:flex;gap:12px;align-items:center}
+.speaker{width:76px;height:76px;flex:none;border-radius:50%;background:radial-gradient(circle,var(--bg) 2px,transparent 3px) 0 0/10px 10px,color-mix(in srgb,var(--accent) 27%,var(--bg));border:5px solid var(--bg)}
+.dial{flex:1;min-width:0;background:#f4e4d6;color:var(--ink);border-radius:14px;padding:8px 10px}
+.dial small{font-size:10px;letter-spacing:1px} .dial b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scale{height:14px;margin-top:4px;position:relative;background:repeating-linear-gradient(90deg,#17110d 0 1px,transparent 1px 9px)}
+.scale:after{content:'';position:absolute;left:58%;top:-2px;width:3px;height:18px;background:#d0402f}
+.radio .ctl{justify-content:space-between;margin-top:12px}
+.knob{width:38px;height:38px;border-radius:50%;background:var(--bg);border:3px solid #55555a;position:relative;flex:none}
+.knob:after{content:'';position:absolute;left:50%;top:4px;width:3px;height:12px;margin-left:-1.5px;background:var(--accent)}
+.ctl{display:flex;gap:10px;align-items:center} .round{width:52px;height:52px;border-radius:50%;background:var(--bg);color:var(--accent);font-size:18px;flex:none} .round.main{background:var(--accent);color:var(--ink);width:64px;height:64px}
+#player{background:var(--card);border:0;border-radius:28px;padding:14px}
+#player .head{display:flex;gap:14px;align-items:center} #disc{width:84px;height:84px;flex:none;border-radius:50%;background:radial-gradient(circle,var(--bg) 0 4px,var(--accent) 5px 16px,#000 17px 26px,var(--line) 27px 28px,#000 29px);border:2px solid #55555a}
+#player.on #disc{animation:spin 4s linear infinite;background-image:conic-gradient(#0000 0 40deg,#fff3 60deg,#0000 80deg),radial-gradient(circle,var(--bg) 0 4px,var(--accent) 5px 16px,#000 17px 26px,var(--line) 27px 28px,#000 29px)} @keyframes spin{to{transform:rotate(360deg)}}
+#song{flex:1;min-width:0} #song small{color:var(--accent);font-size:11px;letter-spacing:2px} #song b,#song span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #song b{font-size:22px} #song span{color:var(--muted);font-size:13px}
+#player .ctl{justify-content:center;gap:22px;margin-top:10px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card2);border-radius:16px;padding:8px 12px 8px 8px;margin-top:8px}
+.row i{width:40px;height:40px;flex:none;border-radius:12px;background:color-mix(in srgb,var(--accent) 27%,var(--bg));color:var(--accent);display:flex;align-items:center;justify-content:center;font-style:normal} .row span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#unused{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;padding:8px;gap:8px}
+#unused form{display:flex;gap:8px} #unused input{flex:1;min-width:0;background:var(--card);border-radius:18px;padding:0 14px;height:52px;user-select:text;-webkit-user-select:text}
+#unused .round.main{width:52px;height:52px;display:flex;align-items:center;justify-content:center}
+#gmap{flex:1;border:2px solid var(--accent);border-radius:20px;width:100%}
+body.page #speed,body.bigspeed #speed{display:none}
+.back{display:inline-flex;align-items:center;gap:6px;background:var(--card2);color:var(--accent);border-radius:20px;padding:12px 18px;font-weight:800;margin-bottom:10px}
+button.opt,label.opt{width:100%;text-align:left} label.opt input{width:28px;height:28px;accent-color:var(--accent)}
+.huge{font-size:60px!important} .leds{display:flex;gap:3px;justify-content:center;margin-top:6px} .leds u{width:9px;height:12px;border-radius:3px;background:var(--line)} .leds u.on{background:var(--accent);box-shadow:0 0 6px var(--accent)}
+.road .asphalt{position:absolute;inset:0;background:#232326;clip-path:polygon(42% 18%,58% 18%,96% 100%,4% 100%)} .road .asphalt i{position:absolute;left:calc(50% - 3px);top:-60px;bottom:0;width:6px;background:repeating-linear-gradient(var(--accent) 0 22px,transparent 22px 48px);animation:drive var(--road,0s) linear infinite} @keyframes drive{to{transform:translateY(48px)}}
+.ring{position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px;border-radius:50%;background:conic-gradient(var(--accent) var(--turn,0deg),var(--line) 0);-webkit-mask:radial-gradient(circle,#0000 54px,#000 55px);mask:radial-gradient(circle,#0000 54px,#000 55px)} .stage .ring+.num{transform:translateY(-50%)}
+.prev .huge{font-size:34px!important} .prev .leds u{width:4px;height:7px} .prev .ring{width:92px;height:92px;margin:-46px;-webkit-mask:radial-gradient(circle,#0000 36px,#000 37px);mask:radial-gradient(circle,#0000 36px,#000 37px)}
+#player{display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+#player:not(.st-queue) #queue{display:none} #player:not(.st-queue):not(.st-plain) #disc{display:none}
+#player.st-plain .ctl,#player.st-plain #disc{display:none}
+.stage{position:relative;height:150px;margin-bottom:8px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--accent) 27%,var(--bg)),var(--bg) 75%)}
+.stage .num{position:absolute;left:0;right:0;top:50%;transform:translateY(-42%);text-align:center;font-size:12px;color:var(--muted);text-shadow:0 1px 6px #000} .stage .num b{display:block;font-size:42px;color:#fff;line-height:1.05} .stage .num span{font-size:20px;color:#fff;font-weight:800}
+.gauge{display:block;height:100%;margin:auto} .arc{transition:stroke-dasharray .6s}
+.waves{position:absolute;left:0;top:0;width:200%;height:100%} .waves g{animation:flow var(--wind,4s) linear infinite} @keyframes flow{to{transform:translateX(-200px)}}
+.rain u{position:absolute;top:-20px;width:2px;height:16px;border-radius:2px;background:#fff6;animation:fall 1.6s linear infinite} @keyframes fall{to{transform:translateY(200px)}}
+.stage.mini{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px} .mini .cover{width:104px;height:104px;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--accent) 27%,var(--bg));color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:44px} .mini .track{width:70%;height:5px;border-radius:4px;background:#ffffff40} .mini .track i{display:block;height:100%;width:30%;background:var(--accent);border-radius:4px}
+.bars{display:none;align-items:flex-end;justify-content:center;gap:3px;height:22px;margin:6px 0 2px} .on .bars{display:flex} .bars u{width:5px;height:100%;border-radius:3px;background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 75%,#5a1500));transform-origin:bottom;animation:beat .8s ease-in-out infinite alternate} @keyframes beat{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+#np.on .cover{animation:pulse 1.2s ease-in-out infinite alternate} @keyframes pulse{from{box-shadow:0 0 0 0 transparent}to{box-shadow:0 0 0 12px color-mix(in srgb,var(--accent) 20%,transparent)}}
+#styles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px} #styles>button{background:var(--card);border:3px solid transparent;border-radius:24px;padding:6px 6px 10px;text-align:left;min-width:0} #styles>button.on{border-color:var(--accent)} #styles>button>b{display:block;margin:8px 4px 0;font-size:15px} #styles>button.on>b{color:var(--accent)} #styles>button>small{display:block;margin:0 4px;color:var(--muted);font-size:12px}
+.prev{height:110px;border-radius:18px;overflow:hidden;background:var(--bg);pointer-events:none} .prev .stage{height:110px;margin:0} .prev .num b{font-size:28px} .prev .mini .cover{width:66px;height:66px;font-size:28px}
+.p-queue,.p-plain{display:flex;align-items:center;justify-content:center;gap:12px} .p-queue .cover{width:66px;height:66px;border-radius:14px;background:color-mix(in srgb,var(--accent) 70%,#000);color:#17110d;display:flex;align-items:center;justify-content:center;font-size:30px} .lines i{display:block;width:60px;height:8px;border-radius:4px;background:#8a8a8e;margin:10px 0}
+.hint{color:var(--muted);font-size:13px;margin:10px 4px} #cal>b{display:block;margin:6px 4px} #calv{width:auto!important;border-radius:16px!important;background:var(--accent)!important;color:var(--ink)!important;font-size:16px!important;padding:0 14px;font-weight:800}
+@media (min-width:640px){#styles{grid-template-columns:repeat(3,1fr)} #player:not(.st-queue):not(.st-plain){display:grid;grid-template-columns:1.2fr 1fr;align-items:center;column-gap:14px} #player:not(.st-queue):not(.st-plain) #hero{grid-row:span 3} .stage{margin:0}}
+#cards{grid-auto-rows:minmax(var(--tile,126px),auto)!important}
+#player{height:100%}
+#np{text-align:center;background:linear-gradient(color-mix(in srgb,var(--accent) 14%,var(--bg)),var(--card));border-radius:28px;padding:14px;margin-bottom:10px} #np .cover{width:120px;height:120px;margin:0 auto 8px;border-radius:26px;overflow:hidden;background:color-mix(in srgb,var(--accent) 27%,var(--bg));color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:48px} .cover img{width:100%;height:100%;object-fit:cover}
+#nptitle{display:block;font-size:18px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical} #npartist{color:var(--muted)}
+.seek{display:flex;align-items:center;gap:10px;font-size:13px;margin:8px 0} .seek input{flex:1;accent-color:var(--accent);height:28px} #np .ctl{justify-content:center;gap:26px}
+#tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:8px} #tabs button{flex:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:11px 16px} #tabs button.on{background:color-mix(in srgb,var(--accent) 27%,var(--bg));border-color:var(--accent)}
+.row time{margin-left:auto;font-size:13px;color:var(--muted);flex:none} .row .open>span{flex:1} .row .open i{width:52px;height:52px;overflow:hidden} .row i img{object-fit:cover!important}
+#editbar{position:sticky;top:0;z-index:5;background:var(--card);border:2px solid var(--accent);border-radius:20px;padding:10px;margin-bottom:8px} #editbar p{font-size:13px;margin-bottom:8px} #editbar div{display:flex;gap:8px} #editbar button{flex:1;background:var(--card2);border-radius:14px;padding:11px} #editbar #done{background:var(--accent);color:var(--ink);font-weight:800}
+.editing header,.editing h3,.editing #speed{display:none}
+.card{container-type:normal} .tile i{flex:none} #hidden button{background:var(--card2);border-radius:14px;padding:10px 14px;margin:0 8px 8px 0}
+.editing .tools .x{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:50%;padding:0} .editing .tools .grip{position:absolute;right:4px;bottom:4px;width:52px;height:52px;border-radius:16px;font-size:24px;padding:0}
+#player{padding:10px 12px!important;border-radius:22px!important} #disc{width:58px!important;height:58px!important} #song b{font-size:18px!important}
+#player .ctl{margin-top:6px!important;gap:18px!important} #player .round{width:42px;height:42px;font-size:15px} #player .round.main{width:52px;height:52px}
+#queue .row{margin-top:6px;padding:5px 10px 5px 5px;font-size:14px;border-radius:12px} #queue .row i{width:30px;height:30px;border-radius:9px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px} .top h2{flex:1;margin:0!important} .top .round{display:flex;align-items:center;justify-content:center;font-size:24px;width:46px;height:46px;background:var(--card2)}
+#stage{display:flex;align-items:center;gap:12px;border:2px solid var(--accent);border-radius:24px;background:#000;padding:16px;min-height:130px;margin-bottom:10px} #stage img{width:56px;height:56px;object-fit:contain;border-radius:12px;background:var(--card)} #stage img:not([src]),#stage img[src=""]{display:none} #stage div{flex:1;min-width:0} #stage b{display:block;font-size:20px} #stage small{color:var(--muted)} #watch{background:var(--accent);color:var(--ink);border-radius:18px;padding:12px 18px;font-weight:800}
+#lq{width:100%;background:var(--card);border-radius:22px;padding:13px 16px;user-select:text;-webkit-user-select:text}
+#chips{display:flex;gap:8px;overflow-x:auto;margin-top:8px} #chips button{flex:none;background:var(--card);border-radius:16px;padding:10px 16px} #chips button.on{background:var(--accent);color:var(--ink)}
+#items{padding-bottom:20px} .row .open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left} .row .open small{display:block;color:var(--muted);font-size:12px} .row i img{width:100%;height:100%;object-fit:contain} .row.on{background:color-mix(in srgb,var(--accent) 27%,var(--bg))} .star{color:var(--accent);font-size:22px;padding:8px}
+#mock{grid-template-columns:22px 1fr 1fr!important;grid-template-rows:1fr 20px!important} #mock u{background:var(--card2);border-radius:10px;text-decoration:none} #mock u:first-child{grid-row:span 2} #mock u:nth-child(3){background:var(--accent)} #mock u:last-child{grid-column:span 2}
+h4{color:var(--accent);font-size:12px;letter-spacing:3px;margin:16px 4px 8px} .opt i{width:40px;height:40px;flex:none;border-radius:12px;background:color-mix(in srgb,var(--accent) 27%,var(--bg));color:var(--accent);display:flex;align-items:center;justify-content:center;font-style:normal} .opt em{font-style:normal;font-size:22px}
+.erow{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:14px;padding:6px;margin-top:6px} .erow i{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--accent);touch-action:none;font-size:20px} .erow span{flex:1} .erow button{padding:10px 12px;border-radius:12px;background:var(--card);font-size:13px} .erow button.on{background:var(--accent);color:var(--ink)} .erow.drag{outline:2px solid var(--accent)}
+.btn{display:block;width:100%;text-align:center;background:var(--accent);color:var(--ink);border-radius:26px;padding:14px;font-weight:800}
+#setpage h2{margin:4px 4px 10px} #preview{background:var(--card);border-radius:24px;padding:14px;margin-bottom:12px}
+#mock{height:110px;border-radius:16px;background:var(--bg);display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 16px;gap:8px;padding:10px;margin-bottom:12px} #mock i{background:var(--card2);border-radius:10px} #mock i:nth-child(2){background:var(--accent)} #mock i:last-child{grid-column:span 2;border-radius:8px}
+.opt{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:20px;padding:12px 14px;margin-bottom:8px} .opt span{flex:1} .opt small{display:block;color:var(--muted)} .opt button{width:48px;height:48px;border-radius:50%;background:var(--card2);color:var(--accent);font-size:24px}
+.tile{min-height:var(--tile,126px)} .card{min-height:var(--tile,126px)}
+@media (min-width:640px){#player{display:grid;grid-template-columns:1fr auto;column-gap:14px;padding:10px 14px} #player .ctl{margin:0} #queue{grid-column:span 2;display:flex;gap:8px;overflow-x:auto} #queue .row{width:200px;flex:none} #disc{width:60px;height:60px}}
+#edit{display:block;margin:14px auto;padding:12px 22px;border-radius:20px;background:var(--card);color:var(--accent);font-weight:700}
+#speed{position:fixed;z-index:30;background:var(--card);border:2px solid var(--accent);border-radius:50%;width:82px;height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted);pointer-events:none}
+#speed b{font-size:28px;color:#fff;line-height:1}
+#speed.tc{left:66%;top:6px;margin-left:-27px;width:54px;height:54px;font-size:9px} #speed.tc b{font-size:20px}
+#speed.tl{left:8px;top:8px} #speed.tr{right:8px;top:8px} #speed.bl{left:8px;bottom:8px} #speed.br{right:8px;bottom:8px}
+/* keep the speed circle off the player bar and the map buttons */
+body.sub #speed.bl,body.sub #speed.br{bottom:96px}
+#panel{background:var(--card);border-radius:22px;padding:14px;margin-top:10px}
+#panel label{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+#panel input[type=checkbox]{width:26px;height:26px;accent-color:var(--accent)}
+.corners{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0} .corners button{padding:12px;border-radius:14px;background:var(--card2)} .corners button.on{background:var(--accent);color:#17110d}
+.editing .card{outline:2px dashed var(--accent);touch-action:none} .editing .card>:not(.tools){pointer-events:none;opacity:.55}
+.tools{display:none;position:absolute;inset:0;z-index:3;align-items:center;justify-content:center;gap:10px;cursor:move} .editing .tools{display:flex}
+.tools button{background:var(--accent);color:#17110d;border-radius:14px;padding:10px 12px;font-weight:700;font-size:13px}
+.card.drag{opacity:.6}
+#radio h2{display:flex;align-items:center;gap:10px;font-size:22px} 
+#q{width:100%;background:var(--card);border-radius:18px;padding:14px;margin:10px 0;user-select:text;-webkit-user-select:text}
+#list{padding-bottom:100px} .st{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;margin-bottom:8px}
+.st button.n{flex:1;text-align:left;padding:16px 14px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .st.on{outline:2px solid var(--accent)}
+.st button.f{padding:14px 18px;font-size:22px;color:var(--accent)}
+#bar{position:fixed;left:8px;right:8px;bottom:8px;background:var(--card);border-radius:28px;border:3px solid var(--accent);padding:10px 14px;display:flex;gap:10px;align-items:center}
+#bar div{flex:1;min-width:0} #bar b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #bar small{color:var(--muted)}
+@media (min-width:640px){#cards{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:6px} body{padding:10px} header{padding-bottom:4px}
+ .radio{margin-top:24px;display:flex;gap:16px;align-items:center;padding:10px 14px} .radio .top{flex:1;min-width:0} .radio .ctl{margin:0;gap:8px} .knob{display:none} h3{margin-top:8px} .card[data-id=near].wide{grid-column:1/-1;min-height:84px}}
+.ctl svg{width:44%;height:44%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round} .ctl svg.fill{fill:currentColor}
+#find,#addf,#re2{flex:none}
+body.music{overflow:hidden}
+.music #listpage:not(.hide){display:flex;flex-direction:column;height:calc(100vh - 20px);height:calc(100dvh - 20px)}
+.music #listpage>.back,.music #listpage>.top,.music #lq{display:none} .music.search #lq{display:block;flex:none}
+.music #np:not(.hide){flex:none;position:relative;display:block;text-align:center;border-radius:34px;padding:18px 18px 16px;margin-bottom:14px;background:radial-gradient(120% 90% at 50% 0,color-mix(in srgb,var(--accent) 20%,var(--bg)) 0,color-mix(in srgb,var(--accent) 9%,var(--bg)) 55%,var(--bg) 100%)}
+.music #np .cover{width:min(38vw,19vh);height:min(38vw,19vh);margin:0 auto 12px;border-radius:30px;font-size:56px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 42%,var(--bg)),color-mix(in srgb,var(--accent) 15%,var(--bg)));box-shadow:0 12px 30px #000a}
+.music #nptitle{font-size:21px!important;line-height:1.3;font-weight:800;padding:0 6px}
+#npartist{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:var(--muted);margin-top:4px}
+.music .seek{margin:10px 4px 6px;font-weight:700;color:#e4d8d0}
+.seek input{-webkit-appearance:none;appearance:none;background:transparent} .seek input::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:#ffffff1f} .seek input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--accent)}
+.music #np .ctl{display:flex;justify-content:center;align-items:center;gap:22px}
+.music #np .ctl button{width:72px;height:72px;border-radius:50%;background:color-mix(in srgb,var(--accent) 28%,var(--card));color:#f4ebe6;display:flex;align-items:center;justify-content:center;border:0;padding:0}
+.music #np .ctl button.main{width:94px;height:94px;background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 85%,#fff),color-mix(in srgb,var(--accent) 75%,#000));color:#1c120d;box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 20%,transparent)}
+.music #tabs{flex:none;gap:12px;margin-bottom:12px;scrollbar-width:none} .music #tabs button{border-radius:30px;padding:15px 22px;font-weight:700;background:linear-gradient(var(--card2),var(--card));border:1px solid var(--line);color:#d8ccc5}
+.music #tabs button.on{background:linear-gradient(color-mix(in srgb,var(--accent) 36%,var(--bg)),color-mix(in srgb,var(--accent) var(--strong,68%),#000));border-color:var(--accent);color:#fff}
+.music #items{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
+.music #items .row{border-radius:24px;margin-bottom:10px;padding:8px 6px 8px 8px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) calc(var(--tint)*1.5),var(--n122150,#122150)),var(--card) 70%,var(--bg));border:0}
+.music #items .row.on{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) var(--strong,64%),#000),color-mix(in srgb,var(--accent) 22%,var(--bg)) 60%,var(--bg));outline:0}
+.music #items .row .open i{width:64px;height:64px;border-radius:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 34%,var(--bg)),color-mix(in srgb,var(--accent) 12%,var(--bg)))}
+.music #items .row .open>span{font-weight:800;font-size:16px;color:#fff} .music #items .row small{font-weight:400;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block} .music #items .row time{font-weight:700;color:#e4d8d0}
+.music #items .star{background:none;color:var(--muted);padding:0 6px}
+@media (min-width:640px) and (orientation:landscape){
+.music #listpage:not(.hide){display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:16px}
+.music #np:not(.hide){grid-column:1;grid-row:1/span 3;margin:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:12px}
+.music #np .cover{width:28vh;height:28vh;margin:0 auto 8px;flex:none} .music #nptitle{font-size:17px!important}
+.music #tabs{grid-column:2;grid-row:1} .music.search #lq{grid-column:2;grid-row:2} .music #items{grid-column:2;grid-row:3}
+.music #np .ctl button{width:58px;height:58px} .music #np .ctl button.main{width:74px;height:74px}}
+#player{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#player .stage{background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 14%,transparent),transparent);border-radius:0}
+#player .waves{-webkit-mask-image:linear-gradient(90deg,#0000,#000 18%,#000 82%,#0000);mask-image:linear-gradient(90deg,#0000,#000 18%,#000 82%,#0000)}
+#player .road .asphalt{-webkit-mask-image:linear-gradient(#0000,#000 45%);mask-image:linear-gradient(#0000,#000 45%)}
+#tip{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:var(--accent);padding:10px 18px;border-radius:20px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20;white-space:nowrap} #tip.show{opacity:1}
+#listpage>.back{position:sticky;top:6px;z-index:9;box-shadow:0 6px 14px #000a}
+header b small{font-size:13px;letter-spacing:1px;font-weight:600;color:var(--muted);margin-left:6px;white-space:nowrap}
+svg [fill="#e8b796"]{fill:var(--accent)} svg [stroke="#e8b796"]{stroke:var(--accent)} svg [fill="#4a382e"]{fill:color-mix(in srgb,var(--accent) 27%,var(--bg))} svg [stroke="#c4714a"]{stroke:color-mix(in srgb,var(--accent) 75%,#5a1500)} svg [fill="#f4e4d6"]{fill:color-mix(in srgb,var(--accent) 30%,#fff)}
+.ph{display:flex;align-items:center;gap:14px;margin-bottom:14px} .ph h2{flex:1} .ph a{width:52px;height:52px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:26px}
+.box{background:var(--card);border-radius:24px;padding:16px;margin-bottom:10px} .box>b{display:block;color:#c3c3cc;margin-bottom:10px}
+.demo{display:flex;align-items:center;gap:14px} .demo u{width:70px;height:70px;flex:none;border-radius:50%;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 65%,#000))} .demo div{flex:1} .demo small{display:block;color:var(--muted);font-size:13px} .demo span{background:var(--accent);color:var(--ink);border-radius:30px;padding:12px 18px;font-weight:800}
+.hsl{-webkit-appearance:none;appearance:none;width:100%;height:16px;border-radius:12px;margin:8px 0} .hsl::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0006}
+#sw{display:grid;grid-template-columns:repeat(5,1fr);gap:12px} #sw button{aspect-ratio:1;border-radius:50%} #sw button.on{outline:3px solid #fff;outline-offset:2px}
+.wide-btn{width:100%;background:var(--card2);border-radius:30px;padding:16px;font-weight:800}
+.seg{display:flex;gap:8px;margin-bottom:12px} .seg button{flex:1;padding:14px;border-radius:30px;background:var(--card);font-weight:800} .seg button.on{background:var(--accent);color:var(--ink)}
+#speed{display:none!important}
+#edit{display:none!important}
+
+/* ===== Vedat12 premium: navy + neon ===== */
+:root{--accent:#2f8cff;--ink:#fff;--muted:var(--n9db0d0,#9db0d0);--bg:color-mix(in srgb,var(--accent) var(--tint),var(--n030712,#030712));--card:color-mix(in srgb,var(--accent) var(--tint),var(--n0a1430,#0a1430));--card2:color-mix(in srgb,var(--accent) var(--tint),var(--n122150,#122150));--line:color-mix(in srgb,var(--accent) 34%,var(--n0a1430,#0a1430));--glow:color-mix(in srgb,var(--accent) 38%,transparent)}
+html{background:var(--n030712,#030712)}
+body{padding:10px 10px var(--dockh,150px);min-height:100vh}
+#scene{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;opacity:.75}
+header{min-height:54px;border-bottom:1px solid var(--line);margin-bottom:10px;padding:0 2px 8px;flex-wrap:wrap;gap:4px 10px}
+.logo{display:flex;align-items:center;gap:7px;font-weight:900;font-style:italic;font-size:21px;white-space:nowrap} .logo svg{width:30px;height:26px} .logo em{color:var(--accent);font-style:italic} .logo small{font-style:normal;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:1px}
+#now{display:flex;align-items:baseline;gap:8px;text-align:left} #clock{font-size:22px} 
+#status{display:flex;align-items:center;gap:10px;width:100%;justify-content:flex-end} #status svg{width:21px;height:21px;fill:none;stroke:var(--n4a5878,#4a5878);stroke-width:2;stroke-linecap:round;stroke-linejoin:round} #status .on svg{stroke:#fff;filter:drop-shadow(0 0 4px var(--accent))} #status a svg{stroke:#fff;width:25px;height:25px}
+#cards{gap:10px;margin-top:0}
+.card,.box,.opt,#panel,#preview{background:linear-gradient(160deg,var(--card2),var(--card) 45%,color-mix(in srgb,var(--card) 60%,#000));border:1px solid var(--line);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 16%,transparent),0 6px 16px #0008}
+.card{border-radius:20px;border-color:color-mix(in srgb,var(--accent) 55%,var(--n0a1430,#0a1430))}
+.card:active{box-shadow:0 0 20px var(--glow)}
+.app{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-height:var(--tile,150px);padding:8px 8px 14px;position:relative}
+.app svg.pic{flex:1;width:88%;min-height:0;height:0;filter:drop-shadow(0 0 7px var(--glow))}
+.app b{font-size:19px;margin-top:4px} .app i{position:absolute;right:9px;bottom:12px;width:24px;height:24px;border-radius:50%;border:2px solid var(--accent);font-style:normal;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1}
+.app:after{content:'';position:absolute;left:24%;right:24%;bottom:3px;height:3px;border-radius:3px;background:var(--accent);box-shadow:0 0 9px var(--accent)}
+.app.plain i{display:none}
+.wid{height:100%;min-height:var(--wid,108px);display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 10px}
+.wid svg.ic{width:40px;height:40px;flex:none;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px var(--glow))}
+.wid b{display:block;font-size:30px;line-height:1.1} .wid small{display:block;color:var(--muted);font-size:13px}
+#hero{width:100%;height:var(--wid,108px);touch-action:pan-y;overflow:hidden;border-radius:20px} #hero .stage{height:100%;margin:0;border-radius:20px;background:transparent} #hero .stage .num b{font-size:30px} #hero .huge{font-size:40px!important} #hero .ring{width:96px;height:96px;margin:-48px;-webkit-mask:radial-gradient(circle,#0000 40px,#000 41px);mask:radial-gradient(circle,#0000 40px,#000 41px)} #hero .leds u{width:6px;height:8px}
+.card[data-id=queue] #queue{padding:8px 10px} #queue:empty:after{content:'Sırada parça yok';display:block;color:var(--muted);font-size:13px;text-align:center;padding:14px} #queue .row{margin-top:4px}
+#cards{grid-auto-rows:minmax(min-content,auto)!important}
+.card[data-id=speed],.card[data-id=date],.card[data-id=weather],.card[data-id=queue]{min-height:var(--wid,108px)}
+.card[data-id=speed]{display:flex;align-items:center;padding-top:6px}
+/* fixed player */
+#dock{position:fixed;left:8px;right:8px;bottom:8px;z-index:12;border:1px solid color-mix(in srgb,var(--accent) 70%,#000);border-radius:22px;background:linear-gradient(180deg,var(--card2),var(--n050b1c,#050b1c));box-shadow:0 0 18px var(--glow),0 -6px 18px #000a;padding:9px 12px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 12px;align-items:center}
+#dcover{grid-row:span 2;width:56px;height:56px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--accent);background:var(--n0d1b40,#0d1b40);border:1px solid var(--line)}
+#dsong{min-width:0;display:block} #mtitle,#mfolder{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #mtitle{font-size:16px} #mfolder{font-size:12px;color:var(--muted)}
+#dock .seek{margin:0;font-size:11px;gap:7px} #dock .seek input{height:20px;min-width:0}
+#dock .ctl{grid-column:span 2;justify-content:space-between;margin:2px 4px 0}
+.ctl button.side{width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--n8fa0c4,#8fa0c4);position:relative} .ctl button.side.on{color:var(--accent);filter:drop-shadow(0 0 5px var(--accent))} .ctl button.side.one:after{content:'1';position:absolute;right:3px;top:2px;font-size:11px;font-weight:900}
+#dock .round{width:44px;height:44px;background:none;color:#fff;display:flex;align-items:center;justify-content:center} #dock .round.main{width:54px;height:54px;border:2px solid var(--accent);box-shadow:0 0 14px var(--glow),inset 0 0 10px var(--glow);background:var(--n07102a,#07102a);color:#fff}
+.music #dock,.editing #dock{display:none} body.music{padding-bottom:10px}
+#bar{display:none!important} #list{padding-bottom:0}
+.music #np .side{width:46px;height:46px} .music #np .ctl{gap:12px}
+.music #np .ctl button:not(.side){width:64px;height:64px} .music #np .ctl button.main{width:82px;height:82px}
+.round.main{color:#fff} .music #np .ctl button.main{color:var(--ink)}
+#tip{bottom:170px}
+.music #np .ctl{gap:8px!important} .music #np .ctl button.side{width:42px!important;height:42px!important;flex:none}
+.music #np .ctl button:not(.side){width:58px!important;height:58px!important;flex:none} .music #np .ctl button.main{width:74px!important;height:74px!important}
+@media (orientation:landscape) and (min-width:640px){.music #np .ctl{gap:5px!important} .music #np .ctl button.side{width:34px!important;height:34px!important} .music #np .ctl button:not(.side){width:46px!important;height:46px!important} .music #np .ctl button.main{width:60px!important;height:60px!important}}
+/* car / wide screens */
+@media (orientation:landscape) and (min-width:560px){
+ header{flex-wrap:nowrap} #status{width:auto;margin-left:auto} #now{margin-left:12px}
+ .app{min-height:var(--tile,150px)} .app b{font-size:18px}
+ #dock{grid-template-columns:56px minmax(0,1fr) auto} #dock .ctl{grid-column:3;grid-row:1/span 2;gap:6px;margin:0}
+ body{--dockh:92px} .wid b{font-size:26px}
+}
+@media (orientation:landscape) and (max-height:520px){header{min-height:40px;margin-bottom:6px;padding-bottom:4px} body{--dockh:80px;padding-top:6px} #dock{padding:5px 10px} .wid{--wid:84px} #hero{--wid:84px}}
+/* small or short landscape screens (most car screens): the player stays one low row with all its buttons */
+@media (orientation:landscape) and (max-width:699px),(orientation:landscape) and (max-height:420px){
+ #dock{grid-template-columns:40px minmax(0,1fr) auto;gap:2px 8px;padding:5px 8px} #dcover{width:40px;height:40px;font-size:20px}
+ #dock .ctl{grid-column:3;grid-row:1/span 2;gap:2px;margin:0} #dock .ctl button.side{width:30px;height:36px} #dock .round{width:38px;height:38px} #dock .round.main{width:44px;height:44px}
+ #dock .eq{display:none} #dsong{padding-right:0} #mtitle{font-size:14px} body{--dockh:80px}
+}
+/* on the car screen: no moving decoration */
+body.car #scene{opacity:.35} body.car .waves g,body.car .rain u,body.car .road .asphalt i{animation:none}
+/* second stage */
+@media (orientation:portrait){.wid{gap:8px} .wid svg.ic{width:32px;height:32px} .wid b{font-size:25px} .wid small{font-size:12px}}
+.app svg.pic{filter:drop-shadow(0 5px 5px #000b) drop-shadow(0 0 8px var(--glow))} .app svg.pic.baked{filter:none;overflow:visible}
+a.wid{width:100%}
+#dsong{position:relative;padding-right:38px}
+.eq{position:absolute;right:2px;top:4px;height:26px;display:flex;align-items:flex-end;gap:3px}
+.eq u{width:4px;height:100%;border-radius:2px;background:var(--accent);transform:scaleY(.2);transform-origin:bottom}
+#dock.on .eq u{animation:beat .7s ease-in-out infinite alternate} .eq u:nth-child(2){animation-delay:-.3s!important} .eq u:nth-child(3){animation-delay:-.5s!important} .eq u:nth-child(4){animation-delay:-.15s!important} .eq u:nth-child(5){animation-delay:-.6s!important}
+body.car .eq u{animation-duration:1.4s!important}
+@media (orientation:landscape) and (min-width:560px){
+ #cards{column-gap:6px}
+ .card[data-id=web] .app,.card[data-id=settings] .app{min-height:var(--wid);height:100%;padding:6px 4px 10px} .card[data-id=web],.card[data-id=settings]{min-height:var(--wid)}
+ .card[data-id=web] .app i,.card[data-id=settings] .app i{display:none} .card[data-id=web] .app b,.card[data-id=settings] .app b{font-size:14px}
+ .wid{gap:7px;padding:6px} .wid svg.ic{width:28px;height:28px} .wid b{font-size:22px} .wid small{font-size:11px}
+ .card[data-id=queue] #queue{display:block;padding:6px;overflow:hidden} .card[data-id=queue] #queue .row{width:auto;margin-top:3px;padding:4px 8px;font-size:12px} .card[data-id=queue] #queue .row i{display:none}
+}
+@media (max-width:999px) and (orientation:landscape){.app i{display:none} .app b{font-size:16px}}
+.ph h2{margin:0}
+.search{display:flex;gap:10px;margin-bottom:12px} .search input{flex:1;min-width:0;height:56px;border-radius:28px;padding:0 20px;font-size:17px;background:var(--card);border:1px solid color-mix(in srgb,var(--accent) 60%,var(--n0a1430,#0a1430));box-shadow:0 0 12px var(--glow);user-select:text;-webkit-user-select:text}
+.search button{width:56px;height:56px;flex:none;border-radius:50%;background:var(--accent)} .search svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.500;stroke-linecap:round}
+.resume{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 80%,#fff),color-mix(in srgb,var(--accent) 70%,#000));color:var(--ink);box-shadow:0 6px 18px var(--glow)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} @media (orientation:landscape){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tiles a{display:flex;align-items:center;gap:10px;padding:14px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));box-shadow:0 6px 14px #0008} .tiles i{width:38px;height:38px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-style:normal;background:linear-gradient(145deg,var(--accent),color-mix(in srgb,var(--accent) 45%,#000))}
+.chip{display:inline-block;margin:0 8px 8px 0;padding:11px 16px;border-radius:20px;background:var(--card2);border:1px solid var(--line)} .chip.clear{color:var(--muted)}
+#wxpage .box p{font-size:14px;line-height:1.5;color:var(--muted);margin-top:4px} #wxpage .box p strong{color:#fff} #wxpage input[type=checkbox]{width:30px;height:30px;accent-color:var(--accent)}
+/* narrow screen, e.g. phone with the side menu */
+@media (max-width:340px){.app i{display:none} body{overflow-x:hidden} #dock{padding-left:8px;padding-right:8px} body .ctl{gap:2px!important} body .ctl button.side{width:28px!important;min-width:0!important;padding:0!important} body .ctl button:not(.side){width:36px!important;height:36px!important;min-width:0!important;padding:0!important} body .ctl button.main{width:46px!important;height:46px!important} #listpage,#tabs{max-width:100%;min-width:0} .tiles>*{min-width:0;overflow:hidden} .tiles b{font-size:13px;overflow-wrap:anywhere} .box.demo{flex-wrap:wrap}}
+@media (max-width:340px){.music #np div.ctl{gap:2px!important} .music #np div.ctl button.side{width:28px!important;height:34px!important} .music #np div.ctl button:not(.side){width:40px!important;height:40px!important} .music #np div.ctl button.main{width:52px!important;height:52px!important}}
+</style><style>/* Vedat: full screen map and dials */
+body.driving{overflow:hidden}
+body.driving>#dock,body.driving>#home,body.driving>#tip{display:none!important}
+#drive{position:fixed;inset:0;z-index:40;background:#07080a;overflow:hidden;touch-action:none;color:#fff}
+#drive input{touch-action:auto}
+#dcv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#drive .ctrl{transition:opacity .25s} #drive.idle .ctrl{opacity:0;pointer-events:none}
+#drive button{min-width:44px;height:44px;border-radius:22px;background:#15171bdd;border:1px solid color-mix(in srgb,var(--accent) 45%,#15171b);color:#fff;font-weight:800}
+#dtop{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:8px;align-items:center;z-index:2;pointer-events:none}
+#dtop button{pointer-events:auto} #dswitch{margin-left:auto;display:flex;align-items:center;gap:6px} #dwhere{padding:0 18px} #dname{min-width:86px;text-align:center;font-size:18px;text-shadow:0 1px 6px #000}
+#drive.idle #dtop button{pointer-events:none}
+#dside{position:absolute;right:8px;top:60px;display:flex;flex-direction:column;gap:8px;z-index:2}
+#dside button{font-size:14px}
+#dmsg{position:absolute;left:12px;right:12px;top:58px;margin:auto;max-width:420px;text-align:center;background:#000c;border:1px solid var(--accent);border-radius:14px;padding:8px 12px;font-size:13px;z-index:3;pointer-events:none}
+#dturn{position:absolute;left:8px;top:60px;max-width:min(330px,calc(100% - 76px));background:#0d0f13ee;border:1px solid var(--accent);border-radius:16px;padding:8px 12px;z-index:2}
+#dmsg:not(.hide)~#dturn{top:112px}
+#dturn b{display:block;font-size:19px} #dturn span{display:block;font-size:14px} #dturn small{display:block;color:#a9b2c4;font-size:12px}
+#dinfo{position:absolute;left:8px;right:8px;bottom:68px;display:flex;justify-content:space-around;pointer-events:none;text-shadow:0 1px 6px #000,0 0 10px #000}
+#dinfo small{display:block;color:#a9b2c4;font-size:12px} #dinfo b{font-size:19px}
+#drive.idle #dinfo{bottom:20px}
+#dattr{z-index:1;position:absolute;left:8px;bottom:118px;font-size:10px;color:#9aa0ab;text-shadow:0 1px 3px #000;pointer-events:none}
+#drive.idle #dattr{bottom:4px}
+.mapmode #dattr,#drive[data-view=harita] #dattr{bottom:134px}
+.mapmode.idle #dattr,#drive.idle[data-view=harita] #dattr{bottom:4px}
+.mapmode #dinfo,#drive[data-view=harita] #dinfo{left:8px;right:auto;bottom:74px;gap:14px;justify-content:flex-start;background:#0d0f13d9;border-radius:14px;padding:6px 12px}
+.mapmode #dinfo b,#drive[data-view=harita] #dinfo b{font-size:16px}
+#drive.mapmode.idle #dinfo,#drive.idle[data-view=harita] #dinfo{bottom:20px}
+#dplay{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:8px;align-items:center;justify-content:center;z-index:2}
+#dtitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;text-shadow:0 1px 4px #000,0 0 8px #000}
+#dpick,#dsearch,#dask{position:absolute;inset:0;z-index:5;background:var(--bg);overflow-y:auto;padding:12px;touch-action:pan-y}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#dtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} @media (min-width:600px){#dtiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#drive #dtiles button{height:auto;border-radius:18px;padding:6px 6px 10px;background:var(--card);min-width:0} #drive #dtiles button.on{border:3px solid var(--accent)}
+#dtiles span{display:block;font-size:15px}
+@media (min-width:460px) and (max-width:599px){#dtiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#dtiles canvas{width:100%;display:block;border-radius:12px;background:#07080a;margin-bottom:6px}
+#dsearch input{display:block;width:100%;height:52px;border-radius:26px;padding:0 18px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);user-select:text;-webkit-user-select:text}
+#dsearch p{font-size:13px;color:var(--muted);margin:4px 6px 8px}
+#drive #dres button{display:block;width:100%;height:auto;text-align:left;border-radius:16px;padding:10px 14px;margin-bottom:6px;background:var(--card)}
+#dres small{display:block;color:var(--muted);font-weight:400}
+#dsearch>small{display:block;color:var(--muted);font-size:11px;margin-top:10px}
+#drive #dclear{width:100%;margin-top:6px}
+#dask>div{max-width:440px;margin:8vh auto 0;background:var(--card);border-radius:22px;padding:18px} #dask p{font-size:14px;line-height:1.5;margin:10px 0 14px;color:var(--muted)} #dask p b{color:#fff}
+#drive #dask button{width:100%;margin-bottom:8px} #drive #dyes{background:var(--accent);color:var(--ink)}
+@media (orientation:landscape){
+ #dinfo{bottom:60px} #dattr{bottom:104px}
+ #dmsg{top:54px}
+ .mapmode #dinfo,#drive[data-view=harita] #dinfo{bottom:60px}
+ .mapmode #dattr,#drive[data-view=harita] #dattr{bottom:116px}
+ .mapmode.idle #dattr,#drive.idle[data-view=harita] #dattr{bottom:4px}
+}
+/* Cockpit: the trip figures are a small box like on the map, so that the map stays wide */
+#drive[data-view=kokpit] #dinfo{left:8px;right:auto;gap:12px;justify-content:flex-start;background:#0d0f13d9;border-radius:14px;padding:5px 10px;bottom:74px}
+#drive[data-view=kokpit] #dinfo b{font-size:15px} #drive[data-view=kokpit] #dinfo small{font-size:11px}
+#drive.idle[data-view=kokpit] #dinfo{bottom:20px}
+#drive[data-view=kokpit] #dattr{bottom:194px} #drive.idle[data-view=kokpit] #dattr{bottom:4px}
+@media (orientation:landscape){#drive[data-view=kokpit] #dinfo{bottom:60px} #drive[data-view=kokpit] #dattr{bottom:128px} #drive.idle[data-view=kokpit] #dinfo{bottom:20px} #drive.idle[data-view=kokpit] #dattr{bottom:4px}}
+@media (max-width:340px){#dtitle{display:none} #dinfo b{font-size:15px}}
+/* the native map is behind the page: the page is see-through there */
+html.nativemap,html.nativemap body{background:transparent!important}
+html.nativemap body::before,html.nativemap body::after{display:none!important}
+html.nativemap #drive{background:transparent}
+#dload{position:absolute;left:0;right:0;top:34%;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:0 20px;z-index:1}
+#dload i{width:34px;height:34px;border-radius:50%;border:4px solid #ffffff22;border-top-color:var(--accent);animation:dspin 1s linear infinite}
+#dload.failed i{display:none} #dload span{font-size:14px;text-shadow:0 1px 6px #000} #drive #dretry{padding:0 20px}
+@keyframes dspin{to{transform:rotate(360deg)}}
+/* spoken guidance */
+#dvoice{position:absolute;inset:0;z-index:5;background:var(--bg);overflow-y:auto;padding:12px;touch-action:pan-y}
+#drive #dvoice>button{display:block;width:100%;max-width:440px;min-height:52px;margin:0 auto 8px;border-radius:26px;background:var(--card);border:1px solid var(--line)}
+#drive #dvoice>button.on{background:var(--accent);color:var(--ink)}
+#dvoice .dvrow{display:flex;align-items:center;justify-content:space-between;max-width:440px;margin:0 auto 8px}
+#drive #dvoice .dvrow button{width:72px;height:52px;border-radius:26px;background:var(--card);border:1px solid var(--line);font-size:24px}
+#dvoice p{max-width:440px;margin:8px auto;color:var(--muted);font-size:14px}
+/* compass, back to the car, north up */
+.lcomp,#drive #dcomp{width:44px;height:44px;min-width:0;padding:0;border-radius:50%;border:0;background:#0a1226d9;box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
+#drive #dcomp{position:absolute;right:8px;top:60px;z-index:2}
+.lcomp svg,#dcomp svg{display:block;width:100%;height:100%;fill:none}
+.lcomp .r,#dcomp .r{stroke:color-mix(in srgb,var(--accent) 60%,#0a1226);stroke-width:1} .lcomp .t,#dcomp .t{stroke:#9fb3d8;stroke-width:1.5;stroke-linecap:round}
+.lcomp .u,#dcomp .u{fill:#ff5548} .lcomp .d,#dcomp .d{fill:#dfe8f8} .lcomp .c,#dcomp .c{fill:#0a1226}
+#drive #dcomp.north,.lcomp.north{box-shadow:0 0 0 2px var(--accent)}
+#dside{top:112px} #dmsg:not(.hide)~#dcomp{top:112px} #dmsg:not(.hide)~#dside{top:60px}
+#drive #dfollow{padding:0;width:44px} #dfollow svg{display:block;width:24px;height:24px;margin:auto;fill:none;stroke:#cfe0ff;stroke-width:2;stroke-linecap:round} #dfollow .dot{fill:#cfe0ff;stroke:none}
+#drive #dfollow.away{background:var(--accent);border-color:#fff8} #dfollow.away svg{stroke:#fff} #dfollow.away .dot{fill:#fff}
+#dnote{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);background:#0a1226e6;border-radius:16px;padding:8px 16px;font-size:14px;font-weight:700;z-index:3;pointer-events:none;visibility:hidden} #dnote.show{visibility:visible}
+@media (orientation:landscape){#drive #dcomp{right:60px;top:60px} #dside{top:60px} #dmsg:not(.hide)~#dcomp{top:60px} #dnote{bottom:112px}}
+
+/* Vedat: the home screen arranged by the user. Colours come from the app's theme variables only. */
+#lay,#layed{position:fixed;inset:0;font-family:sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#lay{z-index:11;overflow:hidden;background:var(--bg)}
+.layhead{position:absolute;left:8px;right:8px;top:0;height:36px;display:flex;align-items:center;justify-content:space-between;z-index:3;font-weight:800;font-size:15px}
+.layhead a{width:34px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--accent);text-decoration:none;font-size:18px}
+.litem{position:absolute;overflow:hidden;border-radius:16px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 0 10px color-mix(in srgb,var(--accent) 16%,transparent)}
+.litem[data-id=map]{z-index:0}.litem:not([data-id=map]){z-index:1}
+.litem canvas{display:block;width:100%;height:100%}
+.litem a{color:inherit;text-decoration:none}
+.litem button{font:inherit;color:#fff;background:none;border:0}
+.lmini{display:flex;align-items:center;gap:10px;height:100%;padding:8px}
+.lmini i{height:100%;max-height:64px;aspect-ratio:1;flex:none;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--accent);background:var(--card);font-size:24px}
+.lmini i img{width:100%;height:100%;object-fit:cover}
+.lmini span{min-width:0}.lmini b,.lmini small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmini small{color:var(--muted)}
+.lkeys{display:flex;align-items:center;justify-content:space-evenly;height:100%}
+.lkeys button{height:min(100%,64px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.lkeys button.main{border:2px solid var(--accent);box-shadow:0 0 12px var(--glow)}
+.lkeys svg{width:45%;height:45%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lkeys svg.fill{fill:currentColor}.lkeys button.on{color:var(--accent)}
+.lcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));grid-auto-rows:minmax(44px,1fr);gap:4px;padding:4px;height:100%;overflow:auto}
+.lcards a{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:2px 6px;overflow:hidden;white-space:nowrap;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:13px}
+.lcards.row1{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(112px,1fr);grid-template-rows:1fr}
+.lico{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;font-style:normal;font-size:19px;font-weight:900;color:var(--accent)}
+.lico svg,.lico canvas{width:100%;height:100%}
+.lico svg[viewBox="0 0 24 24"]{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lico svg.fill{fill:var(--accent)}
+/* the wind drawing is made to fill a whole stage: kept inside its icon */
+.lico svg.waves{position:static;width:100%}.lico .waves g{stroke-width:5;animation:none}
+.lqueue{height:100%;overflow:auto;padding:6px}
+.lqueue button{display:block;width:100%;text-align:left;padding:8px;margin-bottom:4px;border-radius:10px;background:var(--card);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.lqueue p{color:var(--muted);text-align:center;font-size:13px;padding-top:12px}
+.lrain{height:100%}.lrain .stage{height:100%;margin:0}
+.lspd{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;line-height:1}
+.lspd b{font-weight:900}.lspd small{color:var(--accent);margin-top:4px}
+.lnote{position:absolute;left:6px;right:6px;bottom:4px;text-align:center;font-size:11px;color:var(--muted);text-shadow:0 1px 3px #000;pointer-events:none}
+.lmap .lnote{top:8px;bottom:auto}
+.lmap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:8px;font-size:13px}
+.lmap a{padding:10px 16px;border-radius:20px;background:var(--accent);color:var(--ink);font-weight:800}
+.lattr{position:absolute;right:6px;bottom:3px;font-size:9px;color:#cdd3df;text-shadow:0 1px 3px #000}
+/* the native map is behind the page: only its own rectangle is see-through */
+html.mymap,html.mymap body{background:transparent!important}
+html.mymap body::before,html.mymap body::after,html.mymap #scene,html.mymap #home{display:none!important}
+html.mymap #lay{background:transparent}
+html.mymap #lay .litem[data-id=map]{background:transparent;box-shadow:0 0 0 4000px var(--bg)}
+/* the editor */
+#layed{z-index:40;background:var(--bg);overflow:auto;padding:10px 10px 16px;display:flex;flex-direction:column;gap:8px;text-align:center}
+#layed h2{font-size:21px}#layed>p{color:var(--muted);font-size:13px}
+#layed button,#layed a{font:inherit;color:#fff;border:1px solid var(--line);background:var(--card2);border-radius:20px;padding:10px 6px;font-weight:800;font-size:13px;text-decoration:none}
+#layed button.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+#layed button.used{border-color:var(--accent);color:var(--accent)}
+#layed button.on.used{color:var(--ink)}
+#layed button:disabled{opacity:.4}
+.ltabs,.ltools,.lfoot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ltabs button,.lfoot button{flex:1}
+.ltools button{min-width:64px}
+.lchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#layed .lchips button{display:flex;align-items:center;gap:4px;min-height:44px;padding:5px;text-align:left;line-height:1.15;font-size:12px}
+.lchips .lico{width:28px;height:28px}
+/* a dark disc keeps the icon visible on the selected, neon blue button */
+#layed .lchips button.on .lico{background:var(--card);border-radius:50%}
+#layed .lchips button span{min-width:0}
+.lbox{position:relative;margin:0 auto;flex:none;touch-action:none;overflow:hidden;border-radius:14px;border:2px solid var(--line);background:var(--bg);box-sizing:content-box}
+.lstage{position:absolute;left:0;top:0;transform-origin:0 0;text-align:left}
+.lstage .litem>*{pointer-events:none}
+.lstage .litem.sel{border:3px solid var(--accent);box-shadow:0 0 18px var(--accent)}
+.lstage .litem .ltag{position:absolute;left:4px;top:4px;z-index:2;background:#000b;border-radius:8px;padding:2px 8px;font-size:14px;color:var(--accent);font-weight:800}
+.ldock{position:absolute;left:8px;right:8px;bottom:8px;border-radius:22px;border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.lempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:30px;text-align:center;font-size:24px}
+#laymsg{min-height:18px;color:var(--accent);font-size:13px;font-weight:700}
+body.layout.nodock>#dock{visibility:hidden}
+#lay .lcomp{position:absolute;right:8px;top:8px;width:40px;height:40px;z-index:2}
+
+/* Vedat: "Çevrimdışı Haritalarım". Colours come from the app's theme variables only. */
+#offm{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--bg);color:#fff;font-family:sans-serif;padding:10px 10px 30px}
+#offm h2{font-size:21px;margin:4px 0}#offm h4{margin:16px 4px 8px}
+#offm p{color:var(--muted);font-size:13px;margin:6px 4px}
+#offm button,#offm input{font:inherit;color:#fff;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:10px 12px}
+#offm button{font-weight:800;font-size:13px}
+#offm button.go{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+#offm input{width:100%;margin-bottom:8px}
+.offbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:8px}
+.offbox b{display:block}.offbox small{display:block;color:var(--muted);margin:2px 0 6px}
+.offbox .acts{display:flex;gap:6px;flex-wrap:wrap}
+.offbar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 8px}.offbar i{display:block;height:100%;background:var(--accent)}
+.offgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.offgrid button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:10px 4px!important}
+#offm .offgrid button.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+#offmsg{color:var(--accent);font-weight:700;font-size:13px;margin:8px 4px;min-height:18px}
+
+/* Vedat: the look of the music player, the bar on the home screen (#dock) and the big one of the
+   music page (#np). Only the look: what the buttons do is in home.html. */
+#dock{--edge:color-mix(in srgb,var(--accent) 46%,transparent);left:10px;right:10px;border:1px solid var(--edge);border-top-color:color-mix(in srgb,var(--accent) 72%,#fff);border-radius:24px;
+ grid-template-columns:78px minmax(0,1fr);gap:0 14px;padding:10px 14px 8px 10px;
+ background:linear-gradient(170deg,color-mix(in srgb,var(--accent) 17%,var(--card2)),color-mix(in srgb,var(--card) 70%,#000) 45%,color-mix(in srgb,var(--accent) 13%,var(--n050b1c,#050b1c)));
+ box-shadow:0 0 12px color-mix(in srgb,var(--accent) 26%,transparent),0 6px 16px #000a}
+/* No backdrop-filter and no :before/:after gradients here: drawn in a WebView together with the rest of
+   the bar they brought the emulator's graphics driver down (css-testi/). */
+#dcover{grid-row:1/span 2;width:78px;height:78px;border-radius:17px;font-size:34px;border:1px solid #ffffff2e;
+ background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 34%,var(--card2)),var(--card2) 45%,#02050e);position:relative}
+#dcover img{width:100%;height:100%;object-fit:cover!important}
+#dsong{padding-right:32px;align-self:center}
+#mtitle{font-size:17px;font-weight:800;line-height:1.25;color:#fff;letter-spacing:.1px}
+#mfolder{font-size:13px;font-weight:600;line-height:1.3;color:color-mix(in srgb,var(--accent) 24%,#dbe5f7)}
+#dock .eq{top:3px;height:20px;gap:2px} #dock .eq u{width:3px}
+#dock .ctl{grid-column:2;grid-row:2;margin:0;gap:4px;justify-content:space-between}
+#dock .seek{grid-column:1/span 2;grid-row:3;margin-top:5px;font-size:11.5px;font-weight:700;color:#c9d5ec;font-variant-numeric:tabular-nums}
+/* thin progress line: the played part shines */
+#dock .seek input,#np .seek input{--p:0%}
+#dock .seek input::-webkit-slider-runnable-track,#np .seek input::-webkit-slider-runnable-track{height:4px;border-radius:4px;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 55%,#000),var(--accent) 60%,color-mix(in srgb,var(--accent) 45%,#fff)) 0/var(--p) 100% no-repeat,#ffffff26}
+#dock .seek input::-webkit-slider-thumb,#np .seek input::-webkit-slider-thumb{width:14px;height:14px;margin-top:-5px;background:#fff;border:2px solid var(--accent)}
+/* buttons */
+#dock .round{width:42px;height:42px;border:1px solid #ffffff1f;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 38%,#0c1630),color-mix(in srgb,var(--accent) 9%,#050a18))}
+#dock .round:not(.main) svg{fill:currentColor}
+#dock .round.main,.music #np .ctl button.main{border:1px solid color-mix(in srgb,var(--accent) 45%,#fff);color:#fff;
+ background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 62%,#fff),var(--accent) 45%,color-mix(in srgb,var(--accent) 52%,#000));
+ box-shadow:0 0 14px color-mix(in srgb,var(--accent) 55%,transparent)}
+#dock .round.main{width:46px;height:46px}
+#dock .ctl button:active,.music #np .ctl button:active{transform:scale(.93)}
+#dock .ctl button.side{width:38px;color:#a9b8d6} #dock .ctl button.side.on,.music #np .ctl button.side.on{color:color-mix(in srgb,var(--accent) 80%,#fff)}
+body{--dockh:140px}
+/* the music page */
+.music #np:not(.hide){border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);box-shadow:0 10px 26px #0009,inset 0 1px 0 #ffffff1f}
+.music #np .cover{border:1px solid #ffffff2b;box-shadow:0 12px 28px #000b,0 0 0 4px color-mix(in srgb,var(--accent) 12%,transparent)}
+.music #npartist{font-weight:600;color:color-mix(in srgb,var(--accent) 24%,#dbe5f7)}
+.music .seek{color:#c9d5ec;font-variant-numeric:tabular-nums}
+.music #np .ctl button.round:not(.main){background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 38%,#0c1630),color-mix(in srgb,var(--accent) 9%,#050a18));border:1px solid #ffffff1f} .music #np .ctl button.round:not(.main) svg{fill:currentColor}
+/* wide screens and the car: one low row */
+@media (orientation:landscape) and (min-width:560px){
+ #dock{grid-template-columns:54px minmax(0,1fr) auto;padding:5px 14px 5px 7px;border-radius:19px} #dcover{width:54px;height:54px;border-radius:14px;font-size:27px}
+ #dock .ctl{grid-column:3;grid-row:1/span 2;gap:9px} #dock .seek{grid-column:2;grid-row:2;margin-top:0} #mtitle{font-size:16px;line-height:1.2} #mfolder{line-height:1.2}
+ #dock .round{width:46px;height:46px} #dock .round.main{width:52px;height:52px} body{--dockh:92px}
+}
+@media (orientation:landscape) and (max-width:699px),(orientation:landscape) and (max-height:420px){
+ #dock{grid-template-columns:48px minmax(0,1fr) auto;gap:0 9px;padding:5px 10px 5px 6px;border-radius:17px} #dcover{width:48px;height:48px;border-radius:12px;font-size:22px}
+ #dock .ctl{gap:4px} #dock .ctl button.side{width:32px} #dock .round{width:40px;height:40px} #dock .round.main{width:44px;height:44px;margin:0 3px}
+ #mtitle{font-size:15px} #mfolder{font-size:12px} #dock{padding-top:3px;padding-bottom:3px} #dsong{padding-right:0} body{--dockh:78px}
+}
+/* narrow: phone with the side menu */
+@media (max-width:340px){#dock{grid-template-columns:52px minmax(0,1fr);gap:0 8px} #dcover{width:52px;height:52px;border-radius:13px;font-size:24px} #dock .seek{grid-column:2;grid-row:2;margin-top:0} #dock .ctl{grid-column:1/span 2;grid-row:3;margin-top:3px} body{--dockh:140px}}
+body.music{padding-bottom:10px}
+
+</style><!--EK--></head><body style="zoom: 1;">
+
+<div id="home">
+<div id="editbar" class="hide"><p>Kartı sürükle: yer değişir. Köşedeki ⤡ ile büyüt, küçült.</p><div><button id="fit">Ekrana sığdır</button><button id="reset">Sıfırla</button><button id="done">Kaydet</button></div></div>
+<svg id="scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><path d="M0 470l55-55 35 30 60-70 55 65 40-30 55 50 45-35 55 45V800H0z" style="fill:var(--n081a42,#081a42)"></path><path d="M0 500l80-30 60 20 70-35 90 40 100-25v330H0z" style="fill:var(--n040b1e,#040b1e)"></path><path d="M188 500L20 800M212 500L380 800" stroke="#e8b796" stroke-width="2" opacity=".55"></path><path d="M200 520v20M200 565v35M200 635v55M200 735v65" stroke="#e8b796" stroke-width="3" opacity=".4"></path></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gA" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--accent) 35%,#fff)"></stop><stop offset=".5" style="stop-color:var(--accent)"></stop><stop offset="1" style="stop-color:color-mix(in srgb,var(--accent) 45%,#000)"></stop></linearGradient><linearGradient id="gS" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--accent) 45%,var(--n16285a,#16285a))"></stop><stop offset=".5" style="stop-color:var(--n122350,#122350)"></stop><stop offset="1" style="stop-color:var(--n050a1c,#050a1c)"></stop></linearGradient><linearGradient id="gW" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" style="stop-color:#ffffff"></stop><stop offset=".5" style="stop-color:var(--nc7d4f2,#c7d4f2)"></stop><stop offset="1" style="stop-color:var(--n6f81ad,#6f81ad)"></stop></linearGradient><linearGradient id="gR" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" style="stop-color:#ff8a8a"></stop><stop offset=".5" style="stop-color:#e5323f"></stop><stop offset="1" style="stop-color:#8f0f1c"></stop></linearGradient><radialGradient id="gF"><stop offset="0" style="stop-color:color-mix(in srgb,var(--accent) 55%,transparent)"></stop><stop offset="1" style="stop-color:transparent"></stop></radialGradient></defs></svg>
+<header><div class="logo"><svg viewBox="0 0 30 26"><path d="M0 0h9l6 15 6-15h9L19 26h-8z" fill="#e8b796"></path></svg><span>Vedat<em>12</em> <small>Cizira Botan</small></span></div><div id="now"><div id="clock">02:50</div><div id="date">1 Ocak Cuma</div></div>
+<div id="status"><span id="swifi" title="Wi-Fi"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0120 0M5.500 13a10 10 0 0113 0M9 16.500a5 5 0 016 0M12 20h.01"></path></svg></span><span id="sbt" title="Bluetooth"><svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"></path></svg></span><span id="scar" title="Araç ekranı"><svg viewBox="0 0 24 24"><path d="M4 17v-5l2-5h12l2 5v5zM4 12h16M7 17v2M17 17v2M7 14.500h.01M17 14.500h.01"></path></svg></span><a href="#settings" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.500"></circle><circle cx="12" cy="12" r="7"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path></svg></a></div></header>
+<div id="cards" style="grid-template-columns: repeat(2, minmax(0px, 1fr));">
+ <div class="card" data-id="music" data-name="Müzik" style="order: 2; grid-area: span 1 / span 1;"><a class="app" href="#music"><svg class="pic" viewBox="0 0 100 92"><ellipse cx="52" cy="85" rx="40" ry="5" fill="url(#gF)"></ellipse><g transform="translate(4.800000000000001,5.4)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><ellipse cx="30" cy="66" rx="13" ry="10" transform="rotate(-18 30 66)"></ellipse><ellipse cx="68" cy="56" rx="13" ry="10" transform="rotate(-18 68 56)"></ellipse><path d="M36 63V21l44-12v45h-7V27l-30 8v31z"></path></g><g transform="translate(4.0,4.5)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><ellipse cx="30" cy="66" rx="13" ry="10" transform="rotate(-18 30 66)"></ellipse><ellipse cx="68" cy="56" rx="13" ry="10" transform="rotate(-18 68 56)"></ellipse><path d="M36 63V21l44-12v45h-7V27l-30 8v31z"></path></g><g transform="translate(3.2,3.6)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><ellipse cx="30" cy="66" rx="13" ry="10" transform="rotate(-18 30 66)"></ellipse><ellipse cx="68" cy="56" rx="13" ry="10" transform="rotate(-18 68 56)"></ellipse><path d="M36 63V21l44-12v45h-7V27l-30 8v31z"></path></g><g transform="translate(2.4000000000000004,2.7)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><ellipse cx="30" cy="66" rx="13" ry="10" transform="rotate(-18 30 66)"></ellipse><ellipse cx="68" cy="56" rx="13" ry="10" transform="rotate(-18 68 56)"></ellipse><path d="M36 63V21l44-12v45h-7V27l-30 8v31z"></path></g><g transform="translate(1.6,1.8)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><ellipse cx="30" cy="66" rx="13" ry="10" transform="rotate(-18 30 66)"></ellipse><ellipse cx="68" cy="56" rx="13" ry="10" transform="rotate(-18 68 56)"></ellipse><path d="M36 63V21l44-12v45h-7V27l-30 8v31z"></path></g><g transform="translate(0.8,0.9)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><ellipse cx="30" cy="66" rx="13" ry="10" transform="rotate(-18 30 66)"></ellipse><ellipse cx="68" cy="56" rx="13" ry="10" transform="rotate(-18 68 56)"></ellipse><path d="M36 63V21l44-12v45h-7V27l-30 8v31z"></path></g><g fill="url(#gA)"><ellipse cx="30" cy="66" rx="13" ry="10" transform="rotate(-18 30 66)"></ellipse><ellipse cx="68" cy="56" rx="13" ry="10" transform="rotate(-18 68 56)"></ellipse><path d="M36 63V21l44-12v45h-7V27l-30 8v31z"></path></g><path d="M45 23l30-8v4l-30 8z" fill="#fff" opacity=".22"></path><ellipse cx="27" cy="62" rx="6" ry="3" fill="#fff" opacity=".4"></ellipse><ellipse cx="65" cy="52" rx="6" ry="3" fill="#fff" opacity=".4"></ellipse></svg><b>Müzik</b><i>›</i></a><div class="tools"><button class="x">✕</button><button class="grip">⤡</button></div></div>
+ <div class="card" data-id="video" data-name="Video" style="order: 3; grid-area: span 1 / span 1;"><a class="app" href="#videos"><svg class="pic" viewBox="0 0 100 92"><ellipse cx="52" cy="85" rx="40" ry="5" fill="url(#gF)"></ellipse><g transform="translate(4.0,4.5)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="12" y="38" width="62" height="40" rx="7"></rect></g><g transform="translate(3.2,3.6)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="12" y="38" width="62" height="40" rx="7"></rect></g><g transform="translate(2.4000000000000004,2.7)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="12" y="38" width="62" height="40" rx="7"></rect></g><g transform="translate(1.6,1.8)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="12" y="38" width="62" height="40" rx="7"></rect></g><g transform="translate(0.8,0.9)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="12" y="38" width="62" height="40" rx="7"></rect></g><g fill="url(#gA)"><rect x="12" y="38" width="62" height="40" rx="7"></rect></g><g transform="rotate(-12 40 28)"><g transform="translate(2.4000000000000004,2.7)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="12" y="20" width="62" height="13" rx="3"></rect></g><g transform="translate(1.6,1.8)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="12" y="20" width="62" height="13" rx="3"></rect></g><g transform="translate(0.8,0.9)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="12" y="20" width="62" height="13" rx="3"></rect></g><g fill="url(#gW)"><rect x="12" y="20" width="62" height="13" rx="3"></rect></g><path d="M22 20l8 13M39 20l8 13M56 20l8 13" stroke="var(--n0a1430,#0a1430)" stroke-width="7"></path></g><g transform="translate(2.4000000000000004,2.7)" fill="var(--n0a1430,#0a1430)"><path d="M34 47v22l20-11z"></path></g><g transform="translate(1.6,1.8)" fill="var(--n0a1430,#0a1430)"><path d="M34 47v22l20-11z"></path></g><g transform="translate(0.8,0.9)" fill="var(--n0a1430,#0a1430)"><path d="M34 47v22l20-11z"></path></g><g fill="url(#gW)"><path d="M34 47v22l20-11z"></path></g><g transform="translate(3.2,3.6)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><circle cx="79" cy="62" r="16"></circle></g><g transform="translate(2.4000000000000004,2.7)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><circle cx="79" cy="62" r="16"></circle></g><g transform="translate(1.6,1.8)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><circle cx="79" cy="62" r="16"></circle></g><g transform="translate(0.8,0.9)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><circle cx="79" cy="62" r="16"></circle></g><g fill="url(#gW)"><circle cx="79" cy="62" r="16"></circle></g><g fill="var(--n0a1430,#0a1430)"><circle cx="79" cy="53" r="4"></circle><circle cx="87" cy="64" r="4"></circle><circle cx="71" cy="64" r="4"></circle></g><path d="M15 42q0-3 4-3h50q4 0 4 4v7q-28 8-58 2z" fill="#fff" opacity=".22"></path></svg><b>Video</b><i>›</i></a><div class="tools"><button class="x">✕</button><button class="grip">⤡</button></div></div>
+ <div class="card" data-id="youtube" data-name="YouTube" style="order: 4; grid-area: span 1 / span 1;"><a class="app" href="#youtube"><svg class="pic" viewBox="0 0 100 92"><ellipse cx="52" cy="85" rx="40" ry="5" fill="url(#gF)"></ellipse><g transform="translate(5.6000000000000005,6.3)" fill="#5c0710"><circle cx="49" cy="44" r="34"></circle></g><g transform="translate(4.800000000000001,5.4)" fill="#5c0710"><circle cx="49" cy="44" r="34"></circle></g><g transform="translate(4.0,4.5)" fill="#5c0710"><circle cx="49" cy="44" r="34"></circle></g><g transform="translate(3.2,3.6)" fill="#5c0710"><circle cx="49" cy="44" r="34"></circle></g><g transform="translate(2.4000000000000004,2.7)" fill="#5c0710"><circle cx="49" cy="44" r="34"></circle></g><g transform="translate(1.6,1.8)" fill="#5c0710"><circle cx="49" cy="44" r="34"></circle></g><g transform="translate(0.8,0.9)" fill="#5c0710"><circle cx="49" cy="44" r="34"></circle></g><g fill="url(#gR)"><circle cx="49" cy="44" r="34"></circle></g><g transform="translate(2.4000000000000004,2.7)" fill="#7a0d18"><path d="M39 28v32l27-16z"></path></g><g transform="translate(1.6,1.8)" fill="#7a0d18"><path d="M39 28v32l27-16z"></path></g><g transform="translate(0.8,0.9)" fill="#7a0d18"><path d="M39 28v32l27-16z"></path></g><g fill="url(#gW)"><path d="M39 28v32l27-16z"></path></g><path d="M20 34a31 31 0 0158-6q-28 2-58 6z" fill="#fff" opacity=".22"></path></svg><b>YouTube</b><i>›</i></a><div class="tools"><button class="x">✕</button><button class="grip">⤡</button></div></div>
+ <div class="card" data-id="tv" data-name="TV" style="order: 5; grid-area: span 1 / span 1;"><a class="app" href="#tv"><svg class="pic" viewBox="0 0 100 92"><ellipse cx="52" cy="85" rx="40" ry="5" fill="url(#gF)"></ellipse><path d="M36 7l13 15L66 5" stroke="url(#gW)" stroke-width="4" fill="none" stroke-linecap="round"></path><g transform="translate(4.800000000000001,5.4)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="10" y="22" width="78" height="54" rx="9"></rect></g><g transform="translate(4.0,4.5)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="10" y="22" width="78" height="54" rx="9"></rect></g><g transform="translate(3.2,3.6)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="10" y="22" width="78" height="54" rx="9"></rect></g><g transform="translate(2.4000000000000004,2.7)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="10" y="22" width="78" height="54" rx="9"></rect></g><g transform="translate(1.6,1.8)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="10" y="22" width="78" height="54" rx="9"></rect></g><g transform="translate(0.8,0.9)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="10" y="22" width="78" height="54" rx="9"></rect></g><g fill="url(#gA)"><rect x="10" y="22" width="78" height="54" rx="9"></rect></g><rect x="17" y="29" width="64" height="40" rx="5" fill="url(#gS)"></rect><g transform="translate(2.4000000000000004,2.7)" fill="#000"><text x="49" y="60" text-anchor="middle" font-size="31" font-weight="900" font-family="sans-serif">TV</text></g><g transform="translate(1.6,1.8)" fill="#000"><text x="49" y="60" text-anchor="middle" font-size="31" font-weight="900" font-family="sans-serif">TV</text></g><g transform="translate(0.8,0.9)" fill="#000"><text x="49" y="60" text-anchor="middle" font-size="31" font-weight="900" font-family="sans-serif">TV</text></g><g fill="url(#gW)"><text x="49" y="60" text-anchor="middle" font-size="31" font-weight="900" font-family="sans-serif">TV</text></g><path d="M17 34q0-5 5-5h40L28 69h-6q-5 0-5-5z" fill="#fff" opacity=".22"></path><path d="M30 83h40" stroke="url(#gA)" stroke-width="5" stroke-linecap="round"></path></svg><b>TV</b><i>›</i></a><div class="tools"><button class="x">✕</button><button class="grip">⤡</button></div></div>
+ <div class="card" data-id="radio" data-name="Radyo" style="order: 6; grid-area: span 1 / span 1;"><a class="app" href="#radio"><svg class="pic" viewBox="0 0 100 92"><ellipse cx="52" cy="85" rx="40" ry="5" fill="url(#gF)"></ellipse><path d="M24 28L80 6" stroke="url(#gW)" stroke-width="4" stroke-linecap="round"></path><circle cx="80" cy="6" r="3.5" fill="url(#gW)"></circle><g transform="translate(4.800000000000001,5.4)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="9" y="28" width="80" height="50" rx="9"></rect></g><g transform="translate(4.0,4.5)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="9" y="28" width="80" height="50" rx="9"></rect></g><g transform="translate(3.2,3.6)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="9" y="28" width="80" height="50" rx="9"></rect></g><g transform="translate(2.4000000000000004,2.7)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="9" y="28" width="80" height="50" rx="9"></rect></g><g transform="translate(1.6,1.8)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="9" y="28" width="80" height="50" rx="9"></rect></g><g transform="translate(0.8,0.9)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><rect x="9" y="28" width="80" height="50" rx="9"></rect></g><g fill="url(#gA)"><rect x="9" y="28" width="80" height="50" rx="9"></rect></g><rect x="17" y="35" width="44" height="11" rx="3" fill="url(#gW)"></rect><rect x="40" y="36" width="2.500" height="9" fill="#e5323f"></rect><g stroke="var(--n061030,#061030)" stroke-width="3.500" stroke-linecap="round"><path d="M19 55h40M19 62h40M19 69h40"></path></g><g transform="translate(2.4000000000000004,2.7)" fill="#000"><circle cx="75" cy="50" r="10"></circle></g><g transform="translate(1.6,1.8)" fill="#000"><circle cx="75" cy="50" r="10"></circle></g><g transform="translate(0.8,0.9)" fill="#000"><circle cx="75" cy="50" r="10"></circle></g><g fill="url(#gS)"><circle cx="75" cy="50" r="10"></circle></g><circle cx="72" cy="47" r="3" fill="#fff" opacity=".5"></circle><circle cx="69" cy="69" r="4" fill="url(#gW)"></circle><circle cx="81" cy="69" r="4" fill="url(#gW)"></circle><path d="M12 33q1-3 6-3h62q6 0 6 6v3q-36-6-74 1z" fill="#fff" opacity=".22"></path></svg><b>Radyo</b><i>›</i></a><div class="tools"><button class="x">✕</button><button class="grip">⤡</button></div></div>
+ <div class="card" data-id="navmap" data-name="Harita" style="order: 0; grid-area: span 1 / span 1;"><a class="app" href="#map"><svg class="pic" viewBox="0 0 100 92"><ellipse cx="52" cy="85" rx="40" ry="5" fill="url(#gF)"></ellipse><path d="M10 30l25-9 30 9 25-9v49l-25 9-30-9-25 9z" fill="url(#gS)" stroke="url(#gA)" stroke-width="3" stroke-linejoin="round"></path><path d="M35 21v49M65 30v49" stroke="url(#gA)" stroke-width="2"></path><path d="M50 8c-11 0-19 8-19 18 0 13 19 31 19 31s19-18 19-31c0-10-8-18-19-18zm0 25a7 7 0 110-14 7 7 0 010 14z" fill="url(#gW)" fill-rule="evenodd"></path></svg><b>Harita</b><i>›</i></a><div class="tools"><button class="x">✕</button><button class="grip">⤡</button></div></div>
+ <div class="card" data-id="dials" data-name="Kadranlar" style="order: 1; grid-area: span 1 / span 1;"><a class="app" href="#dials"><svg class="pic" viewBox="0 0 100 92"><ellipse cx="52" cy="85" rx="40" ry="5" fill="url(#gF)"></ellipse><circle cx="50" cy="47" r="36" fill="url(#gS)" stroke="url(#gW)" stroke-width="5"></circle><path d="M27 66a29 29 0 1146 0" fill="none" stroke="url(#gA)" stroke-width="6" stroke-linecap="round"></path><path d="M50 50l18-19" stroke="url(#gR)" stroke-width="5" stroke-linecap="round"></path><circle cx="50" cy="50" r="7" fill="url(#gW)"></circle></svg><b>Kadranlar</b><i>›</i></a><div class="tools"><button class="x">✕</button><button class="grip">⤡</button></div></div>
+ <div class="card" data-id="speed" data-name="Hız göstergesi" style="order: 9; grid-area: span 1 / span 1;"><div id="hero"><div class="stage"><svg class="gauge" viewBox="0 0 120 104"><g stroke="#8a8a8e" stroke-width="1.5"><path d="M33.1299423149112 86.87005768508881L36.665476220843935 83.33452377915607"></path><path d="M23.85985238078417 71.742645786248L28.615134962259933 70.19756081437328"></path><path d="M22.467843057384762 54.05549032847123L27.406284760360457 54.83766265367238"></path><path d="M29.25735421375199 37.66416041288603L33.30243918562673 40.60308667434839"></path><path d="M42.748361009897216 26.141752080842025L45.01831350859495 30.596784701783864"></path><path d="M59.99999999999999 22L59.99999999999999 27"></path><path d="M77.25163899010278 26.141752080842018L74.98168649140504 30.59678470178386"></path><path d="M90.742645786248 37.66416041288601L86.69756081437326 40.603086674348376"></path><path d="M97.53215694261523 54.05549032847122L92.59371523963955 54.837662653672375"></path><path d="M96.14014761921584 71.74264578624799L91.38486503774007 70.19756081437326"></path><path d="M86.87005768508884 86.87005768508877L83.3345237791561 83.33452377915604"></path></g><path d="M28.2 91.8A45 45 0 1 1 91.8 91.8" fill="none" stroke="#343438" stroke-width="7" stroke-linecap="round"></path><path class="arc" d="M28.2 91.8A45 45 0 1 1 91.8 91.8" fill="none" stroke="#e8b796" stroke-width="7" stroke-linecap="round" style="stroke-dasharray:0 400"></path></svg><div class="num"><b class="spd">0</b>km/sa</div></div></div><div class="tools"><button class="x">✕</button><button class="grip">⤡</button></div></div>
+ <div class="card" data-id="date" data-name="Saat ve tarih" style="order: 10; grid-area: span 1 / span 1;"><div class="wid"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"></path></svg><div><small class="day">1 Ocak Cuma</small><b class="clk">02:50</b></div></div><div class="tools"><button class="x">✕</button><button class="grip">⤡</button></div></div>
+ <div class="card" data-id="weather" data-name="Hava durumu" style="order: 11; grid-area: span 1 / span 1;"><a class="wid" href="#weather"><svg class="ic" viewBox="0 0 24 24"><circle cx="15" cy="8" r="4"></circle><path d="M7 20h9a4 4 0 000-8 6 6 0 00-11.500 1.500A3.300 3.300 0 007 20z" fill="var(--n0a1430,#0a1430)"></path></svg><div><b id="temp">--°</b><small id="place">Kapalı · açmak için dokunun</small></div></a><div class="tools"><button class="x">✕</button><button class="grip">⤡</button></div></div>
+ <div class="card" data-id="queue" data-name="Sıradaki parçalar" style="order: 12; grid-area: span 1 / span 2;"><div id="queue"></div><div class="tools"><button class="x">✕</button><button class="grip">⤡</button></div></div>
+ <div class="card" data-id="web" data-name="İnternet" style="order: 7; grid-area: span 1 / span 1;"><a class="app" href="https://www.google.com"><svg class="pic" viewBox="0 0 100 92"><ellipse cx="52" cy="85" rx="40" ry="5" fill="url(#gF)"></ellipse><circle cx="54" cy="48" r="35" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"></circle><circle cx="49" cy="44" r="35" fill="url(#gA)"></circle><g fill="none" stroke="#fff" stroke-width="2.200" opacity=".85"><ellipse cx="49" cy="44" rx="15" ry="35"></ellipse><path d="M14 44h70M19 26h60M19 62h60"></path></g><ellipse cx="37" cy="25" rx="13" ry="7" fill="#fff" opacity=".35" transform="rotate(-30 37 25)"></ellipse></svg><b>İnternet</b><i>›</i></a><div class="tools"><button class="x">✕</button><button class="grip">⤡</button></div></div>
+ <div class="card" data-id="settings" data-name="Ayarlar" style="order: 8; grid-area: span 1 / span 1;"><a class="app" href="#settings"><svg class="pic" viewBox="0 0 100 92"><ellipse cx="52" cy="85" rx="40" ry="5" fill="url(#gF)"></ellipse><g transform="translate(4.800000000000001,5.4)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><path fill-rule="evenodd" d="M76.0 44.0L84.7 48.7L83.8 53.3L82.3 57.8L72.4 57.5L70.4 60.4L68.1 63.1L70.9 72.6L67.0 75.2L62.8 77.3L56.0 70.1L52.5 70.8L49.0 71.0L44.3 79.7L39.7 78.8L35.2 77.3L35.5 67.4L32.6 65.4L29.9 63.1L20.4 65.9L17.8 62.0L15.7 57.8L22.9 51.0L22.2 47.5L22.0 44.0L13.3 39.3L14.2 34.7L15.7 30.2L25.6 30.5L27.6 27.6L29.9 24.9L27.1 15.4L31.0 12.8L35.2 10.7L42.0 17.9L45.5 17.2L49.0 17.0L53.7 8.3L58.3 9.2L62.8 10.7L62.5 20.6L65.4 22.6L68.1 24.9L77.6 22.1L80.2 26.0L82.3 30.2L75.1 37.0L75.8 40.5Z M37 44a12 12 0 1024 0a12 12 0 10-24 0Z"></path></g><g transform="translate(4.0,4.5)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><path fill-rule="evenodd" d="M76.0 44.0L84.7 48.7L83.8 53.3L82.3 57.8L72.4 57.5L70.4 60.4L68.1 63.1L70.9 72.6L67.0 75.2L62.8 77.3L56.0 70.1L52.5 70.8L49.0 71.0L44.3 79.7L39.7 78.8L35.2 77.3L35.5 67.4L32.6 65.4L29.9 63.1L20.4 65.9L17.8 62.0L15.7 57.8L22.9 51.0L22.2 47.5L22.0 44.0L13.3 39.3L14.2 34.7L15.7 30.2L25.6 30.5L27.6 27.6L29.9 24.9L27.1 15.4L31.0 12.8L35.2 10.7L42.0 17.9L45.5 17.2L49.0 17.0L53.7 8.3L58.3 9.2L62.8 10.7L62.5 20.6L65.4 22.6L68.1 24.9L77.6 22.1L80.2 26.0L82.3 30.2L75.1 37.0L75.8 40.5Z M37 44a12 12 0 1024 0a12 12 0 10-24 0Z"></path></g><g transform="translate(3.2,3.6)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><path fill-rule="evenodd" d="M76.0 44.0L84.7 48.7L83.8 53.3L82.3 57.8L72.4 57.5L70.4 60.4L68.1 63.1L70.9 72.6L67.0 75.2L62.8 77.3L56.0 70.1L52.5 70.8L49.0 71.0L44.3 79.7L39.7 78.8L35.2 77.3L35.5 67.4L32.6 65.4L29.9 63.1L20.4 65.9L17.8 62.0L15.7 57.8L22.9 51.0L22.2 47.5L22.0 44.0L13.3 39.3L14.2 34.7L15.7 30.2L25.6 30.5L27.6 27.6L29.9 24.9L27.1 15.4L31.0 12.8L35.2 10.7L42.0 17.9L45.5 17.2L49.0 17.0L53.7 8.3L58.3 9.2L62.8 10.7L62.5 20.6L65.4 22.6L68.1 24.9L77.6 22.1L80.2 26.0L82.3 30.2L75.1 37.0L75.8 40.5Z M37 44a12 12 0 1024 0a12 12 0 10-24 0Z"></path></g><g transform="translate(2.4000000000000004,2.7)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><path fill-rule="evenodd" d="M76.0 44.0L84.7 48.7L83.8 53.3L82.3 57.8L72.4 57.5L70.4 60.4L68.1 63.1L70.9 72.6L67.0 75.2L62.8 77.3L56.0 70.1L52.5 70.8L49.0 71.0L44.3 79.7L39.7 78.8L35.2 77.3L35.5 67.4L32.6 65.4L29.9 63.1L20.4 65.9L17.8 62.0L15.7 57.8L22.9 51.0L22.2 47.5L22.0 44.0L13.3 39.3L14.2 34.7L15.7 30.2L25.6 30.5L27.6 27.6L29.9 24.9L27.1 15.4L31.0 12.8L35.2 10.7L42.0 17.9L45.5 17.2L49.0 17.0L53.7 8.3L58.3 9.2L62.8 10.7L62.5 20.6L65.4 22.6L68.1 24.9L77.6 22.1L80.2 26.0L82.3 30.2L75.1 37.0L75.8 40.5Z M37 44a12 12 0 1024 0a12 12 0 10-24 0Z"></path></g><g transform="translate(1.6,1.8)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><path fill-rule="evenodd" d="M76.0 44.0L84.7 48.7L83.8 53.3L82.3 57.8L72.4 57.5L70.4 60.4L68.1 63.1L70.9 72.6L67.0 75.2L62.8 77.3L56.0 70.1L52.5 70.8L49.0 71.0L44.3 79.7L39.7 78.8L35.2 77.3L35.5 67.4L32.6 65.4L29.9 63.1L20.4 65.9L17.8 62.0L15.7 57.8L22.9 51.0L22.2 47.5L22.0 44.0L13.3 39.3L14.2 34.7L15.7 30.2L25.6 30.5L27.6 27.6L29.9 24.9L27.1 15.4L31.0 12.8L35.2 10.7L42.0 17.9L45.5 17.2L49.0 17.0L53.7 8.3L58.3 9.2L62.8 10.7L62.5 20.6L65.4 22.6L68.1 24.9L77.6 22.1L80.2 26.0L82.3 30.2L75.1 37.0L75.8 40.5Z M37 44a12 12 0 1024 0a12 12 0 10-24 0Z"></path></g><g transform="translate(0.8,0.9)" style="fill:color-mix(in srgb,var(--accent) 30%,#000)"><path fill-rule="evenodd" d="M76.0 44.0L84.7 48.7L83.8 53.3L82.3 57.8L72.4 57.5L70.4 60.4L68.1 63.1L70.9 72.6L67.0 75.2L62.8 77.3L56.0 70.1L52.5 70.8L49.0 71.0L44.3 79.7L39.7 78.8L35.2 77.3L35.5 67.4L32.6 65.4L29.9 63.1L20.4 65.9L17.8 62.0L15.7 57.8L22.9 51.0L22.2 47.5L22.0 44.0L13.3 39.3L14.2 34.7L15.7 30.2L25.6 30.5L27.6 27.6L29.9 24.9L27.1 15.4L31.0 12.8L35.2 10.7L42.0 17.9L45.5 17.2L49.0 17.0L53.7 8.3L58.3 9.2L62.8 10.7L62.5 20.6L65.4 22.6L68.1 24.9L77.6 22.1L80.2 26.0L82.3 30.2L75.1 37.0L75.8 40.5Z M37 44a12 12 0 1024 0a12 12 0 10-24 0Z"></path></g><g fill="url(#gW)"><path fill-rule="evenodd" d="M76.0 44.0L84.7 48.7L83.8 53.3L82.3 57.8L72.4 57.5L70.4 60.4L68.1 63.1L70.9 72.6L67.0 75.2L62.8 77.3L56.0 70.1L52.5 70.8L49.0 71.0L44.3 79.7L39.7 78.8L35.2 77.3L35.5 67.4L32.6 65.4L29.9 63.1L20.4 65.9L17.8 62.0L15.7 57.8L22.9 51.0L22.2 47.5L22.0 44.0L13.3 39.3L14.2 34.7L15.7 30.2L25.6 30.5L27.6 27.6L29.9 24.9L27.1 15.4L31.0 12.8L35.2 10.7L42.0 17.9L45.5 17.2L49.0 17.0L53.7 8.3L58.3 9.2L62.8 10.7L62.5 20.6L65.4 22.6L68.1 24.9L77.6 22.1L80.2 26.0L82.3 30.2L75.1 37.0L75.8 40.5Z M37 44a12 12 0 1024 0a12 12 0 10-24 0Z"></path></g><circle cx="49" cy="44" r="14" fill="none" stroke="url(#gA)" stroke-width="4"></circle></svg><b>Ayarlar</b><i>›</i></a><div class="tools"><button class="x">✕</button><button class="grip">⤡</button></div></div>
+</div>
+<div id="panel" class="hide">
+ <div id="hidden"></div>
+</div>
+<button id="edit">Ekranı düzenle</button>
+</div>
+
+<div id="radio" class="hide">
+ <h2><a href="#" class="round main" style="display:flex;align-items:center;justify-content:center" aria-label="Geri">←</a>Radyo</h2>
+ <input id="q" placeholder="Radyo ara" autocomplete="off">
+ <div id="list"></div>
+ <div id="bar"><div><b class="rname">Kanal seçilmedi</b><small id="rstate">Hazır</small></div><button class="round rprev" aria-label="Önceki radyo">⏮</button><button class="round main rplay" aria-label="Çal veya durdur">▶</button><button class="round rnext" aria-label="Sonraki radyo">⏭</button></div>
+</div>
+
+<div id="listpage" class="hide">
+ <a class="back" href="#">‹ Ana sayfa</a>
+ <div class="top"><h2 id="ltitle"></h2><button class="round" id="reload" aria-label="Listeyi yenile">⟳</button></div>
+ <div id="stage" class="hide"><img id="slogo" alt=""><div><b id="sname">Kanal seçin</b><small>Listeden bir kanala dokunun</small></div><button id="watch">▶ İzle</button></div>
+ <div id="np" class="hide">
+  <div class="cover" id="npart">♫</div>
+  <div class="bars"><u style="animation-delay: 0s; animation-duration: 0.6s;"></u><u style="animation-delay: -0.7s; animation-duration: 0.73s;"></u><u style="animation-delay: -0.2s; animation-duration: 0.86s;"></u><u style="animation-delay: -0.9s; animation-duration: 0.99s;"></u><u style="animation-delay: -0.4s; animation-duration: 1.12s;"></u><u style="animation-delay: -1.1s; animation-duration: 0.6s;"></u><u style="animation-delay: -0.6s; animation-duration: 0.73s;"></u><u style="animation-delay: -0.1s; animation-duration: 0.86s;"></u><u style="animation-delay: -0.8s; animation-duration: 0.99s;"></u><u style="animation-delay: -0.3s; animation-duration: 1.12s;"></u><u style="animation-delay: -1s; animation-duration: 0.6s;"></u><u style="animation-delay: -0.5s; animation-duration: 0.73s;"></u><u style="animation-delay: 0s; animation-duration: 0.86s;"></u><u style="animation-delay: -0.7s; animation-duration: 0.99s;"></u><u style="animation-delay: -0.2s; animation-duration: 1.12s;"></u><u style="animation-delay: -0.9s; animation-duration: 0.6s;"></u><u style="animation-delay: -0.4s; animation-duration: 0.73s;"></u><u style="animation-delay: -1.1s; animation-duration: 0.86s;"></u><u style="animation-delay: -0.6s; animation-duration: 0.99s;"></u><u style="animation-delay: -0.1s; animation-duration: 1.12s;"></u><u style="animation-delay: -0.8s; animation-duration: 0.6s;"></u><u style="animation-delay: -0.3s; animation-duration: 0.73s;"></u><u style="animation-delay: -1s; animation-duration: 0.86s;"></u><u style="animation-delay: -0.5s; animation-duration: 0.99s;"></u></div>
+  <b id="nptitle">Bir şarkı seçin</b><small id="npartist"></small>
+  <div class="seek"><span id="nppos">0:00</span><input type="range" id="npseek" min="0" max="1000" value="0" aria-label="Şarkıda ilerle"><span id="npdur">0:00</span></div>
+  <div class="ctl"><button class="side shuf" aria-label="Karışık çal"><svg viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"></path></svg></button><button class="round" data-cmd="prev" aria-label="Önceki"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5.5v13L9 12z"></path></svg></button><button class="round main" data-cmd="play" id="npplay" aria-label="Çal veya durdur"><svg viewBox="0 0 24 24" class="fill"><path d="M8 5.5v13L19 12z"></path></svg></button><button class="round" data-cmd="next" aria-label="Sonraki"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5.5v13L15 12z"></path></svg></button><button class="side rept" aria-label="Tekrarla"><svg viewBox="0 0 24 24"><path d="M5 12V9a2 2 0 012-2h11M16 4l3 3-3 3M19 12v3a2 2 0 01-2 2H6M8 20l-3-3 3-3"></path></svg></button></div>
+ </div>
+ <div id="tabs" class="hide"><button data-tab="music">Telefonum</button><button data-tab="fav">★ Favoriler</button><button data-tab="video">Videolar</button><button id="rand">Karışık</button><button id="find">Ara</button><button id="addf">+ Klasör ekle</button><button id="re2">⟳ Yenile</button></div>
+ <input id="lq" placeholder="Ara" autocomplete="off">
+ <div id="chips"></div>
+ <div id="items"></div>
+ <a class="btn hide" id="addlist" href="vedat://tv">Kanal listesi ekle</a>
+</div>
+<div id="setpage" class="hide">
+ <a class="back" href="#">‹ Ana sayfa</a>
+ <h2>Ayarlar</h2>
+ <h4>GÖRÜNÜM</h4>
+ <a class="opt" href="#homestyle"><i>⌂</i><span>Ana sayfa görünümü<small id="stylename">Kadran</small></span><em>›</em></a>
+ <h4>YERLEŞTİRME</h4>
+ <a class="opt" href="#offline"><i>⬇</i><span>Çevrimdışı Haritalarım<small>İl ve ilçe haritasını indir, internetsiz kullan</small></span><em>›</em></a>
+ <a class="opt" href="#layout"><i>▦</i><span>Arabadaki ana sayfa<small>Kendi düzenini kur: araç ve telefon ayrı</small></span><em>›</em></a>
+ <button class="opt" id="arrange"><i>✥</i><span>Parmakla yerleştir<small>Kartları taşı, büyüt, gizle</small></span><em>›</em></button>
+ <h4>ARAÇ</h4>
+ <label class="opt"><i>▶</i><span>Araca Bağlanınca Otomatik Başlat<small id="carstartsum">Kapalı</small></span><input type="checkbox" id="carstart"></label>
+ <h4>GİZLİLİK</h4>
+ <a class="opt" href="#weather"><i>⌖</i><span>Hava durumu ve konum<small id="wxsum">Kapalı · konum paylaşılmıyor</small></span><em>›</em></a>
+ <h4>EKRAN</h4>
+ <a class="opt" href="#color"><i>◕</i><span>Renk<small>Uygulamanın rengini seçin</small></span><em>›</em></a>
+ <a class="opt" href="#screen"><i>▭</i><span>Telefon ve araba ekranı<small>Boyut, sütun ve yazı ayarı</small></span><em>›</em></a>
+ <label class="opt"><i>◐</i><span>Alt tuşları gizle<small>10 saniye dokunmayınca</small></span><input type="checkbox" id="autohide"></label>
+</div>
+<div id="colorpage" class="hide">
+ <div class="ph"><a href="#settings" aria-label="Geri">‹</a><h2>Renk</h2><a href="#" aria-label="Kapat">✕</a></div>
+ <div class="box demo"><u></u><div><b>Vurgu rengi</b><small>Kadran, tuşlar ve seçimler bu renkte olur.</small></div><span>Örnek</span></div>
+ <div class="box"><b>Renk tonu</b><input type="range" class="hsl" id="hue" min="0" max="359" aria-label="Renk tonu" style="background: linear-gradient(90deg, rgb(255, 0, 0), rgb(255, 255, 0), rgb(0, 255, 0), rgb(0, 255, 255), rgb(0, 0, 255), rgb(255, 0, 255), rgb(255, 0, 0));"></div>
+ <div class="box"><b>Canlılık</b><input type="range" class="hsl" id="sat" min="0" max="100" aria-label="Canlılık" style="background: linear-gradient(90deg, rgb(150, 150, 150), rgb(46, 140, 255));"></div>
+ <div class="box"><b>Parlaklık</b><input type="range" class="hsl" id="lig" min="45" max="85" aria-label="Parlaklık" style="background: linear-gradient(90deg, rgb(0, 103, 230), rgb(179, 213, 255));"></div>
+ <div class="box"><b>Zemin de renklensin</b><input type="range" class="hsl" id="bgt" min="0" max="30" aria-label="Zemin rengi" style="background: linear-gradient(90deg, rgb(10, 20, 48), rgb(47, 140, 255));"></div>
+ <h4>HAZIR RENKLER</h4>
+ <div class="box" id="sw"><button data-c="#2f8cff" aria-label="Renk #2f8cff" style="background: rgb(47, 140, 255);" class="on"></button><button data-c="#e8b796" aria-label="Renk #e8b796" style="background: rgb(232, 183, 150);"></button><button data-c="#ef7168" aria-label="Renk #ef7168" style="background: rgb(239, 113, 104);"></button><button data-c="#f29a4a" aria-label="Renk #f29a4a" style="background: rgb(242, 154, 74);"></button><button data-c="#e9c46a" aria-label="Renk #e9c46a" style="background: rgb(233, 196, 106);"></button><button data-c="#6fcf97" aria-label="Renk #6fcf97" style="background: rgb(111, 207, 151);"></button><button data-c="#35d0ff" aria-label="Renk #35d0ff" style="background: rgb(53, 208, 255);"></button><button data-c="#b68cff" aria-label="Renk #b68cff" style="background: rgb(182, 140, 255);"></button><button data-c="#f48fb1" aria-label="Renk #f48fb1" style="background: rgb(244, 143, 177);"></button><button data-c="#e5e5ea" aria-label="Renk #e5e5ea" style="background: rgb(229, 229, 234);"></button></div>
+ <button class="wide-btn" id="defcolor">Varsayılan neon maviye dön</button>
+</div>
+<div id="screenpage" class="hide">
+ <div class="ph"><a href="#settings" aria-label="Geri">‹</a><h2>Ekran</h2><a href="#" aria-label="Kapat">✕</a></div>
+ <div class="seg"><button data-dev="phone" class="on">Telefon ekranı</button><button data-dev="car">Araba ekranı</button></div>
+ <div class="opt"><span>Kart boyutu<small id="tilev">%84</small></span><button data-tile="-1">−</button><button data-tile="1">+</button></div>
+ <div class="opt"><span>Yan yana kart<small id="colv">Otomatik</small></span><button data-col="-1">−</button><button data-col="1">+</button></div>
+ <div class="opt"><span>Yazı ve her şeyin boyutu<small id="zoomv">%100</small></span><button data-zoom="-1">−</button><button data-zoom="1">+</button></div>
+<div class="opt"><span>Menü yeri<small id="posv">Solda</small></span><button data-pos="left" aria-label="Menü solda">◧</button><button data-pos="bottom" aria-label="Menü altta">⬓</button></div>
+ <div class="opt"><span>Menü boyutu<small id="navv"></small></span><button data-nav="-1">−</button><button data-nav="1">+</button></div>
+ <button class="wide-btn" id="defscreen">Bu ekranı varsayılana döndür</button>
+</div>
+<div id="ytpage" class="hide">
+ <div class="ph"><a href="#" aria-label="Geri">‹</a><h2>YouTube</h2></div>
+ <form id="ytform" class="search" autocomplete="off"><input id="ytq" placeholder="YouTube'da ara" enterkeyhint="search"><button aria-label="Ara"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"></circle><path d="M15.500 15.500L21 21"></path></svg></button></form>
+ <a class="btn resume" href="vedat://youtube">▶ YouTube'u aç / kaldığın yerden devam et</a>
+ <h4>KATEGORİLER</h4><div class="tiles" id="ytcats"><a href="https://m.youtube.com/results?search_query=m%C3%BCzik"><i>♫</i><b>Müzik</b></a><a href="https://m.youtube.com/results?search_query=canl%C4%B1%20yay%C4%B1n"><i>●</i><b>Canlı yayın</b></a><a href="https://m.youtube.com/results?search_query=haberler"><i>▤</i><b>Haberler</b></a><a href="https://m.youtube.com/results?search_query=dengb%C3%AAj"><i>♪</i><b>Dengbêj</b></a><a href="https://m.youtube.com/results?search_query=kurdish%20halay"><i>✦</i><b>Halay</b></a><a href="https://m.youtube.com/results?search_query=araba%20inceleme"><i>▣</i><b>Araba</b></a><a href="https://m.youtube.com/results?search_query=spor%20%C3%B6zetleri"><i>◉</i><b>Spor</b></a><a href="https://m.youtube.com/results?search_query=belgesel"><i>◇</i><b>Belgesel</b></a></div>
+ <h4 id="ytrh" class="hide">SON ARAMALAR</h4><div id="ytrec"></div>
+</div>
+<div id="wxpage" class="hide">
+ <div class="ph"><a href="#settings" aria-label="Geri">‹</a><h2>Hava ve konum</h2><a href="#" aria-label="Kapat">✕</a></div>
+ <div class="box"><b>Ne paylaşılır?</b><p>Hava durumu açıkken konumunuz yaklaşık 1 km'ye yuvarlanıp iki internet hizmetine gönderilir: <strong>Open-Meteo</strong> (sıcaklık) ve <strong>BigDataCloud</strong> (yer adı). En çok 15 dakikada bir. İnternet adresiniz (IP) de bu hizmetlere görünür.</p></div>
+ <label class="opt"><span>Hava durumu için konum paylaş<small id="wxstate">Kapalı: hiçbir konum gönderilmez</small></span><input type="checkbox" id="wxon"></label>
+ <label class="opt"><span>Hız göstergesi için GPS kullan<small>Konum cihazda kalır, gönderilmez</small></span><input type="checkbox" id="gpson"></label>
+ <div class="box"><b>Konum durumu</b><p id="locstate">Konum izni verilmemiş: telefonda Ayarlar, Uygulamalar, Vedat, İzinler, Konum</p><p>İzni tamamen kaldırmak için: Telefon Ayarları → Uygulamalar → Vedat → İzinler → Konum.</p></div>
+</div>
+<div id="stylepage" class="hide">
+ <a class="back" href="#settings">‹ Ayarlar</a>
+ <h2>Ana sayfa görünümü</h2>
+ <div id="styles"><button data-st="dial" class="on"><div class="prev p-dial"><div class="stage"><svg class="gauge" viewBox="0 0 120 104"><g stroke="#8a8a8e" stroke-width="1.5"><path d="M33.1299423149112 86.87005768508881L36.665476220843935 83.33452377915607"></path><path d="M23.85985238078417 71.742645786248L28.615134962259933 70.19756081437328"></path><path d="M22.467843057384762 54.05549032847123L27.406284760360457 54.83766265367238"></path><path d="M29.25735421375199 37.66416041288603L33.30243918562673 40.60308667434839"></path><path d="M42.748361009897216 26.141752080842025L45.01831350859495 30.596784701783864"></path><path d="M59.99999999999999 22L59.99999999999999 27"></path><path d="M77.25163899010278 26.141752080842018L74.98168649140504 30.59678470178386"></path><path d="M90.742645786248 37.66416041288601L86.69756081437326 40.603086674348376"></path><path d="M97.53215694261523 54.05549032847122L92.59371523963955 54.837662653672375"></path><path d="M96.14014761921584 71.74264578624799L91.38486503774007 70.19756081437326"></path><path d="M86.87005768508884 86.87005768508877L83.3345237791561 83.33452377915604"></path></g><path d="M28.2 91.8A45 45 0 1 1 91.8 91.8" fill="none" stroke="#343438" stroke-width="7" stroke-linecap="round"></path><path class="arc" d="M28.2 91.8A45 45 0 1 1 91.8 91.8" fill="none" stroke="#e8b796" stroke-width="7" stroke-linecap="round" style="stroke-dasharray:0 400"></path></svg><div class="num"><b class="spd">0</b>km/sa</div></div></div><b>Kadran</b><small>GPS hız kadranı</small></button><button data-st="wind"><div class="prev p-wind"><div class="stage"><svg class="waves" viewBox="0 0 200 120" preserveAspectRatio="none"><g fill="none" stroke-width="1.6" opacity=".85"><path d="M-200 33C-150 33 -130 3 -100 3S-50 33 0 33S70 3 100 3S150 33 200 33S270 3 300 3S350 33 400 33" stroke="#e8b796"></path><path d="M-200 42C-150 42 -130 22 -100 22S-50 42 0 42S70 22 100 22S150 42 200 42S270 22 300 22S350 42 400 42" stroke="#c4714a"></path><path d="M-200 51C-150 51 -130 41 -100 41S-50 51 0 51S70 41 100 41S150 51 200 51S270 41 300 41S350 51 400 51" stroke="#e8b796"></path><path d="M-200 69C-150 69 -130 79 -100 79S-50 69 0 69S70 79 100 79S150 69 200 69S270 79 300 79S350 69 400 69" stroke="#e8b796"></path><path d="M-200 78C-150 78 -130 98 -100 98S-50 78 0 78S70 98 100 98S150 78 200 78S270 98 300 98S350 78 400 78" stroke="#c4714a"></path><path d="M-200 87C-150 87 -130 117 -100 117S-50 87 0 87S70 117 100 117S150 87 200 87S270 117 300 117S350 87 400 87" stroke="#e8b796"></path></g></svg><div class="num"><b class="spd">0</b>km/sa</div></div></div><b>Rüzgâr</b><small>Dalgalı hız ekranı</small></button><button data-st="rain"><div class="prev p-rain"><div class="stage rain"><u style="left:0%;animation-delay:-0s;animation-duration:1.4s"></u><u style="left:37%;animation-delay:-1.3s;animation-duration:1.65s"></u><u style="left:74%;animation-delay:-0.6s;animation-duration:1.9s"></u><u style="left:11%;animation-delay:-1.9s;animation-duration:2.15s"></u><u style="left:48%;animation-delay:-1.2s;animation-duration:2.4s"></u><u style="left:85%;animation-delay:-0.5s;animation-duration:1.4s"></u><u style="left:22%;animation-delay:-1.8s;animation-duration:1.65s"></u><u style="left:59%;animation-delay:-1.1s;animation-duration:1.9s"></u><u style="left:96%;animation-delay:-0.4s;animation-duration:2.15s"></u><u style="left:33%;animation-delay:-1.7s;animation-duration:2.4s"></u><u style="left:70%;animation-delay:-1s;animation-duration:1.4s"></u><u style="left:7%;animation-delay:-0.3s;animation-duration:1.65s"></u><u style="left:44%;animation-delay:-1.6s;animation-duration:1.9s"></u><u style="left:81%;animation-delay:-0.9s;animation-duration:2.15s"></u><u style="left:18%;animation-delay:-0.2s;animation-duration:2.4s"></u><u style="left:55%;animation-delay:-1.5s;animation-duration:1.4s"></u><u style="left:92%;animation-delay:-0.8s;animation-duration:1.65s"></u><u style="left:29%;animation-delay:-0.1s;animation-duration:1.9s"></u><u style="left:66%;animation-delay:-1.4s;animation-duration:2.15s"></u><u style="left:3%;animation-delay:-0.7s;animation-duration:2.4s"></u><u style="left:40%;animation-delay:-0s;animation-duration:1.4s"></u><u style="left:77%;animation-delay:-1.3s;animation-duration:1.65s"></u><u style="left:14%;animation-delay:-0.6s;animation-duration:1.9s"></u><u style="left:51%;animation-delay:-1.9s;animation-duration:2.15s"></u><u style="left:88%;animation-delay:-1.2s;animation-duration:2.4s"></u><u style="left:25%;animation-delay:-0.5s;animation-duration:1.4s"></u><div class="num"><b class="clk">02:50</b><span class="spd">0</span> km/sa</div></div></div><b>Yağmurlu cam</b><small>Yağmur, saat ve hız</small></button><button data-st="digit"><div class="prev p-digit"><div class="stage"><div class="num"><b class="spd huge">0</b>km/sa<div class="leds"><u class=""></u><u class=""></u><u class=""></u><u class=""></u><u class=""></u><u class=""></u><u class=""></u><u class=""></u><u class=""></u><u class=""></u><u class=""></u><u class=""></u><u class=""></u><u class=""></u><u class=""></u><u class=""></u><u class=""></u><u class=""></u></div></div></div></div><b>Dijital</b><small>Büyük rakam ve ışık çubuğu</small></button><button data-st="road"><div class="prev p-road"><div class="stage road"><div class="asphalt"><i></i></div><div class="num"><b class="spd">0</b>km/sa</div></div></div><b>Yol</b><small>Hızlandıkça akan yol</small></button><button data-st="ring"><div class="prev p-ring"><div class="stage"><div class="ring"></div><div class="num"><b class="spd">0</b>km/sa</div></div></div><b>Neon halka</b><small>Parlayan hız halkası</small></button></div>
+ <div id="cal"><b>Hız göstergesi</b><div class="opt"><span>Arabanın göstergesine uydur</span><button id="calm">−</button><button id="calv">GPS</button><button id="calp">+</button></div></div>
+</div>
+<div id="speed" class="tc"><b id="kmh">--</b>km/sa</div>
+<div id="dock"><div id="dcover">♫</div><a id="dsong" href="#music"><span class="eq" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></span><b id="mtitle">Müzik seçin</b><span id="mfolder">Telefondaki müzikler için dokunun</span></a>
+<div class="seek"><span class="dpos">0:00</span><input type="range" id="dseek" min="0" max="1000" value="0" aria-label="Şarkıda ilerle"><span class="ddur">0:00</span></div>
+<div class="ctl"><button class="side shuf" aria-label="Karışık çal"><svg viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"></path></svg></button><button class="round" data-cmd="prev" aria-label="Önceki"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5.5v13L9 12z"></path></svg></button><button class="round main" data-cmd="play" id="mplay" aria-label="Çal veya durdur"><svg viewBox="0 0 24 24" class="fill"><path d="M8 5.5v13L19 12z"></path></svg></button><button class="round" data-cmd="next" aria-label="Sonraki"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5.5v13L15 12z"></path></svg></button><button class="side rept" aria-label="Tekrarla"><svg viewBox="0 0 24 24"><path d="M5 12V9a2 2 0 012-2h11M16 4l3 3-3 3M19 12v3a2 2 0 01-2 2H6M8 20l-3-3 3-3"></path></svg></button></div></div>
+<div id="tip"></div>
+<audio id="audio"></audio>
+
+
+<div id="drive" class="hide"><canvas id="dcv"></canvas><div id="dload" class="hide"><i></i><span></span><button id="dretry" class="hide">Yeniden dene</button></div><div id="dmsg" class="hide"></div><div id="dturn" class="hide"><b></b><span></span><small></small></div><div id="dtop" class="ctrl"><button id="dexit" aria-label="Ana sayfaya dön">✕</button><button id="dwhere">📍 Nereye?</button><span id="dswitch"><button id="dback" aria-label="Önceki kadran">‹</button><b id="dname"></b><button id="dfwd" aria-label="Sonraki kadran">›</button></span></div><div id="dside" class="ctrl"><button id="dfollow" class="hide" aria-label="Konumuma dön"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"></circle><circle cx="12" cy="12" r="2.200" class="dot"></circle><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4"></path></svg></button><button id="dsound" class="hide" aria-label="Sesli yönlendirme ayarları">🔊</button><button id="dzero" aria-label="G göstergesini sıfırla">G=0</button><button id="dtrip" aria-label="Yolculuğu sıfırla">↺</button></div><button id="dcomp" class="hide" aria-label="Pusula: sürüş yönü yukarıda. Kuzeye sabitle"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20.500" class="r"></circle><g class="n" transform="rotate(0 22 22)"><path d="M22 3.500v4M40.500 22h-4M22 40.500v-4M3.500 22h4" class="t"></path><path d="M22 8l5.500 14h-11z" class="u"></path><path d="M22 36l5.500-14h-11z" class="d"></path></g><circle cx="22" cy="22" r="2.200" class="c"></circle></svg></button><div id="dnote"></div><div id="dinfo"></div><div id="dattr">OpenFreeMap © OpenMapTiles · © OpenStreetMap</div><div id="dplay" class="ctrl"><span id="dtitle"></span><button data-d="prev" aria-label="Önceki">⏮</button><button data-d="play" aria-label="Oynat veya duraklat">▶</button><button data-d="next" aria-label="Sonraki">⏭</button><button id="dgrid" aria-label="Kadran seç">▦</button></div><div id="dpick" class="hide"><div class="dhead"><h2>Kadranlar</h2><button id="dpclose" aria-label="Kapat">✕</button></div><div id="dtiles"></div></div><div id="dsearch" class="hide"><div class="dhead"><h2>Rota oluştur</h2><button id="dsclose" aria-label="Kapat">✕</button></div><input id="dfrom" placeholder="Başlangıç: Konumum" autocomplete="off"><input id="dto" placeholder="Varış: nereye?" autocomplete="off"><p id="dshint"></p><div id="dres"></div><button id="dclear" class="hide">Rotayı kaldır</button><small>Arama: Photon · Rota: OSRM (FOSSGIS) · Veri © OpenStreetMap · Harita hatası bildirmek için: openstreetmap.org/fixthemap</small></div><div id="dvoice" class="hide"><div class="dhead"><h2>Sesli yönlendirme</h2><button id="dvclose" aria-label="Kapat">✕</button></div><button id="dvon"></button><div class="dvrow"><button id="dvless" aria-label="Sesi azalt">−</button><b id="dvvol"></b><button id="dvmore" aria-label="Sesi artır">+</button></div><button id="dvrepeat">Son talimatı tekrar dinle</button><button id="dvtest">Sesi dene</button><p id="dvmsg"></p></div><div id="dask" class="hide"><div><h2>Harita için konum</h2><p>Harita açıkken bulunduğunuz çevrenin haritası <b>OpenFreeMap</b> sunucusundan indirilir. Yer araması <b>Photon</b>, rota <b>OSRM</b> sunucusuna gönderilir (başlangıç ve varış konumu). İnternet adresiniz de bu hizmetlere görünür.</p><button id="dyes">Kabul et, haritayı aç</button><button id="dno">Vazgeç</button></div></div></div></body><div class="hide" id="lay"></div></html>
