@@ -32,7 +32,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for x in 275:18332563436 276:18354634579; do
+          for x in 275:18332563436 276:18359917457; do
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${x#*:}/zip" > a.zip
             unzip -q -o a.zip -d apk${x%:*}
             rm a.zip
