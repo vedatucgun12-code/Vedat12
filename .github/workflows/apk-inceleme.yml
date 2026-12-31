@@ -52,6 +52,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          ram-size: 4096M
+          disk-size: 6000M
+          heap-size: 576M
           emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot
           disable-animations: true
           script: apk-inceleme/run.sh

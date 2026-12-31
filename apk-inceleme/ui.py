@@ -60,6 +60,8 @@ if tag == 'v271':
     # download a small district, to see that the update keeps it
     tap(r'^Ayarlar')
     if tap(r'Çevrimdışı Haritalarım') and tap(r'^Siirt$', 12):
+        time.sleep(5)
+        shot(f'{tag}-ilce')
         tap(r'^Tillo$')
         for _ in range(3):
             adb('shell', 'input', 'swipe', '540', '900', '540', '1700', '400')
