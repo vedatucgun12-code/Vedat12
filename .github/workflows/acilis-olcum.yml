@@ -14,10 +14,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [apk, ab, ab2]
+        include:
+          - {part: a, kim: 'simdiki eski275 resimli bar-golgesiz bar-duzzemin'}
+          - {part: b, kim: 'simdiki bar-cubuksuz bar-ikisi kart-golgesiz kart-cizgisiz'}
+          - {part: c, kim: 'simdiki kart-duzzemin ustsuz kenarsiz resimli'}
     env:
       PART: ${{ matrix.part }}
-      KIM: ""
+      KIM: ${{ matrix.kim }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
