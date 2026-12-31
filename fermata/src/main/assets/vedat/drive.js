@@ -340,23 +340,22 @@ function frameArt(W,H,m,L){
  var d=Math.min(2,window.devicePixelRatio||1),key=[W,H,L.r,L.y,accent,m.land,d].join();
  if(key===stillKey)return still;
  stillKey=key;still=still||document.createElement('canvas');still.width=Math.round(W*d);still.height=Math.round(H*d);
- var c=still.getContext('2d'),x=m.x,y=L.y,R=L.r,B=band(R),i,a,k,gr;
+ var c=still.getContext('2d'),x=m.x,y=L.y,R=L.r,i,a,k,gr;
  c.setTransform(d,0,0,d,0,0);
  /* depth: a soft blue light behind the instrument */
  gr=c.createRadialGradient(x,y,R,x,y,R*1.42);gr.addColorStop(0,rgba(accent,.34));gr.addColorStop(.35,rgba(accent,.12));gr.addColorStop(1,rgba(accent,0));
  c.beginPath();c.arc(x,y,R*1.42,0,6.2832);c.arc(x,y,R,0,6.2832,true);c.fillStyle=gr;c.fill();
- /* dark glass under the scale */
- gr=c.createRadialGradient(x,y,R-B-10,x,y,R);gr.addColorStop(0,'rgba(3,6,14,0)');gr.addColorStop(.32,'rgba(3,6,14,.74)');gr.addColorStop(1,'rgba(3,6,14,.95)');
- c.beginPath();c.arc(x,y,R,0,6.2832);c.arc(x,y,R-B-10,0,6.2832,true);c.fillStyle=gr;c.fill();
- ring(c,x,y,R-B,1,rgba(accent,.55));
- /* scale 0-240 */
- for(i=0;i<=48;i++){a=A0+SPAN*i/48;var big=i%4===0,o=R-8,n=i%8===0?B*.16:big?B*.3:B*.16;
-  c.beginPath();c.moveTo(x+Math.cos(a)*o,y+Math.sin(a)*o);c.lineTo(x+Math.cos(a)*(o-n),y+Math.sin(a)*(o-n));c.lineWidth=big?2.2:1.1;c.strokeStyle=big?'#fff':rgba('#b9d6ff',.6);c.stroke();
-  if(i%8===0)text(c,i*5,x+Math.cos(a)*(R-B*.72),y+Math.sin(a)*(R-B*.64),Math.max(10,B*.32),'#fff',800)}
  /* brushed metal: light from above, a second reflex below */
  gr=c.createLinearGradient(x-R*.5,y-R,x+R*.5,y+R);
  [[0,'#fbfdff'],[.16,'#8f9bb0'],[.34,'#e9eef7'],[.5,'#535d70'],[.66,'#c4cddc'],[.84,'#6a7589'],[1,'#f2f6fc']].forEach(function(s){gr.addColorStop(s[0],s[1])});
  ring(c,x,y,R+2.5,5,gr);ring(c,x,y,R-.3,.9,'rgba(0,0,0,.75)');ring(c,x,y,R+5.2,.8,'rgba(255,255,255,.75)');
+ /* scale 0-240: the lines are engraved in the metal, outside the map; only the figures stand on the
+    map, without a ground of their own */
+ for(i=0;i<=48;i++){a=A0+SPAN*i/48;var big=i%4===0,o=R+5,n=big?9:4;
+  c.beginPath();c.moveTo(x+Math.cos(a)*o,y+Math.sin(a)*o);c.lineTo(x+Math.cos(a)*(o-n),y+Math.sin(a)*(o-n));
+  if(big){c.lineWidth=4;c.strokeStyle='rgba(3,6,14,.9)';c.stroke();c.lineWidth=2;c.strokeStyle='#fff';c.stroke()}else{c.lineWidth=1.1;c.strokeStyle='#0b1222';c.stroke()}
+  if(i%8===0){var fs=Math.max(11,Math.min(14,R*.075)),nx=x+Math.cos(a)*(R-fs*1.55),ny=y+Math.sin(a)*(R-fs*1.3);
+   c.font='800 '+Math.round(fs)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=3.5;c.strokeStyle='rgba(3,6,14,.9)';c.strokeText(i*5,nx,ny);c.fillStyle='#fff';c.fillText(i*5,nx,ny)}}
  /* neon ring */
  ring(c,x,y,R+9,9,rgba(accent,.16));ring(c,x,y,R+9,5,rgba(accent,.38));ring(c,x,y,R+9,2.4,accent);ring(c,x,y,R+9,.9,'#e8f4ff');
  /* ornaments, the same on both sides, only where the screen has room for them */
@@ -378,27 +377,22 @@ function frameArt(W,H,m,L){
  /* small markers on the metal at the four quarters */
  for(i=0;i<4;i++){a=Math.PI/4+i*Math.PI/2;ring(c,x,y,R+2.5,5,'#0b1222',a-.035,a+.035);ring(c,x,y,R+2.5,2.4,accent,a-.02,a+.02)}
  /* the plate of the speed */
- var pw=R*.66,ph=R*.42,px=x-pw/2,py=y+R*.42;
+ var pw=R*.6,ph=R*.4,px=x-pw/2,py=y+R*.45;
  gr=c.createLinearGradient(0,py,0,py+ph);gr.addColorStop(0,'rgba(20,32,66,.95)');gr.addColorStop(.5,'rgba(4,8,20,.95)');gr.addColorStop(1,'rgba(4,8,20,.97)');
  c.beginPath();if(c.roundRect)c.roundRect(px,py,pw,ph,ph*.3);else c.rect(px,py,pw,ph);c.fillStyle=gr;c.fill();
  c.lineWidth=4;c.strokeStyle=rgba(accent,.22);c.stroke();c.lineWidth=1.2;c.strokeStyle=rgba(accent,.95);c.stroke();
- /* light on the glass, above the map */
- c.save();c.beginPath();c.arc(x,y,R-1,0,6.2832);c.clip();
- gr=c.createLinearGradient(0,y-R,0,y-R*.45);gr.addColorStop(0,'rgba(255,255,255,.17)');gr.addColorStop(1,'rgba(255,255,255,0)');
- c.beginPath();c.ellipse(x,y-R*.8,R*.72,R*.34,0,0,6.2832);c.fillStyle=gr;c.fill();c.restore();
  return still}
-function band(R){return Math.max(30,Math.min(44,R*.21))}
 function bezel(c,W,H,m,v){
- var L=lensBox(m),x=m.x,y=L.y,R=L.r,B=band(R),f=Math.min(1,v/240),an=A0+SPAN*f,t=performance.now()/1000,i,k;
+ var L=lensBox(m),x=m.x,y=L.y,R=L.r,f=Math.min(1,v/240),an=A0+SPAN*f,t=performance.now()/1000,i,k;
  c.drawImage(frameArt(W,H,m,L),0,0,W,H);
- /* speed: a shining line on the edge of the glass and a red pointer across the scale */
- if(f>.002){ring(c,x,y,R-4,8,rgba(accent,.30),A0,an);ring(c,x,y,R-4,4,accent,A0,an);ring(c,x,y,R-4,1.2,'#e8f4ff',A0,an)}
- c.lineCap='round';[[7,'rgba(255,60,45,.30)'],[3.4,'#ff4a3d'],[1,'#ffd9d4']].forEach(function(s){
-  c.beginPath();c.moveTo(x+Math.cos(an)*(R-B-5),y+Math.sin(an)*(R-B-5));c.lineTo(x+Math.cos(an)*(R-3),y+Math.sin(an)*(R-3));c.lineWidth=s[0];c.strokeStyle=s[1];c.stroke()});
+ /* speed: a shining line on the metal, as the figures and the map stay free of it, and a red pointer */
+ if(f>.002){ring(c,x,y,R+2.5,5,accent,A0,an);ring(c,x,y,R+2.5,1.6,'#e8f4ff',A0,an)}
+ c.lineCap='round';[[7.5,'rgba(3,6,14,.85)'],[4.5,'#ff4a3d'],[1.4,'#ffd9d4']].forEach(function(s){
+  c.beginPath();c.moveTo(x+Math.cos(an)*(R-15),y+Math.sin(an)*(R-15));c.lineTo(x+Math.cos(an)*(R+9),y+Math.sin(an)*(R+9));c.lineWidth=s[0];c.strokeStyle=s[1];c.stroke()});
  /* two reflexes facing each other travel round the neon ring, one turn in about a minute */
  for(i=0;i<2;i++)for(k=0;k<5;k++){var a=t*.1+i*Math.PI,w=.34-k*.06;ring(c,x,y,R+9,1.4+k*.5,rgba('#ffffff',.16),a-w,a+w)}
  c.lineCap='butt';
- text(c,kmh()===null?'--':Math.round(v),x,y+R*.6,R*.27,'#fff',800);text(c,'km/s',x,y+R*.77,Math.max(10,R*.085),'#a9cbff',700)}
+ text(c,kmh()===null?'--':Math.round(v),x,y+R*.61,R*.27,'#fff',800);text(c,'km/s',x,y+R*.775,Math.max(10,R*.085),'#a9cbff',700)}
 function layout(){
  var w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;
  var d=Math.min(2,window.devicePixelRatio||1);W=w;H=h;
