@@ -6,7 +6,7 @@
 	<uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION"/>
 	<queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
 
-	<application android:label="VedatTest" android:theme="@android:style/Theme.Black.NoTitleBar">
+	<application android:label="VedatTest" android:usesCleartextTraffic="true" android:theme="@android:style/Theme.Black.NoTitleBar">
 		<activity android:name="me.aap.fermata.addon.web.HarnessActivity" android:exported="true"
 			android:configChanges="orientation|screenSize|keyboardHidden"/>
 	</application>

@@ -65,6 +65,7 @@ public class HarnessActivity extends Activity {
 		root.addView(web, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
 				ViewGroup.LayoutParams.MATCH_PARENT));
 		setContentView(root);
-		web.loadUrl(WebBrowserAddon.HOME_URL);
+		String url = getIntent().getStringExtra("url");
+		web.loadUrl(url == null ? WebBrowserAddon.HOME_URL : url);
 	}
 }

@@ -4,12 +4,12 @@ cd "$(dirname "$0")/.."
 SRV=$!
 adb shell settings put global hide_error_dialogs 1
 adb shell pm list packages | grep -E 'webview|chrome'
-adb shell "echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
-adb shell am set-debug-app --persistent com.android.chrome
+P=me.aap.fermata.vedattest
+adb install -g -r vedat-test/build/outputs/apk/debug/vedattest-debug.apk
 sleep 15
 show() {
-  adb shell am force-stop com.android.chrome
-  adb shell am start -n com.android.chrome/com.google.android.apps.chrome.Main -a android.intent.action.VIEW -d "http://10.0.2.2:8000/$1/home.html" >/dev/null 2>&1
+  adb shell am force-stop $P
+  adb shell am start -n $P/me.aap.fermata.addon.web.HarnessActivity --es url "http://10.0.2.2:8000/$1/home.html" >/dev/null 2>&1
   sleep ${2:-9}
   if timeout 15 adb shell echo canli 2>/dev/null | grep -q canli; then echo "SONUC $1 saglam yuklendi=$(grep -c "GET /$1/home.html" /tmp/srv.txt)"; else echo "SONUC $1 COKTU | $(grep "^$1 " css-www/liste.txt)"; kill $SRV; exit 0; fi
 }
