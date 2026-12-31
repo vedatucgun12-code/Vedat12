@@ -87,6 +87,8 @@ public class VedatMap implements View.OnTouchListener, View.OnAttachStateChangeL
 	private long differsSince;
 	private String route;
 	private int color = 0xff2f8cff;
+	/** The car screen's map screen draws the position arrow twice the size, inside a glowing ring. */
+	private boolean bigArrow;
 	private double lat = Double.NaN;
 	private double lon;
 	private double heading = Double.NaN;
@@ -270,7 +272,60 @@ public class VedatMap implements View.OnTouchListener, View.OnAttachStateChangeL
 				iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_MAP)));
 	}
 
+	public void setBigArrow(boolean big) {
+		if (bigArrow == big) return;
+		bigArrow = big;
+		if (style != null) style.addImage(ARROW, arrow());
+	}
+
+	/** Twice the arrow's size, in a soft ring whose bright front part shows the direction. */
+	private Bitmap bigArrow() {
+		float d = page.getResources().getDisplayMetrics().density;
+		int size = Math.round(116 * d);
+		Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+		Canvas c = new Canvas(bitmap);
+		float m = size / 2f;
+		float r = 48 * d;
+		int rgb = color & 0xffffff;
+		Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+		p.setStyle(Paint.Style.FILL);
+		p.setColor(0x1f000000 | rgb);
+		c.drawCircle(m, m, r, p);
+		p.setStyle(Paint.Style.STROKE);
+		p.setStrokeCap(Paint.Cap.ROUND);
+		// the glow: wide and faint under thin and clear
+		float[] width = {12, 7, 2};
+		int[] alpha = {0x1c000000, 0x3a000000, 0xb0000000};
+		for (int i = 0; i < width.length; i++) {
+			p.setStrokeWidth(width[i] * d);
+			p.setColor(alpha[i] | rgb);
+			c.drawCircle(m, m, r, p);
+		}
+		p.setStrokeWidth(4 * d);
+		p.setColor(0xff000000 | rgb);
+		c.drawArc(new RectF(m - r, m - r, m + r, m + r), -122, 64, false, p);
+
+		// the same shape as the small arrow, on a 40 unit grid around the middle
+		float u = 2 * 44 * d / 40f;
+		Path path = new Path();
+		path.moveTo(m, m - 16 * u);
+		path.lineTo(m + 12 * u, m + 14 * u);
+		path.lineTo(m, m + 8 * u);
+		path.lineTo(m - 12 * u, m + 14 * u);
+		path.close();
+		p.setStyle(Paint.Style.FILL);
+		p.setColor(Color.WHITE);
+		c.drawPath(path, p);
+		p.setStyle(Paint.Style.STROKE);
+		p.setStrokeJoin(Paint.Join.ROUND);
+		p.setStrokeWidth(2 * u);
+		p.setColor(color);
+		c.drawPath(path, p);
+		return bitmap;
+	}
+
 	private Bitmap arrow() {
+		if (bigArrow) return bigArrow();
 		float d = page.getResources().getDisplayMetrics().density;
 		int size = Math.round(44 * d);
 		Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);

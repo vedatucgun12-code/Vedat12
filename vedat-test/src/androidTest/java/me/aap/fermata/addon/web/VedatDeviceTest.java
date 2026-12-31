@@ -173,6 +173,17 @@ public class VedatDeviceTest {
 		check("cevrimici: konum oku ciziliyor", o[2] > 0, o[2]);
 		save(snapshot(), "online.png");
 		image("harita-online", snapshot());
+		// the car screen's large position arrow, and the phone's small one again after it
+		image("ok-telefon", snapshot());
+		js("document.body.classList.add('car');0", null);
+		sleep(6000);
+		check("araba: buyuk konum oku", Boolean.TRUE.equals(field(vedatMap(), "bigArrow")) && rendered()[2] > 0,
+				field(vedatMap(), "bigArrow"));
+		image("ok-araba", snapshot());
+		js("document.body.classList.remove('car');0", null);
+		sleep(6000);
+		check("telefon: ok eski boyutunda", Boolean.FALSE.equals(field(vedatMap(), "bigArrow")),
+				field(vedatMap(), "bigArrow"));
 		clearAmbient();
 		check("onbellek temizlendikten sonra bolge duruyor", complete(), "");
 		finish();

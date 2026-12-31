@@ -150,13 +150,15 @@ function gestures(){if(mode!=='map'){follow=true;$('dfollow').classList.add('hid
 function padding(){
  var v=mode==='map'?'harita':view,land=W>H;
  if(v==='kokpit')return[0,H*(land?.2:.25),0,0];
- if(v==='mercek')return[0,0,0,0];
+ if(v==='mercek')return[0,0,0,document.body.classList.contains('car')?Math.max(0,H-2*lensBox(room()).y):0];
  return[0,H*.3,0,0]}
 function camera(){
  if(!mapShown()||!fix)return;
  var h=heading(),v=rawKmh()||0;
  send('cam?lat='+fix.latitude+'&lon='+fix.longitude+(h===null?'':'&h='+Math.round(h))+'&z='+(v>90?15:v>50?15.8:16.6)+
-  '&t='+(view==='ufuk'&&mode==='dials'?60:55)+'&p='+padding().map(Math.round).join(',')+'&vw='+W+'&f='+(follow?1:0))}
+  '&t='+(view==='ufuk'&&mode==='dials'?60:55)+'&p='+padding().map(Math.round).join(',')+'&vw='+W+'&f='+(follow?1:0)+(bigArrow()?'&big=1':''))}
+/* the large arrow is only for the map screen on the car's display */
+function bigArrow(){return document.body.classList.contains('car')&&(mode==='map'||view==='harita')}
 function onPosition(here){guide(here);camera()}
 
 /* ---- search and route ---- */
@@ -288,7 +290,7 @@ function draw(c,v,W,H,m,speedNow){
    cells.forEach(function(cl,i){var cx=gx+(i%2)*(gw/2)+gw/4,cy=gy+Math.floor(i/2)*(ch+8)+ch/2;c.fillStyle=rgba(accent,.12);c.fillRect(cx-gw/4+4,cy-ch/2,gw/2-8,ch);
      text(c,cl[0],cx,cy-ch*.22,Math.min(13,ch*.26),'#9aa3b5',600);text(c,cl[1],cx,cy+ch*.18,Math.min(22,ch*.38))});
    var ny=gy+2*(ch+8)+8;text(c,'Motor sıcaklığı, devir ve turbo için araçtan veri (OBD-II) gerekir;',gx+gw/2,ny,Math.min(12,gw/32),'#9aa3b5',600);text(c,'bu sürümde yoktur.',gx+gw/2,ny+15,Math.min(12,gw/32),'#9aa3b5',600)}
- else if(v==='mercek'){var R=lens(m);ring(c,x,y,R+4,8,'#aeb6c4');ring(c,x,y,R+16,6,'rgba(255,255,255,.12)',A0,A0+SPAN);ring(c,x,y,R+16,6,accent,A0,A0+Math.max(.001,SPAN*Math.min(1,speedNow/240)));
+ else if(v==='mercek'){var L=lensBox(m),R=L.r;y=L.y;ring(c,x,y,R+2.5,5,'#aeb6c4');ring(c,x,y,R+2.5,5,accent,A0,A0+Math.max(.001,SPAN*Math.min(1,speedNow/240)));neon(c,x,y,R+10);
    c.fillStyle='rgba(5,7,12,.8)';c.fillRect(x-R*.3,y+R*.45,R*.6,R*.4);text(c,kmh()===null?'--':Math.round(speedNow),x,y+R*.6,R*.24);text(c,'km/s',x,y+R*.77,R*.08,'#9aa3b5')}
  else if(v==='kokpit')cockpit(c,W,H,speedNow);
  else if(v==='ufuk'){var hy=m.t+(m.land?52:90),lg=c.createLinearGradient(0,hy-60,0,hy+60);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(.5,rgba('#ff9a55',.45));lg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=lg;c.fillRect(0,hy-60,W,120);
@@ -313,6 +315,22 @@ function cockpit(c,W,H,v){
  bar(c,bx,p.y+p.h*.36,bw,f.y,'Gaz / Fren  '+Math.abs(f.y).toFixed(2).replace('.',',')+' G',s);
  bar(c,bx,p.y+p.h*.8,bw,f.x,'Sol / Sağ  '+Math.abs(f.x).toFixed(2).replace('.',',')+' G',s)}
 function lens(m){return Math.max(60,Math.min(W/2-28,(H-m.t-m.b)/2-22))}
+/* Mercek's circle: up to a quarter larger than lens(), as far as the screen has room around it;
+   with a route's instructions on screen it keeps its old size */
+function lensBox(m){
+ var base=lens(m),r=base,y=m.y;
+ if(route||routeNote)return{r:r,y:y};
+ if(!m.land)return{r:Math.max(base,Math.min(base*1.25,W/2-13)),y:y};
+ var top=4,bottom=H-m.b+2;
+ r=Math.max(base,Math.min(base*1.25,(bottom-top)/2-14,W/2-218));
+ return{r:r,y:Math.max(top+r+14,Math.min(y,bottom-r-14))}}
+/* a thin glowing frame with a few small sparks that drift round it, one turn in about a minute */
+function neon(c,x,y,r){
+ var t=performance.now()/1000;
+ ring(c,x,y,r,7,rgba(accent,.10));ring(c,x,y,r,3.5,rgba(accent,.25));ring(c,x,y,r,1.4,rgba(accent,.95));
+ for(var i=0;i<7;i++){var a=i*6.2832/7+t*.1,s=Math.max(0,Math.sin(t*.7+i*1.9)),o=.2+.55*s*s,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;
+  c.beginPath();c.arc(px,py,3.4,0,6.2832);c.fillStyle=rgba(accent,o*.35);c.fill();
+  c.beginPath();c.arc(px,py,1.3,0,6.2832);c.fillStyle=rgba('#d6ecff',o);c.fill()}}
 function layout(){
  var w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;
  var d=Math.min(2,window.devicePixelRatio||1);W=w;H=h;
@@ -328,7 +346,7 @@ function loop(t){
  /* the decoration moves as fast as the car, it stands still with it */
  if(!car)phase+=dt*Math.min(3,(v||0)/40);
  g.clearRect(0,0,W,H);
- if(mode==='dials'&&view==='mercek'&&mapShown()){var m=room();g.fillStyle='#07080a';g.fillRect(0,0,W,H);g.save();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(m.x,m.y,lens(m),0,6.2832);g.fill();g.restore()}
+ if(mode==='dials'&&view==='mercek'&&mapShown()){var m=room();g.fillStyle='#07080a';g.fillRect(0,0,W,H);g.save();g.globalCompositeOperation='destination-out';g.beginPath();var L=lensBox(m);g.arc(m.x,L.y,L.r,0,6.2832);g.fill();g.restore()}
  if(mode==='dials'&&view!=='harita'&&!picking())draw(g,view,W,H,room(),shown)}
 function run(){if(!frame&&mode)frame=requestAnimationFrame(loop)}
 

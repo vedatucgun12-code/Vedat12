@@ -451,6 +451,7 @@ class VedatDrive implements SensorEventListener, LocationListener {
 			for (int i = 0; (i < v.length) && (i < 4); i++) padding[i] = number(v[i], 0);
 		}
 
+		current.map.setBigArrow("1".equals(uri.getQueryParameter("big")));
 		current.map.camera(lat, lon, number(uri.getQueryParameter("h"), Double.NaN),
 				number(uri.getQueryParameter("z"), 16.6), number(uri.getQueryParameter("t"), 55), padding,
 				number(uri.getQueryParameter("vw"), 0), "1".equals(uri.getQueryParameter("f")));
