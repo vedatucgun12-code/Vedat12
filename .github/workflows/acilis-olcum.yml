@@ -14,9 +14,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [simdiki, bos, filtresiz, golgesiz, ikisiz, zeminsiz, svgsiz, docksuz, gizli]
+        part: [apk, ab, ab2]
     env:
       PART: ${{ matrix.part }}
+      KIM: ""
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

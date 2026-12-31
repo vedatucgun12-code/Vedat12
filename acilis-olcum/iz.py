@@ -11,3 +11,8 @@ print('--- thread cpu')
 for r in q(f"select t.name,sum(s.dur)/1e6 ms from sched s join thread t using(utid) where t.upid={up} and s.ts<{t0}+8000000000 group by t.utid order by ms desc limit 22"): print('CPU',r.name,round(r.ms))
 print('--- main states ilk 5 sn')
 for r in q(f"select s.state,sum(s.dur)/1e6 ms from thread_state s join thread t using(utid) where t.upid={up} and t.is_main_thread=1 and s.ts<{t0}+5000000000 group by s.state"): print('DURUM',r.state,round(r.ms))
+print('--- surecler')
+for r in q("select name,start_ts from process where start_ts is not null order by start_ts"):
+    if r.start_ts>t0-1e9: print('SUREC',round((r.start_ts-t0)/1e6),r.name)
+print('--- sayfa')
+for r in q(f"select s.ts,s.dur,s.name,p.name pn,t.name tn from slice s join thread_track k on s.track_id=k.id join thread t using(utid) join process p using(upid) where s.dur>30000000 and t.is_main_thread=0 and (p.upid={up} or p.name like '%webview%') order by s.ts limit 80"): print('YAN',round((r.ts-t0)/1e6),round(r.dur/1e6),r.pn[-20:],r.tn,r.name[:90])
