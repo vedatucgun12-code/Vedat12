@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [tam, 0, 1, 2, 3, 4]
+        part: [eski, tam, golgesiz, iclessiz, filtresiz, zeminsiz, ilkyari, ikinciyari, sozde, kaydirmasiz, dugmesiz, dockszuz]
     env:
       PART: ${{ matrix.part }}
     steps:
