@@ -4,6 +4,8 @@ cd "$(dirname "$0")"
 P=me.aap.fermata.vedattest
 T=me.aap.fermata.addon.web.VedatDeviceTest
 adb logcat -G 16M
+# the emulator launcher sometimes stops answering: keep its dialog off the screenshots
+adb shell settings put global hide_error_dialogs 1
 adb install -g -r build/outputs/apk/debug/vedattest-debug.apk
 adb install -g -r build/outputs/apk/androidTest/debug/vedattest-debug-androidTest.apk
 adb shell appops set $P android:mock_location allow
