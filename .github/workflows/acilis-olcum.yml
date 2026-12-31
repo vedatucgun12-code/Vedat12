@@ -1,0 +1,42 @@
+name: Acilis Olcumu
+
+# Vedat: starts an APK that is already built on an emulator and measures it. Builds nothing, publishes nothing.
+on:
+  push:
+    branches: [derleme-kontrol]
+    paths: ['acilis-olcum/**', '.github/workflows/acilis-olcum.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stil:
+    name: stil
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sL https://tiles.openfreemap.org/styles/dark | gzip -9 | base64 -w 3000 | sed 's/^/STIL /'
+  olcum:
+    name: olcum
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18364431389/zip" > a.zip && unzip -q a.zip -d apk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          pip install -q pillow perfetto
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot
+          script: acilis-olcum/run.sh
