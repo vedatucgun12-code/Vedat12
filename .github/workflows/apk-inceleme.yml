@@ -1,7 +1,7 @@
 name: APK Inceleme
 
-# Vedat: looks into the test APKs already built (270 and 271): compares the pages inside with the
-# source and opens the screens on an emulator. Builds nothing, publishes nothing.
+# Vedat: installs the 271 test APK on an emulator and then the 272 APK over it, without uninstalling.
+# Both APKs are already built. Builds nothing, publishes nothing.
 on:
   push:
     branches: [derleme-kontrol]
@@ -15,37 +15,30 @@ permissions:
 
 jobs:
   inspect:
-    name: Inspect the existing APKs
+    name: Update 271 to 272
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Fetch the APKs of 270 and 271
+      - name: Fetch the APKs of 271 and 272
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for x in 270:18282951498 271:18289186246; do
+          for x in 271:18289186246 272:18293566756; do
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${x#*:}/zip" > a.zip
             unzip -q -o a.zip -d apk${x%:*}
             rm a.zip
-            sha256sum apk${x%:*}/*.apk
+            echo "SONUC ${x%:*} sha256=$(sha256sum apk${x%:*}/*.apk | cut -d' ' -f1)"
           done
-      - name: Compare the APK with the source
+      - name: The draft is not reachable without signing in
         run: |
-          for x in 270:8ace4b7 271:31a0bfb; do
-            v=${x%:*}; c=${x#*:}
-            echo "=== APK $v, commit $c"
-            mkdir -p in$v src$v
-            unzip -q -o apk$v/*.apk 'assets/vedat/*' 'classes*.dex' -d in$v
-            git archive $c fermata/src/main/assets/vedat | tar -x -C src$v
-            ls -l in$v/assets/vedat | awk '{print "DOSYA", $5, $9}'
-            diff -rq in$v/assets/vedat src$v/fermata/src/main/assets/vedat && echo "ASSET: APK icindeki sayfalar commit $c ile birebir ayni"
-            for s in vedat-offline do=start 'tiles.openfreemap.org/styles/dark' 'case-off:off'; do
-              printf 'DEX %s: %s\n' "$s" "$(cat in$v/classes*.dex | grep -a -c -- "${s#case-off:}")"
-            done
+          base="https://github.com/$GITHUB_REPOSITORY/releases"
+          for u in "$base/tag/vedat-27-1" "$base/download/vedat-27-1/vedat-arm64.apk" "$base/download/untagged-743f79e048613e4c1102/vedat-arm64.apk"; do
+            echo "SONUC oturumsuz HTTP $(curl -s -o /dev/null -w '%{http_code}' -L "$u")  ${u#$base/}"
           done
+          echo "SONUC kontrol (yayindaki 269): HTTP $(curl -s -o /dev/null -w '%{http_code}' -L -r 0-0 "$base/download/vedat-21-1/vedat-arm64.apk")"
       - name: Allow hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

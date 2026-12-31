@@ -1,15 +1,13 @@
 #!/bin/bash
-# runs on the emulator: the tested 270 first, then 271 over it, as on the user's phone
+# runs on the emulator: 271 first, a map downloaded in it, then 272 over it without uninstalling
 cd "$(dirname "$0")/.."
 adb logcat -G 16M
-adb shell getprop ro.product.cpu.abilist
-echo "=== 270"
-adb install -g apk270/*.apk
-python3 apk-inceleme/ui.py v270
-echo "=== 271 (270 uzerine)"
-adb install -g -r apk271/*.apk
+echo "=== 271"
+adb install -g apk271/*.apk
 python3 apk-inceleme/ui.py v271
+echo "=== 272 (271 uzerine, silmeden)"
+adb install -r apk272/*.apk && echo "SONUC guncelleme: basarili" || echo "SONUC guncelleme: BASARISIZ"
+python3 apk-inceleme/ui.py v272
 echo "--- hatalar"
 adb logcat -d AndroidRuntime:E '*:S' | grep -i -B2 -A8 "vedat\|fermata" | tail -30
-adb logcat -d | grep -i "chromium.*CONSOLE\|Offline map" | tail -20
 true

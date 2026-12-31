@@ -56,39 +56,32 @@ version()
 launch()
 tag = sys.argv[1]
 shot(f'{tag}-1-acilis')
-if tag == 'v270':
+if tag == 'v271':
+    # download a small district, to see that the update keeps it
     tap(r'^Ayarlar')
-    shot(f'{tag}-2-ayarlar')
-    sys.exit()
-
-tap(r'^Ayarlar')
-shot(f'{tag}-2-ayarlar')
-if tap(r'Çevrimdışı Haritalarım'):
-    time.sleep(3)
-    shot(f'{tag}-3-cevrimdisi')
-    if tap(r'^Siirt$', 12):
-        shot(f'{tag}-4-ilce')
+    if tap(r'Çevrimdışı Haritalarım') and tap(r'^Siirt$', 12):
         tap(r'^Tillo$')
         for _ in range(3):
             adb('shell', 'input', 'swipe', '540', '900', '540', '1700', '400')
         time.sleep(2)
         if tap(r'^İndir$') and tap(r'^İndirmeyi onayla$'):
-            time.sleep(30)
+            time.sleep(40)
             for _ in range(5):
                 adb('shell', 'input', 'swipe', '540', '900', '540', '1900', '300')
             time.sleep(2)
-            shot(f'{tag}-5-indirme')
-launch()
-shot(f'{tag}-6-yeniden')
+            shot(f'{tag}-2-indirme')
+    sys.exit()
+
 tap(r'^Ayarlar')
-if tap(r'Arabadaki ana sayfa'):
-    shot(f'{tag}-7-duzenleyici')
-    adb('shell', 'input', 'swipe', '540', '1800', '540', '600', '400')
-    time.sleep(2)
-    shot(f'{tag}-8-duzenleyici-alt')
-    tap(r'^Telefon ekranı$')
-    shot(f'{tag}-9-duzenleyici-telefon')
-launch()
-tap(r'^Ayarlar')
-if tap(r'Parmakla yerleştir'):
-    shot(f'{tag}-10-parmakla')
+if tap(r'Çevrimdışı Haritalarım'):
+    time.sleep(3)
+    shot(f'{tag}-2-cevrimdisi')
+    print('SONUC indirilen harita guncellemeden sonra:', 'DURUYOR' if find(r'Tillo') and find(r'İndirildi') else 'gorunmuyor')
+adb('shell', 'am', 'start', '-a', 'android.settings.APPLICATION_DETAILS_SETTINGS', '-d', 'package:' + PKG)
+time.sleep(5)
+shot(f'{tag}-3-uygulama-bilgisi')
+adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+time.sleep(2)
+adb('shell', 'input', 'swipe', '540', '2000', '540', '500', '300')
+time.sleep(4)
+shot(f'{tag}-4-uygulama-listesi')
