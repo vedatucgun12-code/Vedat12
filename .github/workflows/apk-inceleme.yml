@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [tek, guncelleme]
+        mode: [275-a, 275-b, 276-a, 276-b, guncelleme]
     env:
       MODE: ${{ matrix.mode }}
     runs-on: ubuntu-latest
@@ -32,7 +32,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for x in 275:18332563436 276:18359917457; do
+          for x in 275:18332563436 276:18360194901; do
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${x#*:}/zip" > a.zip
             unzip -q -o a.zip -d apk${x%:*}
             rm a.zip

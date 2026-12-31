@@ -11,10 +11,14 @@ adb push DenemeSarkisi.mp3 "/sdcard/Music/Deneme Sarkisi.mp3"
 adb push "Deneme Video.mp4" "/sdcard/Movies/Deneme Video.mp4"
 adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
 APP=me.aap.fermata.auto.vedatapp
-if [ "$MODE" = tek ]; then
-  echo "=== 276 tek basina"
-  adb install --no-streaming -g apk276/*.apk
-  timeout 1500 python3 apk-inceleme/panel.py v276
+# what happens on the host and in the phone, should the emulator go away
+adb logcat -v time > /tmp/lc.txt 2>/dev/null &
+(while true; do echo "BELLEK $(date +%T) bos=$(free -m | awk '/Mem/{print $7}')MB emulator=$(ps -eo rss,comm --sort=-rss | awk '/qemu|emulator/{print int($1/1024); exit}')MB"; sleep 5; done) > /tmp/mem.txt &
+if [ "$MODE" != guncelleme ]; then
+  V=${MODE%-*}
+  echo "=== $V tek basina"
+  adb install --no-streaming -g apk$V/*.apk
+  timeout 1500 python3 apk-inceleme/panel.py v$V
 else
   echo "=== 275"
   adb install --no-streaming -g apk275/*.apk
@@ -25,6 +29,10 @@ else
   adb install --no-streaming -r apk276/*.apk && echo "SONUC guncelleme: basarili" || echo "SONUC guncelleme: BASARISIZ"
   timeout 700 python3 apk-inceleme/ui.py v276
 fi
+echo "--- bellek"; awk 'NR%6==1' /tmp/mem.txt | tail -50; tail -4 /tmp/mem.txt
+echo "--- cekirdek"; sudo dmesg | tail -12
+echo "--- son logcat"; grep -v 'dumpsys\|Failed to write' /tmp/lc.txt | tail -40 | cut -c1-230
+echo "--- cokmeler"; grep -E 'FATAL|F/|F DEBUG|Fatal signal|lowmemorykiller|ANR in' /tmp/lc.txt | tail -25 | cut -c1-230
 echo "--- hatalar"
 timeout 20 adb logcat -d AndroidRuntime:E DEBUG:F chromium:E '*:S' | tail -60
 true
