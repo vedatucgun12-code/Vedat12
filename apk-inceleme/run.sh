@@ -13,7 +13,9 @@ adb shell content call --uri content://media --method scan_volume --arg external
 APP=me.aap.fermata.auto.vedatapp
 # what happens on the host and in the phone, should the emulator go away
 adb logcat -v time > /tmp/lc.txt 2>/dev/null &
-(while true; do echo "BELLEK $(date +%T) bos=$(free -m | awk '/Mem/{print $7}')MB emulator=$(ps -eo rss,comm --sort=-rss | awk '/qemu|emulator/{print int($1/1024); exit}')MB"; sleep 5; done) > /tmp/mem.txt &
+LC=$!
+(while true; do echo "BELLEK $(date +%T) bos=$(free -m | awk '/Mem/{print $7}')MB emulator=$(ps -eo rss,comm --sort=-rss | awk '/qemu|emulator/{print int($1/1024); exit}')MB"; sleep 5; done) > /tmp/mem.txt 2>/dev/null &
+MEM=$!
 if [ "$MODE" != guncelleme ]; then
   V=${MODE%-*}
   echo "=== $V tek basina"
@@ -35,4 +37,5 @@ echo "--- son logcat"; grep -v 'dumpsys\|Failed to write' /tmp/lc.txt | tail -40
 echo "--- cokmeler"; grep -E 'FATAL|F/|F DEBUG|Fatal signal|lowmemorykiller|ANR in' /tmp/lc.txt | tail -25 | cut -c1-230
 echo "--- hatalar"
 timeout 20 adb logcat -d AndroidRuntime:E DEBUG:F chromium:E '*:S' | tail -60
+kill $LC $MEM
 true
