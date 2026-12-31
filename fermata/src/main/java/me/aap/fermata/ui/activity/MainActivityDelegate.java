@@ -243,7 +243,8 @@ public class MainActivityDelegate extends ActivityDelegate
 				PendingIntent.getActivity(ctx, 0, new Intent(ctx, a instanceof Activity ? a.getClass() : MainActivity.class), FLAG_IMMUTABLE));
 		b.getMediaSessionCallback().addAssistant(this, isCarActivityNotMirror() ? 0 : 1);
 		if (b.getCurrentItem() == null) b.getMediaSessionCallback().onPrepare();
-		init();
+		init((state == null) ? ((intent == null) || Intent.ACTION_MAIN.equals(intent.getAction())) :
+				(fragmentId == R.id.web_browser_fragment));
 
 		for (FermataAddon addon : AddonManager.get().getAddons()) {
 			if (addon instanceof FermataActivityAddon)
@@ -372,6 +373,7 @@ public class MainActivityDelegate extends ActivityDelegate
 						showFragment(fa.getAddonId());
 					} else {
 						if (err != null) Log.e(err, "Failed to load the home screen");
+						controlPanel.setSuppressed(false);
 						defaultIntent();
 					}
 				});
@@ -1039,7 +1041,7 @@ public class MainActivityDelegate extends ActivityDelegate
 		return R.string.press_back_again;
 	}
 
-	private void init() {
+	private void init(boolean home) {
 		FermataActivity a = getAppActivity();
 		a.setContentView(getLayout());
 		toolBar = a.findViewById(R.id.tool_bar);
@@ -1049,6 +1051,8 @@ public class MainActivityDelegate extends ActivityDelegate
 		controlPanel = a.findViewById(R.id.control_panel);
 		floatingButton = a.findViewById(R.id.floating_button);
 		floatingButton.setScale(getPrefs().getTextIconSizePref(this));
+		// Vedat: the home screen has its own player; the panel must not show up before the page is loaded
+		if (home) controlPanel.setSuppressed(true);
 		controlPanel.bind(getMediaServiceBinder());
 
 		if (VERSION.SDK_INT >= VERSION_CODES.VANILLA_ICE_CREAM && !a.isCarActivity()) {

@@ -250,7 +250,7 @@ body.car .eq u{animation-duration:1.4s!important}
 /* narrow screen, e.g. phone with the side menu */
 @media (max-width:340px){.app i{display:none} body{overflow-x:hidden} #dock{padding-left:8px;padding-right:8px} body .ctl{gap:2px!important} body .ctl button.side{width:28px!important;min-width:0!important;padding:0!important} body .ctl button:not(.side){width:36px!important;height:36px!important;min-width:0!important;padding:0!important} body .ctl button.main{width:46px!important;height:46px!important} #listpage,#tabs{max-width:100%;min-width:0} .tiles>*{min-width:0;overflow:hidden} .tiles b{font-size:13px;overflow-wrap:anywhere} .box.demo{flex-wrap:wrap}}
 @media (max-width:340px){.music #np div.ctl{gap:2px!important} .music #np div.ctl button.side{width:28px!important;height:34px!important} .music #np div.ctl button:not(.side){width:40px!important;height:40px!important} .music #np div.ctl button.main{width:52px!important;height:52px!important}}
-</style><link rel="stylesheet" href="drive.css"><link rel="stylesheet" href="lay.css"><link rel="stylesheet" href="off.css"></head><body>
+</style><link rel="stylesheet" href="drive.css"><link rel="stylesheet" href="lay.css"><link rel="stylesheet" href="off.css"><link rel="stylesheet" href="player.css"></head><body>
 
 <div id="home">
 <div id="editbar" class="hide"><p>Kartı sürükle: yer değişir. Köşedeki ⤡ ile büyüt, küçült.</p><div><button id="fit">Ekrana sığdır</button><button id="reset">Sıfırla</button><button id="done">Kaydet</button></div></div>
@@ -495,7 +495,7 @@ function vedatState(o){
  if(o.playing&&!audio.paused)audio.pause();if(o.playing)radioOn=false;
  var has=!!o.title;
  if(!radioOn){$('mtitle').textContent=has?clean(o.title):'Müzik seçin';$('mfolder').textContent=has?o.folder||'':'Telefondaki müzikler için dokunun';
-  $('dock').classList.toggle('on',o.playing);$('mplay').innerHTML=o.playing?PAUSE:PLAY;$('dseek').value=o.dur?Math.round(o.pos*1000/o.dur):0;all('.dpos').forEach(function(e){e.textContent=time(o.pos)});all('.ddur').forEach(function(e){e.textContent=time(o.dur)})}
+  $('dock').classList.toggle('on',o.playing);$('mplay').innerHTML=o.playing?PAUSE:PLAY;played('dseek',o.dur?Math.round(o.pos*1000/o.dur):0);all('.dpos').forEach(function(e){e.textContent=time(o.pos)});all('.ddur').forEach(function(e){e.textContent=time(o.dur)})}
  navs={phone:o.navPhone||o.nav,car:o.navCar};if(o.posPhone)poss={phone:o.posPhone,car:o.posCar};var was=here;here=o.car?'car':'phone';if(was!==here){dev=here;apply()}screen_();
  nowPlaying(o);
  var q=$('queue'),key=JSON.stringify(o.queue);if(q.dataset.k===key)return;q.dataset.k=key;q.textContent='';
@@ -508,6 +508,9 @@ all('[data-cmd]').forEach(function(b){b.onclick=function(){var c=b.dataset.cmd;
  if(c==='play'&&!audio.paused)audio.pause();send(c);setTimeout(ask,600)}});
 all('.shuf').forEach(function(b){b.onclick=function(){send('shuffle');setTimeout(ask,500)}});
 all('.rept').forEach(function(b){b.onclick=function(){send('repeat');setTimeout(ask,500)}});
+/* moves a progress line; --p is the shining part */
+function played(id,v){var e=$(id);if(e.value!==String(v))e.value=v;e.style.setProperty('--p',v/10+'%')}
+$('dseek').oninput=function(){played('dseek',this.value)};
 $('dseek').onchange=function(){if(dur&&!radioOn)send('seek?p='+Math.round(this.value*dur/1000));setTimeout(ask,600)};
 
 /* song, video and channel lists */
@@ -534,12 +537,12 @@ var listAsked=false;
 function nowPlaying(o){
  var changed=playing!==(o.title||'');playing=o.title||'';dur=o.dur||0;
  $('nptitle').textContent=o.title?clean(o.title):'Bir şarkı seçin';$('npplay').innerHTML=o.playing?PAUSE:PLAY;
- $('nppos').textContent=time(o.pos);$('npdur').textContent=time(dur);if(!seeking)$('npseek').value=dur?Math.round(o.pos*1000/dur):0;
+ $('nppos').textContent=time(o.pos);$('npdur').textContent=time(dur);if(!seeking)played('npseek',dur?Math.round(o.pos*1000/dur):0);
  $('np').classList.toggle('on',o.playing);
  if(o.title&&!data.music&&!listAsked){listAsked=true;send('list?k=music')}
  all('.track i').forEach(function(e){e.style.width=(dur?o.pos*100/dur:0)+'%'});
  cover();if(changed&&kind==='music')draw()}
-$('npseek').oninput=function(){seeking=true;$('nppos').textContent=time(this.value*dur/1000)};
+$('npseek').oninput=function(){seeking=true;played('npseek',this.value);$('nppos').textContent=time(this.value*dur/1000)};
 $('npseek').onchange=function(){if(dur)send('seek?p='+Math.round(this.value*dur/1000));seeking=false;setTimeout(ask,600)};
 function openList(k){kind=k;group='Tümü';if(k!=='tv')tab=k;asked={};$('lq').value='';$('ltitle').textContent=titles[k];
  $('stage').classList.toggle('hide',k!=='tv');$('np').classList.toggle('hide',k!=='music');$('tabs').classList.toggle('hide',k==='tv');

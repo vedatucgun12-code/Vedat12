@@ -226,7 +226,7 @@ function draw(){
  stage.appendChild(el('div','layhead','<span>'+clock()+'</span><a>⚙</a>'));
  ids.sort(function(x){return x==='map'?-1:1}).forEach(function(id){stage.appendChild(make(id,true))});
  if(!ids.length)stage.appendChild(el('div','lempty')).textContent='Varsayılan ana sayfa kullanılır. Kendi düzeniniz için yukarıdan bileşen seçin.';
- else if(needsDock(d)){var k=el('div','ldock');k.style.height=((W>H?96:150)-16)+'px';k.textContent='Mevcut oynatıcı çubuğu';stage.appendChild(k)}
+ else if(needsDock(d)){var k=el('div','ldock');k.style.height=((W>H?92:140)-16)+'px';k.textContent='Mevcut oynatıcı çubuğu';stage.appendChild(k)}
  positions();buttons()}
 function buttons(){
  var d=ed.draft,lock=moving(),root=ed.root;

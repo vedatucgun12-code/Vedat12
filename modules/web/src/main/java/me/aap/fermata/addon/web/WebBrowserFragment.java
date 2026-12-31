@@ -76,7 +76,9 @@ public class WebBrowserFragment extends MainActivityFragment
 		webView.init(addon, webClient, chromeClient);
 		// Vedat: an earlier refusal of the location must not stay once the permission is given
 		android.webkit.GeolocationPermissions.getInstance().clearAll();
-		webView.loadUrl(addon.getLastUrl());
+		String url = addon.getLastUrl();
+		if (!isHidden()) ownPlayer(url);
+		webView.loadUrl(url);
 		MainActivityDelegate.getActivityDelegate(ctx).onSuccess(this::registerListeners);
 	}
 
@@ -118,8 +120,9 @@ public class WebBrowserFragment extends MainActivityFragment
 	@Override
 	public void onResume() {
 		super.onResume();
-		if (!BuildConfig.AUTO || !fullScreenOnResume) return;
 		FermataWebView v = getWebView();
+		if ((v != null) && !isHidden()) ownPlayer(v.getUrl());
+		if (!BuildConfig.AUTO || !fullScreenOnResume) return;
 		if (v == null) return;
 		// Calling here onResume makes the video to not get freezed
 		// when you switch to another app and go back to Fermata
@@ -146,8 +149,19 @@ public class WebBrowserFragment extends MainActivityFragment
 		if (e == ACTIVITY_DESTROY) unregisterListeners(a);
 	}
 
+	/** Vedat: our own page has a player, the panel of the app must not be shown beside it. */
+	private void ownPlayer(@Nullable String url) {
+		if ((getClass() != WebBrowserFragment.class) || (url == null) ||
+				!url.startsWith(WebBrowserAddon.HOME_URL)) return;
+		MainActivityDelegate.getActivityDelegate(requireContext()).onSuccess(a -> {
+			if (a.getControlPanel() != null) a.getControlPanel().setSuppressed(true);
+		});
+	}
+
 	@Override
 	public void setInput(Object input) {
+		if (input.toString().startsWith("vedat:") && !isHidden() && (getContext() != null))
+			ownPlayer(WebBrowserAddon.HOME_URL);
 		if ("vedat:home".equals(input)) {
 			showHomePage();
 		} else if (input.toString().startsWith("vedat:")) {
@@ -187,10 +201,11 @@ public class WebBrowserFragment extends MainActivityFragment
 		FermataWebView v = getWebView();
 		// The radio must not keep playing over TV or other players
 		if (hidden && (v != null)) v.evaluateJavascript("window.vedatPause && vedatPause()", null);
+		if (!hidden && (v != null)) ownPlayer(v.getUrl());
 		if (hidden) {
 			MainActivityDelegate.getActivityDelegate(requireContext())
 					.onSuccess(a -> {
-						a.getControlPanel().setSuppressed(false);
+						if (getClass() == WebBrowserFragment.class) a.getControlPanel().setSuppressed(false);
 						if (!a.getBody().isVideoMode()) a.setBarsHidden(false);
 					});
 		}
