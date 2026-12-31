@@ -180,6 +180,30 @@ public class VedatDeviceTest {
 		check("araba: buyuk konum oku", Boolean.TRUE.equals(field(vedatMap(), "bigArrow")) && rendered()[2] > 0,
 				field(vedatMap(), "bigArrow"));
 		ui("ok-araba");
+		// the two arrow pictures as Android itself draws them, at their real size on a dark ground
+		{
+			Object m = vedatMap();
+			java.lang.reflect.Method draw = m.getClass().getDeclaredMethod("arrow");
+			draw.setAccessible(true);
+			java.lang.reflect.Field big = m.getClass().getDeclaredField("bigArrow");
+			big.setAccessible(true);
+			Bitmap large = (Bitmap) draw.invoke(m);
+			big.set(m, false);
+			Bitmap small = (Bitmap) draw.invoke(m);
+			big.set(m, true);
+			Bitmap both = Bitmap.createBitmap(540, large.getHeight() + 20, Bitmap.Config.ARGB_8888);
+			android.graphics.Canvas c = new android.graphics.Canvas(both);
+			c.drawColor(0xff0c0e11);
+			c.drawBitmap(small, 135 - small.getWidth() / 2f, (both.getHeight() - small.getHeight()) / 2f, null);
+			c.drawBitmap(large, 405 - large.getWidth() / 2f, 10, null);
+			image("ok-cizim", both);
+			log("ok boyutu | eski=" + small.getWidth() + " yeni=" + large.getWidth());
+		}
+		js("location.hash='#dials';0", null);
+		sleep(3000);
+		click("#dtiles", "Harita");
+		sleep(12000);
+		ui("ok-kadran-araba");
 		js("document.body.classList.remove('car');0", null);
 		sleep(6000);
 		check("telefon: ok eski boyutunda", Boolean.FALSE.equals(field(vedatMap(), "bigArrow")),
