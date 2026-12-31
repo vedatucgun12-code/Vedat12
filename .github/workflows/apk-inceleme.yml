@@ -15,9 +15,15 @@ permissions:
 
 jobs:
   inspect:
-    name: Update 275 to 276
+    name: ${{ matrix.mode }}
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [tek, guncelleme]
+    env:
+      MODE: ${{ matrix.mode }}
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:

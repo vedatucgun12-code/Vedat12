@@ -5,10 +5,26 @@ sys.argv = [sys.argv[0], sys.argv[1]]
 src = open('apk-inceleme/ui.py').read().split('\nversion()\nlaunch()')[0]
 exec(src)
 tag = sys.argv[1]
-LOOP = ("i=0; while [ $i -lt %d ]; do dumpsys activity top | grep -m1 'ControlPanelView{' | sed 's/^ *//' | cut -c1-140; "
-        "echo T $(date +%%s%%N | cut -c1-13); i=$((i+1)); done")
+LOOP = ("e=$(($(date +%%s)+%d)); while [ $(date +%%s) -lt $e ]; do dumpsys activity top 2>/dev/null | grep 'ControlPanelView{' | tail -1 | sed 's/^ *//' | cut -c1-140; "
+        "echo T $(date +%%s%%N | cut -c1-13); done")
 
-def watch(name, action, n=45):
+def alive():
+    if b'device' not in adb('get-state'):
+        print('SONUC EMULATOR KAPANDI', tag, flush=True); sys.exit(3)
+
+def wait_for(pattern, secs=40, low=0, high=2150):
+    end = time.time() + secs
+    while time.time() < end:
+        alive()
+        n = [x for x in nodes() if re.search(pattern, x[0]) and low < x[2] < high]
+        if n: return n[-1]
+        time.sleep(2)
+    print('BULUNAMADI', pattern, flush=True)
+
+def press(n): adb('shell', 'input', 'tap', str(n[1]), str(n[2]))
+
+def watch(name, action, n=8):
+    alive()
     p = subprocess.Popen(['adb', 'shell', LOOP % n], stdout=subprocess.PIPE, text=True)
     time.sleep(.4)
     action()
@@ -32,23 +48,29 @@ def film(name, action):
     p = subprocess.Popen(['adb', 'shell', 'screenrecord', '--time-limit', '9', '--size', '540x1200', '/sdcard/f.mp4'])
     time.sleep(1); action(); p.wait(timeout=60); time.sleep(1)
     adb('pull', '/sdcard/f.mp4', '/tmp/f.mp4')
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/f.mp4', '-vf', 'fps=4,scale=150:-1,tile=9x4', '-frames:v', '1', '/tmp/f.jpg'])
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/f.mp4', '-vf', 'fps=5,scale=150:-1,tile=15x3', '-frames:v', '1', '/tmp/f.jpg'])
     try: s = base64.b64encode(open('/tmp/f.jpg', 'rb').read()).decode()
     except OSError: return print('film yok', name)
     for i in range(0, len(s), 2000): print(f'IMG {tag}-{name} {i // 2000} {s[i:i + 2000]}')
 
-adb('shell', 'am', 'force-stop', PKG); start(); time.sleep(25)
-if tap(r'^Müzik', 0):
-    time.sleep(6)
-    ok = tap(r'Deneme Sark', 4)
-    print('SONUC sarki', tag, 'secildi' if ok else 'BULUNAMADI')
-    time.sleep(4)
+adb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed')
+adb('shell', 'am', 'force-stop', PKG); start()
+for _ in range(12): time.sleep(5); alive()
+print('SONUC 60 sn acik kaldi', tag, flush=True)
+shot(f'{tag}-p0-ilk')
+b = wait_for(r'^Müzik$', low=2050, high=9999)
+if b:
+    press(b); time.sleep(8)
+    n = wait_for(r'Deneme Sark', 60)
+    print('SONUC sarki', tag, 'secildi' if n else 'BULUNAMADI', flush=True)
+    if n: press(n)
+    time.sleep(5)
     adb('shell', 'input', 'keyevent', '127')
-    shot(f'{tag}-p1-muzik')
+    time.sleep(2); shot(f'{tag}-p1-muzik')
 print('SONUC oynatici', tag, re.findall(r'state=PlaybackState \{state=\S+', adb('shell', 'dumpsys', 'media_session').decode('utf-8', 'replace'))[:2])
 for k in (1, 2, 3):
     adb('shell', 'am', 'force-stop', PKG); time.sleep(2)
-    watch(f'soguk acilis {k}', start, 60)
+    watch(f'soguk acilis {k}', start, 14)
     time.sleep(6)
 shot(f'{tag}-p2-ana-sayfa')
 for k, away in enumerate((3, 8, 20), 1):
@@ -56,16 +78,13 @@ for k, away in enumerate((3, 8, 20), 1):
     watch(f'geri donus {k}', start)
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(.5)
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(4)
-watch('geri tusuyla cikip acma', start, 60)
+watch('geri tusuyla cikip acma', start, 14)
 time.sleep(6)
 adb('shell', 'am', 'force-stop', PKG); time.sleep(2)
 film('film-acilis', start)
 time.sleep(12)
 # other sections and back to the home page through the bottom bar
-def bar(pattern):
-    n = [x for x in nodes() if re.search(pattern, x[0]) and x[2] > 2050]
-    if not n: print('ALT MENU', pattern, 'BULUNAMADI'); return None
-    return n[-1]
+def bar(pattern): return wait_for(pattern, 15, 2050, 9999)
 home = bar(r'^Ana ')
 for sec in (r'^YouTube', r'^TV', r'^Web', r'^(Ayarlar|Settings)'):
     b = bar(sec)
@@ -76,19 +95,18 @@ for sec in (r'^YouTube', r'^TV', r'^Web', r'^(Ayarlar|Settings)'):
 b = bar(r'^(Medya|Video)')
 if b:
     adb('shell', 'input', 'tap', str(b[1]), str(b[2])); time.sleep(6)
-    if tap(r'Deneme Video', 3):
-        time.sleep(6); shot(f'{tag}-p3-video')
+    n = wait_for(r'Deneme Video', 60)
+    if n:
+        press(n); time.sleep(8); shot(f'{tag}-p3-video')
         watch('videodan cikis', lambda: adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'))
         shot(f'{tag}-p4-video-sonrasi')
 if tag == 'v276':
-    launch(); found = None
-    for _ in range(6):
-        found = find(r'^Kadranlar')
-        if found: break
-        time.sleep(3)
-    if found and tap(r'^Kadranlar', 3):
-        time.sleep(3); tap(r'^Kabul et', 0); time.sleep(4)
-        tap(r'^Mercek', 3)
+    launch(); found = wait_for(r'^Kadranlar')
+    if found:
+        press(found)
+        time.sleep(4); tap(r'^Kabul et', 0); time.sleep(4); shot(f'{tag}-p5-kadranlar')
+        n = wait_for(r'^Mercek', 20)
+        if n: press(n)
         for i in range(14):
             adb('emu', 'geo', 'fix', str(41.945 + i * .0002), str(37.932 + i * .0001), '500', '8', '45'); time.sleep(1)
         time.sleep(6)
