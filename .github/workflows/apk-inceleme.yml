@@ -1,6 +1,6 @@
 name: APK Inceleme
 
-# Vedat: installs the 274 APK on an emulator and then the 275 test APK over it, without uninstalling.
+# Vedat: installs the 274 APK on an emulator and then the 275 APK over it, without uninstalling.
 # Both APKs are already built. Builds nothing, publishes nothing.
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for x in 274:18319124359 275:18330067533; do
+          for x in 274:18319124359 275:18332563436; do
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${x#*:}/zip" > a.zip
             unzip -q -o a.zip -d apk${x%:*}
             rm a.zip
@@ -35,7 +35,7 @@ jobs:
       - name: The draft is not reachable without signing in
         run: |
           base="https://github.com/$GITHUB_REPOSITORY/releases"
-          for u in "$base/tag/vedat-29-1" "$base/download/vedat-29-1/vedat-arm64.apk" "$base/download/untagged-1ccb4dba1544c809775a/vedat-arm64.apk"; do
+          for u in "$base/tag/vedat-31-1" "$base/download/vedat-31-1/vedat-arm64.apk" "$base/download/untagged-66b69a72e12039f426b1/vedat-arm64.apk"; do
             echo "SONUC oturumsuz HTTP $(curl -s -o /dev/null -w '%{http_code}' -L "$u")  ${u#$base/}"
           done
           echo "SONUC kontrol (yayindaki 269): HTTP $(curl -s -o /dev/null -w '%{http_code}' -L -r 0-0 "$base/download/vedat-21-1/vedat-arm64.apk")"

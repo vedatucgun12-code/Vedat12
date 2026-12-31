@@ -81,8 +81,17 @@ if tap(r'Çevrimdışı Haritalarım'):
     print('SONUC indirilen harita guncellemeden sonra:', 'DURUYOR' if find(r'Tillo') and find(r'İndirildi') else 'gorunmuyor')
 # the spoken guidance inside the real (minified) APK
 adb('logcat', '-c')
-launch()
-if tap(r'^Harita', 2):
+found = False
+for attempt in range(3):
+    launch()
+    for _ in range(3):
+        adb('shell', 'input', 'swipe', '540', '700', '540', '1700', '300')
+    time.sleep(3)
+    if find(r'^Harita'):
+        found = True
+        break
+    shot(f'{tag}-harita-yok-{attempt}')
+if found and tap(r'^Harita', 2):
     time.sleep(3)
     tap(r'^Kabul et', 0)
     time.sleep(12)
