@@ -56,7 +56,7 @@ version()
 launch()
 tag = sys.argv[1]
 shot(f'{tag}-1-acilis')
-if tag == 'v273':
+if tag == 'v274':
     # download a small district, to see that the update keeps it
     tap(r'^Ayarlar')
     if tap(r'Çevrimdışı Haritalarım') and tap(r'^Siirt$', 12):
@@ -79,6 +79,23 @@ if tap(r'Çevrimdışı Haritalarım'):
     time.sleep(3)
     shot(f'{tag}-2-cevrimdisi')
     print('SONUC indirilen harita guncellemeden sonra:', 'DURUYOR' if find(r'Tillo') and find(r'İndirildi') else 'gorunmuyor')
+# the spoken guidance inside the real (minified) APK
+adb('logcat', '-c')
+launch()
+if tap(r'^Harita', 2):
+    time.sleep(3)
+    tap(r'^Kabul et', 0)
+    time.sleep(12)
+    shot(f'{tag}-5-harita')
+    if tap(r'Sesli yönlendirme ayarları', 0):
+        shot(f'{tag}-6-ses-ayari')
+        tap(r'^Sesi dene$', 0)
+        time.sleep(8)
+        shot(f'{tag}-7-ses-denendi')
+        log = adb('logcat', '-d').decode('utf-8', 'replace')
+        lines = [l for l in log.splitlines() if re.search(r'TextToSpeech|GoogleTTS|TTS\.|Failed to speak|requestAudioFocus\(\).*vedatapp', l)]
+        print('\n'.join('SONUC log ' + l[19:220] for l in lines[-25:]))
+        print('SONUC Turkce ses uyarisi:', 'VAR' if find(r'Türkçe ses yüklü değil|başlatılamadı') else 'yok')
 adb('shell', 'am', 'start', '-a', 'android.settings.APPLICATION_DETAILS_SETTINGS', '-d', 'package:' + PKG)
 time.sleep(5)
 shot(f'{tag}-3-uygulama-bilgisi')

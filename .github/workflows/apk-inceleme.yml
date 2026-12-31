@@ -1,6 +1,6 @@
 name: APK Inceleme
 
-# Vedat: installs the 273 test APK on an emulator and then the 274 APK over it, without uninstalling.
+# Vedat: installs the 274 APK on an emulator and then the 275 test APK over it, without uninstalling.
 # Both APKs are already built. Builds nothing, publishes nothing.
 on:
   push:
@@ -15,18 +15,18 @@ permissions:
 
 jobs:
   inspect:
-    name: Update 273 to 274
+    name: Update 274 to 275
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Fetch the APKs of 273 and 274
+      - name: Fetch the APKs of 274 and 275
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for x in 273:18319796091 274:18319124359; do
+          for x in 274:18319124359 275:18330067533; do
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${x#*:}/zip" > a.zip
             unzip -q -o a.zip -d apk${x%:*}
             rm a.zip
