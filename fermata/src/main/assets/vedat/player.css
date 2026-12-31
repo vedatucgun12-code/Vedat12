@@ -1,17 +1,15 @@
 /* Vedat: the look of the music player, the bar on the home screen (#dock) and the big one of the
    music page (#np). Only the look: what the buttons do is in home.html. */
-#dock{--edge:color-mix(in srgb,var(--accent) 46%,transparent);left:10px;right:10px;border:1px solid var(--edge);border-radius:24px;
+#dock{--edge:color-mix(in srgb,var(--accent) 46%,transparent);left:10px;right:10px;border:1px solid var(--edge);border-top-color:color-mix(in srgb,var(--accent) 72%,#fff);border-radius:24px;
  grid-template-columns:78px minmax(0,1fr);gap:0 14px;padding:10px 14px 8px 10px;
  background:linear-gradient(180deg,color-mix(in srgb,color-mix(in srgb,var(--accent) 45%,#fff) 13%,transparent),#0000 48%),linear-gradient(165deg,color-mix(in srgb,var(--card2) 97%,#000),color-mix(in srgb,var(--n050b1c,#050b1c) 98%,#000) 62%);
  box-shadow:0 10px 26px #000b,0 0 16px color-mix(in srgb,var(--accent) 20%,transparent),inset 0 1px 0 #ffffff24,inset 0 -14px 24px -18px var(--accent)}
-/* no backdrop-filter here: a live blur over the page brought the emulator's graphics driver down */
-/* a fine line of light on the upper edge */
-#dock:before{content:'';position:absolute;left:14%;right:14%;top:-1px;height:1px;pointer-events:none;background:linear-gradient(90deg,#0000,var(--accent) 25%,color-mix(in srgb,var(--accent) 30%,#fff) 50%,var(--accent) 75%,#0000)}
+/* No backdrop-filter and no :before/:after gradients here: drawn in a WebView together with the rest of
+   the bar they brought the emulator's graphics driver down (css-testi/). */
 #dcover{grid-row:1/span 2;width:78px;height:78px;border-radius:17px;font-size:34px;border:1px solid #ffffff2e;
  background:radial-gradient(circle at 32% 24%,color-mix(in srgb,var(--accent) 42%,transparent),#0000 62%),linear-gradient(150deg,var(--card2),#02050e);
  box-shadow:0 5px 14px #000a,0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent);position:relative}
 #dcover img{width:100%;height:100%;object-fit:cover!important}
-#dcover:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(145deg,#ffffff38,#ffffff08 34%,#0000 46%)}
 #dsong{padding-right:32px;align-self:center}
 #mtitle{font-size:17px;font-weight:800;line-height:1.25;color:#fff;letter-spacing:.1px;text-shadow:0 1px 3px #000c}
 #mfolder{font-size:13px;font-weight:600;line-height:1.3;color:color-mix(in srgb,var(--accent) 24%,#dbe5f7)}

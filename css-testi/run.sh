@@ -14,6 +14,6 @@ show() {
   if timeout 15 adb shell echo canli 2>/dev/null | grep -q canli; then echo "SONUC $1 saglam yuklendi=$(grep -c "GET /$1/home.html" /tmp/srv.txt)"; else echo "SONUC $1 COKTU | $(grep "^$1 " css-www/liste.txt)"; kill $SRV; exit 0; fi
 }
 pic() { timeout 20 adb exec-out screencap -p > s.png; python3 css-testi/resim.py $1; }
-for k in 1 2 3; do show $PART 14; done; pic $PART
+for k in 1 2 3 4 5 6 7 8 9 10 11 12; do show $PART 12; done; pic $PART
 kill $SRV
 true
