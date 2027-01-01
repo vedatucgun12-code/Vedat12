@@ -15,8 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {mode: tam34, api: 34, gpu: swangle_indirect}
-          - {mode: tam36, api: 36, gpu: swangle_indirect}
+          - {mode: kadran-dogru, api: 34, gpu: swangle_indirect}
+          - {mode: kadran-eski, api: 34, gpu: swiftshader_indirect}
+          - {mode: kadran-36, api: 36, gpu: swangle_indirect}
     env:
       MODE: ${{ matrix.mode }}
     runs-on: ubuntu-latest

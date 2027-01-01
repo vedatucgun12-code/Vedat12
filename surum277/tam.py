@@ -46,7 +46,7 @@ def layout_map():
         adb('shell', 'input', 'swipe', '100', '2000', '100', '1500', '300')
     for _ in range(3): adb('shell', 'input', 'swipe', '100', '900', '100', '1500', '300')
     time.sleep(4)
-    ok(r'^Harita$'); shot(f'{tag}-L1-duzen')
+    n = [a for a in nodes() if a[0] == 'Harita']; print('SONUC Harita dugmeleri', n); t(n[-1][1], n[-1][2]); time.sleep(2); shot(f'{tag}-L1-duzen')
     for _ in range(4): adb('shell', 'input', 'swipe', '100', '2000', '100', '1200', '300')
     ok(r'^Bitti$'); go['move'] = True; time.sleep(25); shot(f'{tag}-L2-ana-sayfa-haritasi')
 adb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed'); adb('logcat', '-c'); rot(0)
@@ -69,6 +69,21 @@ if part == 'tam':
     launch(); rot(1); ok(r'^Harita', 20); waitmap(); time.sleep(12); shot(f'{tag}-9-yatay-Harita', 420); rot(0)
 if part == 'duzen':
     layout_map(); a = comp(); ok(r'^Pusula'); time.sleep(5); b = comp(); shot(f'{tag}-L3-kuzey'); ok(r'^Pusula'); time.sleep(4); print('SONUC ana sayfa haritasi pusulasi:', a, '|', b, '|', comp(), flush=True)
+def name_():
+    s = [x[0] for x in nodes()]; return s[s.index('Önceki kadran') + 1] if 'Önceki kadran' in s else None
+def goto(d):
+    for _ in range(14):
+        if name_() == d: break
+        w, h = (540, 1250) if adb('shell', 'dumpsys', 'window', 'displays').decode().find('cur=1080x') > 0 else (1200, 540)
+        adb('shell', 'input', 'tap', str(w), str(h)); time.sleep(1); ok(r'^Sonraki kadran', 4)
+    print('SONUC', tag, 'kadran', name_(), 'pusula:', comp(), flush=True); waitmap(); time.sleep(12)
+if part == 'kadran':
+    launch(); ok(r'^Kadranlar', 30); consent(); time.sleep(3); shot(f'{tag}-K0-secim'); ok(r'^Tünel$'); time.sleep(4); consent(); time.sleep(4); print('SONUC', tag, 'ilk', name_()); goto('Tünel'); shot(f'{tag}-K1-Tunel')
+    ok(r'^Sonraki kadran', 3) or (t(540, 1250), ok(r'^Sonraki kadran')); consent(); goto('Mercek'); shot(f'{tag}-K2-Mercek')
+    goto('Kokpit'); shot(f'{tag}-K3-Kokpit'); goto('Ufuk'); shot(f'{tag}-K4-Ufuk'); goto('Harita'); shot(f'{tag}-K5-Harita')
+    rot(1)
+    for d in ('Mercek', 'Kokpit', 'Ufuk'): goto(d); shot(f'{tag}-K6-yatay-{d}', 420)
+    rot(0)
 if part == 'bolum':
     for name in ('YouTube', 'TV', 'Radyo', 'Web', 'Müzik', 'Video'):
         launch(); r = ok('^' + name, 20, 2080); time.sleep(22); shot(f'{tag}-b-{name}', 300); print('SONUC', tag, 'bolum', name, 'acildi' if r else 'dugme yok', '| calisiyor' if adb('shell', 'pidof', PKG).strip() else '| KAPANDI', '|', info_()[:260], flush=True)
