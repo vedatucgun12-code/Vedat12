@@ -15,8 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {ad: hiz-34, mode: hizli, sira: 'aci hiz', api: 34, gpu: host}
-          - {ad: hiz-36, mode: hizli, sira: 'hiz', api: 36, gpu: host}
+          - {ad: hiz-34a, mode: hizli, sira: 'hiz', api: 34, gpu: host}
+          - {ad: hiz-34b, mode: hizli, sira: 'hiz', api: 34, gpu: host}
+          - {ad: islev-34, mode: hizli, sira: 'islev', api: 34, gpu: host}
     env:
       MODE: ${{ matrix.mode }}
       SIRA: ${{ matrix.sira }}

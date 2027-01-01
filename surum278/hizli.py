@@ -4,16 +4,24 @@ exec(open('surum278/cdp.py').read())
 import threading, glob, statistics
 GPS = [1]
 threading.Thread(target=lambda: [(GPS[0] and subprocess.run(['adb', 'emu', 'geo', 'fix', '42.1870', '37.3270', '400', '9', '0'], capture_output=True), time.sleep(1)) for _ in range(99999)], daemon=True).start()
+import zipfile
+def old_files():
+    z = next(z for z in (zipfile.ZipFile(x) for x in glob.glob('apk278/*.apk')) if 'assets/vedat/home.html' in z.namelist()); os.makedirs('/tmp/eski278', exist_ok=True)
+    for n in z.namelist():
+        if n.startswith('assets/vedat/') and not n.endswith('/'): open('/tmp/eski278/' + os.path.basename(n), 'wb').write(z.read(n))
+    return '/tmp/eski278/'
+NEWA = A
 def open_(secs, new=False):
-    global p
+    global p, A
     for k in range(4):
         start(secs + k * 6)
         try: p = Page(); break
         except BaseException as e: print('SONUC tekrar', k, str(e)[:120], flush=True)
     p.js("localStorage.setItem('mapok','true')")
     if new:
-        r = p.install()
-        if not str(r).startswith('true'): print('SONUC yeni sayfa kurulamadi', r)
+        A = NEWA if new == 'yeni' else old_files()
+        r = p.install(); ok = p.js("(typeof window.answered==='function')+' '+/far=s/.test(String(driveInit))")
+        if (new == 'yeni') != str(ok).startswith('true'): print('SONUC yeni sayfa kurulamadi', r)
     p.js(LOG); p.wait(3); return p
 LOG = """(function(){window.__z=[];window.__say=function(x){__z.push([Math.round(performance.now()),x])};
 var o=vedatMapState;vedatMapState=function(x){__say('<'+x);o(x)};
@@ -43,9 +51,9 @@ LENS = (.3, .45, .7, .55)
 open_(25).ws.close(); sh('wm', 'size', '360x800'); sh('wm', 'density', '140'); time.sleep(6)
 MODE2 = sys.argv[1]
 if MODE2 == 'hiz':
-    for turn in range(3):
-        for tag in ('eski', 'yeni'):
-            open_(14, tag == 'yeni'); log()
+    for turn in range(4):
+        for tag in (('eski', 'yeni') if turn % 2 == 0 else ('yeni', 'eski')):
+            open_(14, tag); log()
             a = note(tag, 'ilk harita', *(lambda F: (log(), F))(film(lambda: go('#map', 6), 9)))
             if turn == 0: print('SONUC sira', tag, [x for x in a][:16])
             p.js("location.hash=''"); p.wait(3); log()
@@ -57,7 +65,7 @@ if MODE2 == 'hiz':
             for _ in range(3): F = film(back, 9); R.setdefault(('arka plandan', tag), []).append((black(F), 0, 0, 0)); print('SONUC OLCUM', tag, 'arka plandan haritaya siyah=%d' % black(F), flush=True)
             p.wait(1); log()
             p.js("location.hash='#dials'"); p.wait(4)
-            for v in ('Harita', 'Ufuk', 'Kokpit', 'Mercek', 'Ufuk', 'Mercek'):
+            for v in ('Harita', 'Ufuk', 'Kokpit', 'Ufuk'):
                 menu(); p.wait(2 + turn * .35); log(); note(tag, 'kadran', *(lambda F: (log(), F))(film(lambda: (press(v), p.wait(2.5)), 5)), LENS if v == 'Mercek' else (.15, .3, .85, .5))
             for k in range(4 if turn == 0 else 0):
                 log(); p.js("dpick.classList.add('hide');__say('DOKUNUS');dfwd.click()"); p.wait(2.5)
@@ -65,7 +73,7 @@ if MODE2 == 'hiz':
     for (what, tag), v in sorted(R.items()): print('SONUC OZET', what, tag, len(v), 'kez | siyah ms', statistics.median(x[0] for x in v), (min(x[0] for x in v), max(x[0] for x in v)), '| konum komutu', statistics.median(x[2] or 9999 for x in v), '| pencere acildi', statistics.median(x[1] or 9999 for x in v), flush=True)
 if MODE2 == 'aci':
     # which jumps take the angle with them? the usual positions are kept away
-    open_(14, True); p.js("location.hash='#dials'"); p.wait(3); press('Ufuk'); p.wait(5)
+    open_(14, 'yeni'); p.js("location.hash='#dials'"); p.wait(3); press('Ufuk'); p.wait(5)
     p.js("window.__o=send;send=function(c){if(/^cam/.test(c))return;__o(c)};1"); im = []
     C = "__o('cam?lat=37.3270&lon=42.1870&h=0&acc=5&z=%s&t=%s&p=0,%d,0,0&vw='+innerWidth+'&f=1%s');1"
     for z, t, pad, j in ((16.6, 55, 260, ''), (16.6, 60, 260, '&j=1'), (16.6, 60, 260, '&j=1'), (16.6, 30, 260, '&j=1'), (16.6, 59, 260, '&j=1'), (16.5, 60, 260, '&j=1'), (16.6, 30, 100, '&j=1'), (16.6, 60, 260, ''), (16.6, 30, 260, '&j=1')):
@@ -84,7 +92,7 @@ if MODE2 == 'sayfa':
         if k > 1: r[i].append(v)
     for i, n in ((0, 'eski'), (1, 'yeni')): print('SONUC SAYFA', n, len(r[i]), 'kez | kod bitti', statistics.median(x[2] for x in r[i]), '| ilk cizim', statistics.median(x[1] or 9999 for x in r[i]), '|', [x[1] for x in r[i]], 'yeni kod', sum(x[0] for x in r[i]), p.log[:2], flush=True)
 if MODE2 == 'islev':
-    open_(16, True); sh('logcat', '-c')
+    open_(16, 'yeni'); sh('logcat', '-c')
     go('#map', 9); show(screen(), 'i-harita', 300); print('SONUC islev harita', p.js("document.documentElement.className"), p.js("dinfo?dinfo.textContent.slice(0,90):''"))
     for k in range(3): p.js("dcomp.click()"); p.wait(2.5); print('SONUC islev pusula', p.js("dcomp.getAttribute('aria-label')"), flush=True)
     if p.js("dcomp.classList.contains('north')"): p.js("dcomp.click()")
