@@ -15,15 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {ad: paket-yeni, mode: y-yeni, sira: '', api: 36, gpu: swangle_indirect, paket: 1}
-          - {ad: guncelle-275, mode: y-275, sira: '', api: 34, gpu: host}
-          - {ad: selam-34, mode: y-selam, sira: '', api: 34, gpu: host}
-          - {ad: izin-34, mode: izin, sira: '280 281', api: 34, gpu: host}
-          - {ad: islev-34, mode: y-islev, sira: '', api: 34, gpu: host}
-          - {ad: islev-36, mode: y-islev, sira: '', api: 36, gpu: swangle_indirect}
-          - {ad: cevrimdisi, mode: y-cevrimdisi, sira: '', api: 34, gpu: host}
-          - {ad: iz-34, mode: y-iz, sira: '', api: 34, gpu: swangle_indirect}
-          - {ad: panel, mode: y-panel278, sira: '281', api: 34, gpu: host}
+          - {ad: panel-281a, mode: y-panel278, sira: '281', api: 34, gpu: host}
+          - {ad: panel-281b, mode: y-panel278, sira: '281', api: 34, gpu: host}
+          - {ad: yenimi-34, mode: y-yenimi, api: 34, gpu: host}
+          - {ad: yenimi-36, mode: y-yenimi, api: 36, gpu: swangle_indirect}
     env:
       MODE: ${{ matrix.mode }}
       SIRA: ${{ matrix.sira }}
