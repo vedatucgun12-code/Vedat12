@@ -13,6 +13,8 @@ import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Process;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.util.Base64;
@@ -373,6 +375,9 @@ class VedatBridge {
 					.put("navCar", AUTO ? Math.round(100 * a.getPrefs().getFloatPref(MainActivityPrefs.NAV_BAR_SIZE_AA)) : 0)
 					.put("nav", Math.round(a.getNavBarSize() * 100));
 			o.put("playing", playing);
+			// when the app was started, for the start time shown in the settings
+			o.put("born", System.currentTimeMillis() - SystemClock.elapsedRealtime() +
+					Process.getStartElapsedRealtime());
 			o.put("autostart", a.getLib().getPrefs().getBooleanPref(MediaLibPrefs.VEDAT_AUTO_START));
 			Context ctx = view.getContext();
 			ConnectivityManager cm = ctx.getSystemService(ConnectivityManager.class);

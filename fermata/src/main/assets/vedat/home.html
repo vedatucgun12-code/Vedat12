@@ -88,7 +88,7 @@ button.opt,label.opt{width:100%;text-align:left} label.opt input{width:28px;heig
 h4{color:var(--accent);font-size:12px;letter-spacing:3px;margin:16px 4px 8px} .opt i{width:40px;height:40px;flex:none;border-radius:12px;background:color-mix(in srgb,var(--accent) 27%,var(--bg));color:var(--accent);display:flex;align-items:center;justify-content:center;font-style:normal} .opt em{font-style:normal;font-size:22px}
 .erow{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:14px;padding:6px;margin-top:6px} .erow i{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--accent);touch-action:none;font-size:20px} .erow span{flex:1} .erow button{padding:10px 12px;border-radius:12px;background:var(--card);font-size:13px} .erow button.on{background:var(--accent);color:var(--ink)} .erow.drag{outline:2px solid var(--accent)}
 .btn{display:block;width:100%;text-align:center;background:var(--accent);color:var(--ink);border-radius:26px;padding:14px;font-weight:800}
-#setpage h2{margin:4px 4px 10px} #preview{background:var(--card);border-radius:24px;padding:14px;margin-bottom:12px}
+#setpage h2{margin:4px 4px 10px} #startinfo{display:block;color:var(--muted);font-size:12px;margin:10px 8px} #preview{background:var(--card);border-radius:24px;padding:14px;margin-bottom:12px}
 #mock{height:110px;border-radius:16px;background:var(--bg);display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 16px;gap:8px;padding:10px;margin-bottom:12px} #mock i{background:var(--card2);border-radius:10px} #mock i:nth-child(2){background:var(--accent)} #mock i:last-child{grid-column:span 2;border-radius:8px}
 .opt{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:20px;padding:12px 14px;margin-bottom:8px} .opt span{flex:1} .opt small{display:block;color:var(--muted)} .opt button{width:48px;height:48px;border-radius:50%;background:var(--card2);color:var(--accent);font-size:24px}
 .tile{min-height:var(--tile,126px)} .card{min-height:var(--tile,126px)}
@@ -320,6 +320,7 @@ body.car .eq u{animation-duration:1.4s!important}
  <a class="opt" href="#color"><i>◕</i><span>Renk<small>Uygulamanın rengini seçin</small></span><em>›</em></a>
  <a class="opt" href="#screen"><i>▭</i><span>Telefon ve araba ekranı<small>Boyut, sütun ve yazı ayarı</small></span><em>›</em></a>
  <label class="opt"><i>◐</i><span>Alt tuşları gizle<small>10 saniye dokunmayınca</small></span><input type="checkbox" id="autohide"></label>
+ <small id="startinfo"></small>
 </div>
 <div id="colorpage" class="hide">
  <div class="ph"><a href="#settings" aria-label="Geri">‹</a><h2>Renk</h2><a href="#" aria-label="Kapat">✕</a></div>
@@ -488,8 +489,13 @@ $('calv').onclick=function(){cal=0;save('cal',cal);showCal()};
 var PLAY='<svg viewBox="0 0 24 24" class="fill"><path d="M8 5.5v13L19 12z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" class="fill"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>';
 var outbox=[],sending=false;
 function pump(){if(!outbox.length){sending=false;return}sending=true;location.href='vedat://'+outbox.shift();setTimeout(pump,120)}
-function send(c){outbox.push(c);if(!sending)pump()}
-function vedatState(o){
+/* A message to the app is a navigation: it stops the loading of the page and keeps the app's main thread busy.
+   Until the first picture of the page is there they wait, and the position search with them. */
+var painted=false,after=[];
+function send(c){if(c==='state'&&outbox.indexOf(c)>=0)return;outbox.push(c);if(!sending&&painted)pump()}
+function begin(){if(painted)return;painted=true;after.forEach(function(f){f()});if(outbox.length&&!sending)pump()}
+requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(begin,0)})});setTimeout(begin,1500);
+function vedatState(o){startTime(o);
  $('swifi').className=o.wifi?'on':'';$('sbt').className=o.bt?'on':'';$('scar').className=o.car?'on':'';carStart(!!o.autostart);document.body.classList.toggle('car',!!o.car);
  all('.shuf').forEach(function(b){b.classList.toggle('on',!!o.shuffle)});all('.rept').forEach(function(b){b.classList.toggle('on',o.repeat>0);b.classList.toggle('one',o.repeat===1)});
  if(o.playing&&!audio.paused)audio.pause();if(o.playing)radioOn=false;
@@ -501,6 +507,11 @@ function vedatState(o){
  var q=$('queue'),key=JSON.stringify(o.queue);if(q.dataset.k===key)return;q.dataset.k=key;q.textContent='';
  o.queue.forEach(function(it){var b=document.createElement('button'),i=document.createElement('i'),t=document.createElement('span');
   b.className='row';i.textContent='♫';t.textContent=it.t;b.append(i,t);b.onclick=function(){send('pick?i='+it.i);setTimeout(ask,600)};q.appendChild(b)})}
+/* how long the last starts took, measured on this device: from the start of the app to the first picture of this page */
+var startKnown=false;
+function startTime(o){if(startKnown||!o.born)return;startKnown=true;var e=performance.getEntriesByType('paint')[0],z=performance.timeOrigin,l=load('acilis',[]);
+ if(e&&z-o.born>0&&z-o.born<15000){l=[[Math.round(z-o.born),Math.round(e.startTime)]].concat(l).slice(0,5);save('acilis',l)}
+ $('startinfo').textContent=l.length?'Son açılışlar: '+l.map(function(x){return((x[0]+x[1])/1000).toFixed(1).replace('.',',')+' sn'}).join(' · ')+' (uygulama '+l[0][0]+' + sayfa '+l[0][1]+' ms)':''}
 function ask(){if(!document.hidden)send('state')}
 setInterval(ask,2500);setTimeout(ask,300);
 all('[data-cmd]').forEach(function(b){b.onclick=function(){var c=b.dataset.cmd;
@@ -758,5 +769,5 @@ function carStart(on){$('carstart').checked=on;$('carstartsum').textContent=on?'
 $('carstart').onchange=function(){carStart(this.checked);send('autostart?on='+(this.checked?1:0))};
 $('wxon').onchange=function(){useWx=this.checked;save('wx',useWx);wxGen++;wAt=0;gps(false);gps(true);wxShow();weather()};
 $('gpson').onchange=function(){useGps=this.checked;save('gps',useGps);if(!useGps)showSpeed(0);gps(false);gps(true);wxShow()};
-gps(true);wxShow();applyStyle();showCal();screen_();apply();driveInit();route();layInit();offInit();pictures();setTimeout(need,6000);touched();
+after.push(function(){gps(true)});wxShow();applyStyle();showCal();screen_();apply();driveInit();route();layInit();offInit();pictures();setTimeout(need,6000);touched();
 </script></body></html>

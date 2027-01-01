@@ -154,6 +154,8 @@ public class MainActivityDelegate extends ActivityDelegate
 	public static final String INTENT_ACTION_PLAY = "play";
 	public static final String INTENT_ACTION_UPDATE = "update";
 	public static final String INTENT_ACTION_FINISH = "finish";
+	/** Vedat: the questions for the permissions come when the home screen is there. */
+	private static final long PERMISSIONS_DELAY = 2000;
 	private static final String INTENT_SCHEME = "fermata";
 	private final HandlerExecutor handler = new HandlerExecutor(App.get().getHandler().getLooper());
 	private final NavBarMediator navBarMediator = new NavBarMediator();
@@ -252,18 +254,29 @@ public class MainActivityDelegate extends ActivityDelegate
 		}
 
 		String[] perms = getRequiredPermissions();
+
+		// Vedat: a normal launch always starts on the Vedat home screen. It doesn't wait for the
+		// permissions: while one of them is missing, Android opens its own screen for them at every
+		// start, and the home screen stayed empty until that was over
+		if ((state == null) && ((intent == null) || Intent.ACTION_MAIN.equals(intent.getAction()))) {
+			showHome();
+			App.get().getHandler().postDelayed(() -> {
+				if ((a instanceof Activity act) && (act.isFinishing() || act.isDestroyed())) return;
+				a.checkPermissions(perms).onCompletion((result, fail) -> {
+					if (fail == null) Log.d("Requested permissions: ", Arrays.toString(perms),
+							". Result: " + Arrays.toString(result));
+					else if (!isCarActivityNotMirror()) Log.e(fail);
+				});
+			}, PERMISSIONS_DELAY);
+			return;
+		}
+
 		a.checkPermissions(perms).onCompletion((result, fail) -> {
 			if (fail != null) {
 				if (!isCarActivityNotMirror()) Log.e(fail);
 			} else {
 				Log.d("Requested permissions: ", Arrays.toString(perms),
 						". Result: " + Arrays.toString(result));
-			}
-
-			// Vedat: a normal launch always starts on the Vedat home screen
-			if ((state == null) && ((intent == null) || Intent.ACTION_MAIN.equals(intent.getAction()))) {
-				showHome();
-				return;
 			}
 
 			if (fragmentId != ID_NULL) {
