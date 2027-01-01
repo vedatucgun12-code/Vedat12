@@ -250,6 +250,10 @@ body.car .eq u{animation-duration:1.4s!important}
 /* narrow screen, e.g. phone with the side menu */
 @media (max-width:340px){.app i{display:none} body{overflow-x:hidden} #dock{padding-left:8px;padding-right:8px} body .ctl{gap:2px!important} body .ctl button.side{width:28px!important;min-width:0!important;padding:0!important} body .ctl button:not(.side){width:36px!important;height:36px!important;min-width:0!important;padding:0!important} body .ctl button.main{width:46px!important;height:46px!important} #listpage,#tabs{max-width:100%;min-width:0} .tiles>*{min-width:0;overflow:hidden} .tiles b{font-size:13px;overflow-wrap:anywhere} .box.demo{flex-wrap:wrap}}
 @media (max-width:340px){.music #np div.ctl{gap:2px!important} .music #np div.ctl button.side{width:28px!important;height:34px!important} .music #np div.ctl button:not(.side){width:40px!important;height:40px!important} .music #np div.ctl button.main{width:52px!important;height:52px!important}}
+/* the welcome: a light veil over the home screen that is already there, 1.2 seconds and a soft end; touches go through it */
+#hello{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,5,14,.58);pointer-events:none;will-change:opacity;animation:hello 1.5s linear both}
+#hello b{color:#fff;font-family:sans-serif;font-size:clamp(40px,13vmin,76px);font-weight:700;letter-spacing:.5px;text-align:center;text-shadow:0 0 14px var(--accent),0 0 34px var(--accent),0 2px 6px #000}
+@keyframes hello{0%{opacity:0}8%{opacity:1}80%{opacity:1}100%{opacity:0}}
 </style><link rel="stylesheet" href="drive.css"><link rel="stylesheet" href="lay.css"><link rel="stylesheet" href="off.css"><link rel="stylesheet" href="player.css"></head><body>
 
 <div id="home">
@@ -511,6 +515,12 @@ function send(c){var k=c.split('?')[0],i=NEWEST[k]?outbox.findIndex(function(x){
  outbox.splice(at,0,c);if(!sending&&painted)pump()}
 function begin(){if(painted)return;painted=true;after.forEach(function(f){f()});if(outbox.length&&!sending)pump()}
 requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(begin,0)})});setTimeout(begin,1500);
+/* The welcome comes after the first picture of the page, so that nothing waits for it. Once for each start of the app:
+   the page is loaded again on the way back from the web, the session remembers it. */
+after.push(function(){
+ try{if(sessionStorage.hello)return;sessionStorage.hello=1}catch(e){}
+ var h=document.createElement('div'),b=document.createElement('b');h.id='hello';h.lang='ku';b.textContent='Bi xêr hatî';h.appendChild(b);
+ function gone(){h.remove()}h.addEventListener('animationend',gone);setTimeout(gone,1900);document.documentElement.appendChild(h)});
 function vedatState(o){startTime(o);
  $('swifi').className=o.wifi?'on':'';$('sbt').className=o.bt?'on':'';$('scar').className=o.car?'on':'';carStart(!!o.autostart);document.body.classList.toggle('car',!!o.car);
  all('.shuf').forEach(function(b){b.classList.toggle('on',!!o.shuffle)});all('.rept').forEach(function(b){b.classList.toggle('on',o.repeat>0);b.classList.toggle('one',o.repeat===1)});
