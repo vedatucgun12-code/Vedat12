@@ -492,7 +492,14 @@ function pump(){if(!outbox.length){sending=false;return}sending=true;location.hr
 /* A message to the app is a navigation: it stops the loading of the page and keeps the app's main thread busy.
    Until the first picture of the page is there they wait, and the position search with them. */
 var painted=false,after=[];
-function send(c){if(c==='state'&&outbox.indexOf(c)>=0)return;outbox.push(c);if(!sending&&painted)pump()}
+/* They go one by one. Of those that only say how things are now, the newest takes the place of an older one
+   that still waits: otherwise a new dial's map command stood behind many old ones, and the old map stayed. */
+var NEWEST={state:1,page:1,drive:1,bars:1,map:1,cam:1};
+function send(c){var k=c.split('?')[0],i=NEWEST[k]?outbox.findIndex(function(x){return x.split('?')[0]===k}):-1;
+ if(i>=0){var old=outbox[i];if(k==='cam'&&/&j=1/.test(old)&&!/&j=1/.test(c))c+='&j=1';if(k==='map'&&/&retry=1/.test(old)&&/s=1/.test(c)&&!/&retry=1/.test(c))c+='&retry=1';
+  /* in its place, as what follows may need it; a camera goes behind the map that it is for */
+  if(k!=='cam'){outbox[i]=c;return}outbox.splice(i,1)}
+ outbox.push(c);if(!sending&&painted)pump()}
 function begin(){if(painted)return;painted=true;after.forEach(function(f){f()});if(outbox.length&&!sending)pump()}
 requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(begin,0)})});setTimeout(begin,1500);
 function vedatState(o){startTime(o);
