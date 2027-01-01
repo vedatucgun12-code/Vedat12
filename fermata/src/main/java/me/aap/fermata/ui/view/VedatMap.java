@@ -179,9 +179,9 @@ public class VedatMap implements View.OnTouchListener, View.OnAttachStateChangeL
 				"window.vedatBearing&&vedatBearing(" + Math.round(bearingTold) + ")");
 	}
 
-	/** The view still holds the picture of the screen before. Never waits longer than a second. */
+	/** The view still holds the picture of the screen before. Never waits longer than half a second. */
 	private boolean waiting() {
-		if ((jumped != 0) && (SystemClock.elapsedRealtime() - jumped > 900)) jumped = 0;
+		if ((jumped != 0) && (SystemClock.elapsedRealtime() - jumped > 500)) jumped = 0;
 		return jumped != 0;
 	}
 

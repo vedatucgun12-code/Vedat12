@@ -123,7 +123,7 @@ var mapState='',follow=true,fitId=0,fitAsked=0,loadTimer=0;
    its first picture for the screen that is opened now. */
 var wakeAt=0,wakeTimer=0;
 function wake(){if(mapState!=='ready'&&mapState!=='wake')return;mapState='wake';wakeAt=Date.now();clearTimeout(wakeTimer);
- if(mapWanted())wakeTimer=setTimeout(function(){if(mapState==='wake'&&mapWanted()){mapState='ready';loading()}},1200)}
+ if(mapWanted())wakeTimer=setTimeout(function(){if(mapState==='wake'&&mapWanted()){mapState='ready';loading()}},700)}
 function mapWanted(){return!!mode&&(mode==='map'||(!picking()&&!!MAPPED[view]))}
 function mapShown(){return mapWanted()&&load('mapok',false)&&mapState==='ready'}
 function mapAwakeFor(){return mapWanted()&&load('mapok',false)}
@@ -158,7 +158,7 @@ window.vedatMapState=function(s){
  /* opened again from another screen of the app */
  else if(s==='ready'&&mapState===''&&fix&&mapAwakeFor()){mapState='ready';wake();camera(true);return}
  /* the map is there, but not yet with this screen's picture */
- else if(s==='ready'&&mapState==='wake'&&fix&&Date.now()-wakeAt<1200)return;
+ else if(s==='ready'&&mapState==='wake'&&fix&&Date.now()-wakeAt<700)return;
  if(mapState===s)return;mapState=s;loading();if(s==='ready'&&mode){lastInfo='';info();camera()}};
 window.vedatMapMoved=function(){follow=false;followButton()};
 window.vedatMapLong=function(lon,lat){if(mode==='map')setEnd('to',{p:[lon,lat],name:'Haritada seçilen nokta'})};
