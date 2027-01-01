@@ -54,6 +54,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.maplibre.android.MapLibre;
 import org.maplibre.android.camera.CameraPosition;
+import org.maplibre.android.camera.CameraUpdate;
 import org.maplibre.android.camera.CameraUpdateFactory;
 import org.maplibre.android.geometry.LatLng;
 import org.maplibre.android.geometry.LatLngBounds;
@@ -104,6 +105,9 @@ public class VedatMap implements View.OnTouchListener, View.OnAttachStateChangeL
 	private MapLibreMap map;
 	private Style style;
 	private boolean resumed;
+	/** When the view was moved at once for another screen; 0 after its first picture there. */
+	private long jumped;
+	private boolean redrawn;
 	private boolean pan;
 	private boolean gesture;
 	private boolean unsupported;
@@ -170,9 +174,33 @@ public class VedatMap implements View.OnTouchListener, View.OnAttachStateChangeL
 		page.setBackgroundColor(Color.TRANSPARENT);
 		chooseStyle();
 		// the page may have been loaded again and not know the state
-		if (style != null) state("ready");
+		if ((style != null) && !waiting()) state("ready");
 		if (!Double.isNaN(bearingTold) && (map != null)) events.accept(
 				"window.vedatBearing&&vedatBearing(" + Math.round(bearingTold) + ")");
+	}
+
+	/** The view still holds the picture of the screen before. Never waits longer than a second. */
+	private boolean waiting() {
+		if ((jumped != 0) && (SystemClock.elapsedRealtime() - jumped > 900)) jumped = 0;
+		return jumped != 0;
+	}
+
+	/** The first picture of the new screen is drawn: now the page may open its window to the map. */
+	private void drawn() {
+		if (jumped == 0) return;
+		page.post(() -> {
+			if ((jumped == 0) || !resumed || (style == null)) return;
+
+			if (!redrawn) {
+				// this one may have been begun before the move
+				redrawn = true;
+				map.triggerRepaint();
+				return;
+			}
+
+			jumped = 0;
+			state("fresh");
+		});
 	}
 
 	private void create() {
@@ -180,10 +208,13 @@ public class VedatMap implements View.OnTouchListener, View.OnAttachStateChangeL
 		MapLibre.getInstance(ctx.getApplicationContext());
 		// a texture, so that it composes under the see-through page and on the car screen
 		MapLibreMapOptions options = MapLibreMapOptions.createFromAttributes(ctx).textureMode(true);
+		// what is seen before the first picture: the map's own ground, not the light default
+		options.foregroundLoadColor(0xff070b14);
 		view = new MapView(ctx, options);
 		((ViewGroup) page.getParent()).addView(view, 0, new ViewGroup.LayoutParams(
 				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 		view.onCreate(null);
+		view.addOnDidFinishRenderingFrameListener((fully, encoding, rendering) -> drawn());
 		view.addOnDidFailLoadingMapListener(message -> {
 			Log.e("Map failed to load: ", message);
 			if (style == null) state("error");
@@ -540,7 +571,8 @@ public class VedatMap implements View.OnTouchListener, View.OnAttachStateChangeL
 	 * @param padding left, top, right, bottom in CSS pixels of a page that is width wide
 	 */
 	public void camera(double lat, double lon, double heading, double accuracy, boolean north,
-										 double zoom, double tilt, double[] padding, double width, boolean follow) {
+										 double zoom, double tilt, double[] padding, double width, boolean follow,
+										 boolean jump) {
 		this.lat = lat;
 		this.lon = lon;
 		this.heading = heading;
@@ -549,10 +581,20 @@ public class VedatMap implements View.OnTouchListener, View.OnAttachStateChangeL
 		drawMe();
 		if (!follow) return;
 		double f = scale(width);
-		map.animateCamera(CameraUpdateFactory.newCameraPosition(new CameraPosition.Builder()
+		CameraUpdate to = CameraUpdateFactory.newCameraPosition(new CameraPosition.Builder()
 				.target(new LatLng(lat, lon)).zoom(zoom).tilt(tilt)
 				.bearing(north ? 0 : Double.isNaN(heading) ? map.getCameraPosition().bearing : heading)
-				.padding(padding[0] * f, padding[1] * f, padding[2] * f, padding[3] * f).build()), 900);
+				.padding(padding[0] * f, padding[1] * f, padding[2] * f, padding[3] * f).build());
+
+		if (jump) {
+			// another dial: it must not begin with the place and the angle of the one before
+			jumped = SystemClock.elapsedRealtime();
+			redrawn = false;
+			map.moveCamera(to);
+			map.triggerRepaint();
+		} else if (!waiting()) {
+			map.animateCamera(to, 900);
+		}
 	}
 
 	/** Shows the whole route. */
@@ -661,6 +703,7 @@ public class VedatMap implements View.OnTouchListener, View.OnAttachStateChangeL
 		view.onPause();
 		view.onStop();
 		resumed = false;
+		jumped = 0;
 		view.setVisibility(View.INVISIBLE);
 		page.setBackgroundColor(Color.WHITE);
 	}

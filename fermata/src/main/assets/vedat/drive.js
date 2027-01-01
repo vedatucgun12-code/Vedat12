@@ -119,8 +119,15 @@ function info(){
 
 /* ---- the one map: a native MapLibre view behind this page (VedatMap.java) ---- */
 var mapState='',follow=true,fitId=0,fitAsked=0,loadTimer=0;
+/* The map view keeps its last picture while it is away. 'wake': the page stays closed until the map has drawn
+   its first picture for the screen that is opened now. */
+var wakeAt=0,wakeTimer=0;
+function wake(){if(mapState!=='ready'&&mapState!=='wake')return;mapState='wake';wakeAt=Date.now();clearTimeout(wakeTimer);
+ if(mapWanted())wakeTimer=setTimeout(function(){if(mapState==='wake'&&mapWanted()){mapState='ready';loading()}},1200)}
 function mapWanted(){return!!mode&&(mode==='map'||(!picking()&&!!MAPPED[view]))}
 function mapShown(){return mapWanted()&&load('mapok',false)&&mapState==='ready'}
+function mapAwakeFor(){return mapWanted()&&load('mapok',false)}
+function mapAwake(){return mapAwakeFor()&&(mapState==='ready'||mapState==='wake')}
 /* the parts of the screen where a touch is for the page, not for the map */
 function buttons(){
  if(open_())return[0,0,W,H].join(',');
@@ -133,10 +140,10 @@ function mapSync(retry){
  var on=mapWanted()&&load('mapok',false);
  if(on)send('map?s=1&pan='+(mode==='map'&&!open_()?1:0)+'&vw='+W+'&r='+buttons()+'&c='+accent.slice(1)+(route?'&route='+route.id:'')+(route&&fitAsked===route.id?'&fit='+fitId:'')+(retry?'&retry=1':''));
  else send('map?s=0');
- loading()}
+ loading();if(on&&mapState==='wake')camera(true)}
 /* what is seen until the map is there, or instead of it */
 function loading(){
- var on=mapWanted()&&load('mapok',false)&&mapState!=='ready',el=$('dload');
+ var on=mapWanted()&&load('mapok',false)&&mapState!=='ready'&&mapState!=='wake',el=$('dload');
  el.classList.toggle('hide',!on);
  document.documentElement.classList.toggle('nativemap',mapShown());followButton();
  if(!on){clearTimeout(loadTimer);loadTimer=0;return}
@@ -146,7 +153,13 @@ function loading(){
   failed?'Harita yüklenemedi · internet bağlantısını kontrol edin':'Harita yükleniyor…';
  $('dretry').classList.toggle('hide',mapState!=='error');
  if(!failed&&!loadTimer)loadTimer=setTimeout(function(){loadTimer=0;if(mapState!=='ready'){mapState='error';loading()}},20000)}
-window.vedatMapState=function(s){if(mapState===s)return;mapState=s;loading();if(s==='ready'&&mode){lastInfo='';info();camera()}};
+window.vedatMapState=function(s){
+ if(s==='fresh'){if(mapState!=='wake')return;s='ready'}
+ /* opened again from another screen of the app */
+ else if(s==='ready'&&mapState===''&&fix&&mapAwakeFor()){mapState='ready';wake();camera(true);return}
+ /* the map is there, but not yet with this screen's picture */
+ else if(s==='ready'&&mapState==='wake'&&fix&&Date.now()-wakeAt<1200)return;
+ if(mapState===s)return;mapState=s;loading();if(s==='ready'&&mode){lastInfo='';info();camera()}};
 window.vedatMapMoved=function(){follow=false;followButton()};
 window.vedatMapLong=function(lon,lat){if(mode==='map')setEnd('to',{p:[lon,lat],name:'Haritada seçilen nokta'})};
 $('dretry').onclick=function(){mapState='loading';mapSync(true)};
@@ -175,11 +188,11 @@ function padding(){
  if(v==='kokpit')return[0,H*(land?.2:.25),0,0];
  if(v==='mercek')return[0,0,0,document.body.classList.contains('car')?Math.max(0,H-2*lensBox(room()).y):0];
  return[0,H*(north?.12:.3),0,0]}
-function camera(){
- if(!mapShown()||!fix)return;
+function camera(jump){
+ if(!mapAwake()||!fix||(mapState==='wake'&&!jump))return;
  var h=heading(),v=rawKmh()||0;
  send('cam?lat='+fix.latitude+'&lon='+fix.longitude+(h===null?'':'&h='+Math.round(h))+'&acc='+Math.round(fix.accuracy||0)+(north?'&n=1':'')+'&z='+(v>90?15:v>50?15.8:16.6)+
-  '&t='+(north?(view==='ufuk'&&mode==='dials'?45:30):view==='ufuk'&&mode==='dials'?60:55)+'&p='+padding().map(Math.round).join(',')+'&vw='+W+'&f='+(follow?1:0)+(bigArrow()?'&big=1':''))}
+  '&t='+(north?(view==='ufuk'&&mode==='dials'?45:30):view==='ufuk'&&mode==='dials'?60:55)+'&p='+padding().map(Math.round).join(',')+'&vw='+W+'&f='+(follow?1:0)+(bigArrow()?'&big=1':'')+(mapState==='wake'?'&j=1':''))}
 /* the large arrow is only for the map screen on the car's display */
 function bigArrow(){return document.body.classList.contains('car')&&(mode==='map'||view==='harita')}
 function onPosition(here){guide(here);camera()}
@@ -454,7 +467,7 @@ function show(){
  $('dzero').classList.toggle('hide',!(mode==='dials'&&(view==='kokpit'||view==='motor')));soundButton();
  $('dattr').classList.toggle('hide',!(mode==='map'||MAPPED[view]));
  if(!picking()&&(mode==='map'||MAPPED[view])&&!load('mapok',false))$('dask').classList.remove('hide');else $('dask').classList.add('hide');
- gestures();layout();picture();mapSync();lastInfo='';info();touch()}
+ gestures();wake();layout();picture();mapSync();lastInfo='';info();touch()}
 function setView(v){view=v;save('dial',v);show()}
 window.driveRoute=function(h){
  var m=h==='#map'?'map':h==='#dials'?'dials':null;

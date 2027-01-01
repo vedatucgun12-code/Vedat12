@@ -103,7 +103,7 @@ function mapFill(it,edit){
   '<span>'+(state==='error'?'Harita yüklenemedi · interneti kontrol edin':state==='no'?'Bu ekran haritayı çizemiyor':'Harita yükleniyor…')+'</span>';
  var c=body.querySelector('.lcomp');if(c){c.innerHTML=vedatCompass;c.onclick=function(e){e.preventDefault();e.stopPropagation();vedatTurnMap();mapOn()};vedatCompassShow()}}
 var oldState=window.vedatMapState;
-window.vedatMapState=function(s){if(oldState)oldState(s);mapState=s;var it=home.querySelector('[data-id=map]');if(it){mapFill(it);seeThrough()}};
+window.vedatMapState=function(s){if(oldState)oldState(s);if(s==='fresh')s='ready';mapState=s;var it=home.querySelector('[data-id=map]');if(it){mapFill(it);seeThrough()}};
 function seeThrough(){document.documentElement.classList.toggle('mymap',mapAsked&&mapState==='ready'&&load('mapok',false))}
 function current(){
  var h=location.hash;if(!known||(h&&h!=='#')||document.body.classList.contains('editing'))return null;
