@@ -15,16 +15,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {mode: c30, api: 30, gpu: swiftshader_indirect}
-          - {mode: c33, api: 33, gpu: swiftshader_indirect}
-          - {mode: c35, api: 35, gpu: swiftshader_indirect}
-          - {mode: c36, api: 36, gpu: swiftshader_indirect}
-          - {mode: c34angle, api: 34, gpu: swangle_indirect}
-          - {mode: c34host, api: 34, gpu: host}
+          - {mode: tam34, api: 34, gpu: swangle_indirect}
+          - {mode: tam36, api: 36, gpu: swangle_indirect}
+          - {mode: bolum, api: 34, gpu: swangle_indirect}
+          - {mode: yuk, api: 34, gpu: swangle_indirect}
     env:
       MODE: ${{ matrix.mode }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Fetch the APKs
@@ -59,4 +57,4 @@ jobs:
           heap-size: 576M
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-audio -no-boot-anim -no-snapshot
           disable-animations: true
-          script: surum277/cizim.sh
+          script: surum277/tam.sh
