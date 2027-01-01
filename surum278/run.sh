@@ -17,13 +17,14 @@ y-panel278) adb shell mkdir -p /sdcard/Music /sdcard/Movies; adb push DenemeSark
   adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; put $SIRA -g; timeout 700 python3 surum278/tam.py v$SIRA bolum; timeout 1500 python3 surum278/panel.py v$SIRA;;
 y-yenimi) timeout 1500 python3 surum278/yenimi.py;;
 y-hiz) timeout 3000 python3 surum278/hizli.py hiz $SIRA;;
-y-islev) adb shell mkdir -p /sdcard/Music; adb push DenemeSarkisi.mp3 "/sdcard/Music/Deneme Sarkisi.mp3"; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; put 279 -g; timeout 2400 python3 surum278/hizli.py islev;;
-y-cevrimdisi) put 278 -g; timeout 2400 python3 surum278/hizli.py cevrimdisi;;
-y-iz) put 279 -g; timeout 1700 python3 surum278/iz.py v279 32;;
+y-selam) put 280 -g; timeout 1500 python3 surum278/selam.py;;
+y-islev) adb shell mkdir -p /sdcard/Music; adb push DenemeSarkisi.mp3 "/sdcard/Music/Deneme Sarkisi.mp3"; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; put 280 -g; timeout 2400 python3 surum278/hizli.py islev;;
+y-cevrimdisi) put 279 -g; timeout 2400 python3 surum278/hizli.py cevrimdisi;;
+y-iz) put 280 -g; timeout 1700 python3 surum278/iz.py v280 32;;
 y-panel) adb shell mkdir -p /sdcard/Music /sdcard/Movies; adb push DenemeSarkisi.mp3 "/sdcard/Music/Deneme Sarkisi.mp3"; adb push "Deneme Video.mp4" "/sdcard/Movies/Deneme Video.mp4"
-  adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; put 279 -g; timeout 1500 python3 surum278/panel.py v279; timeout 700 python3 surum278/tam.py v279 bolum;;
-y-kadraj) for v in 278 279; do put $v -g; timeout 1200 python3 surum278/kadraj.py $v; done;;
-y-yeni) put 279; timeout 300 python3 surum278/yeni.py;;
+  adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; put 280 -g; timeout 1500 python3 surum278/panel.py v280; timeout 700 python3 surum278/tam.py v280 bolum;;
+y-kadraj) for v in 279 280; do put $v -g; timeout 1200 python3 surum278/kadraj.py $v; done;;
+y-yeni) put 280; timeout 300 python3 surum278/yeni.py;;
 taze) put 278 -g; timeout 1500 python3 surum278/taze.py;;
 panel) adb shell mkdir -p /sdcard/Music /sdcard/Movies; adb push DenemeSarkisi.mp3 "/sdcard/Music/Deneme Sarkisi.mp3"; adb push "Deneme Video.mp4" "/sdcard/Movies/Deneme Video.mp4"
   adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; put 278 -g; timeout 1500 python3 surum278/panel.py v278; timeout 700 python3 surum278/tam.py v278 bolum;;

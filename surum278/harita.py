@@ -2,7 +2,7 @@
 import sys, threading, os
 src = open('apk-inceleme/ui.py').read().split('\nversion()\nlaunch()')[0]
 exec(src)
-tag = sys.argv[1]; new = tag in ('v277', 'v278', 'v279')
+tag = sys.argv[1]; new = tag in ('v277', 'v278', 'v279', 'v280')
 def shot(name, w=480):
     im = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p'))).convert('RGB')
     im.save(f'/tmp/{name}.png'); s = im.resize((w if im.height > im.width else w * 2, im.height * (w if im.height > im.width else w * 2) // im.width)); b = io.BytesIO(); s.save(b, 'JPEG', quality=72)

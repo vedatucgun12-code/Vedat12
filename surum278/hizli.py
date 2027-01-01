@@ -59,7 +59,7 @@ if MODE2 == 'hiz':
         for turn in range(5):
             if turn == 0:
                 if R: subprocess.run(['adb', 'uninstall', P], capture_output=True)
-                v = {'eski': '278', 'yeni': '279'}[tag]; told = 0; print('SONUC kurulum', v, subprocess.run('adb install --no-streaming -g apk%s/*.apk' % v, shell=True, capture_output=True, text=True).stdout.strip()[-20:], flush=True)
+                v = {'eski': '279', 'yeni': '280'}[tag]; told = 0; print('SONUC kurulum', v, subprocess.run('adb install --no-streaming -g apk%s/*.apk' % v, shell=True, capture_output=True, text=True).stdout.strip()[-20:], flush=True)
                 time.sleep(15); open_(25).ws.close()
             open_(14, tag); log()
             a = note(tag, 'ilk harita', *(lambda F: (log(), F))(film(lambda: go('#map', 6), 9)))
@@ -99,7 +99,7 @@ if MODE2 == 'cevrimdisi':
     print('SONUC cevrimdisi liste', t[:160], flush=True); show(screen(), 'c-liste', 300)
     p.js("localStorage.setItem('scr',JSON.stringify({phone:{tile:150},car:{}}));localStorage.setItem('favs','[{\"name\":\"Deneme\",\"url\":\"https://x/y\"}]')"); p.wait(2); K = "Object.keys(localStorage).filter(k=>!/acilis|trip|ikon/.test(k)).sort().map(k=>k+'='+localStorage[k].slice(0,80)).join(' ; ')"
     was = p.js(K); p.ws.close(); i0 = re.findall(r'(?:firstInstallTime|versionCode)=\S+ ?\S*', sh('dumpsys', 'package', P)); time.sleep(4); sh('am', 'force-stop', P)
-    print('SONUC guncelleme 278 -> 279', subprocess.run('adb install --no-streaming -r apk279/*.apk', shell=True, capture_output=True, text=True).stdout.strip()[-60:], '|', i0, '->', re.findall(r'(?:firstInstallTime|versionCode)=\S+ ?\S*', sh('dumpsys', 'package', P)), flush=True)
+    print('SONUC guncelleme 279 -> 280', subprocess.run('adb install --no-streaming -r apk280/*.apk', shell=True, capture_output=True, text=True).stdout.strip()[-60:], '|', i0, '->', re.findall(r'(?:firstInstallTime|versionCode)=\S+ ?\S*', sh('dumpsys', 'package', P)), flush=True)
     told = 0; open_(20, 'yeni'); now = p.js(K); print('SONUC guncelleme ayarlar', 'AYNI' if was == now else 'FARKLI', '|', now[:300]); p.js("location.hash='#offline'"); p.wait(6); print('SONUC guncelleme indirilen harita', re.sub(r'\s+', ' ', p.js("offlist.innerText") or '')[:120], flush=True); p.ws.close()
     sh('svc', 'wifi', 'disable'); sh('svc', 'data', 'disable'); time.sleep(6); print('SONUC cevrimdisi internet', sh('ping', '-c', '1', '-W', '3', '8.8.8.8').strip()[-90:].replace('\n', ' '))
     open_(16, 'yeni'); log(); F = film(lambda: go('#map', 9), 12); note('yeni', 'internetsiz ilk harita', log(), F); print('SONUC cevrimdisi harita', p.js("document.documentElement.className+' | '+window.vedatCover")); show(screen(), 'c-harita', 300)

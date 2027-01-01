@@ -15,8 +15,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {ad: panel-279, mode: y-panel278, sira: '279', api: 34, gpu: host}
-          - {ad: panel-279s, mode: y-panel278, sira: '279', api: 34, gpu: swangle_indirect}
+          - {ad: paket-yeni, mode: y-yeni, sira: '', api: 36, gpu: swangle_indirect, paket: 1}
+          - {ad: selam-34, mode: y-selam, sira: '', api: 34, gpu: host}
+          - {ad: selam-36, mode: y-selam, sira: '', api: 36, gpu: swangle_indirect}
+          - {ad: izin-34, mode: izin, sira: '279 280', api: 34, gpu: host}
+          - {ad: izin-36, mode: izin, sira: '280 279', api: 36, gpu: swangle_indirect}
+          - {ad: hiz-34, mode: y-hiz, sira: 'yeni,eski', api: 34, gpu: host}
+          - {ad: islev-34, mode: y-islev, sira: '', api: 34, gpu: host}
+          - {ad: islev-36, mode: y-islev, sira: '', api: 36, gpu: swangle_indirect}
+          - {ad: cevrimdisi, mode: y-cevrimdisi, sira: '', api: 34, gpu: host}
+          - {ad: iz-34, mode: y-iz, sira: '', api: 34, gpu: swangle_indirect}
+          - {ad: panel, mode: y-panel278, sira: '280', api: 34, gpu: host}
     env:
       MODE: ${{ matrix.mode }}
       SIRA: ${{ matrix.sira }}
@@ -30,7 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for x in 275:18332563436 277:18375658552 278:18401805025 279:18417331413; do
+          for x in 275:18332563436 277:18375658552 278:18401805025 279:18417331413 280:18422299899; do
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${x#*:}/zip" > a.zip; unzip -q -o a.zip -d apk${x%:*}; rm a.zip
             echo "SONUC ${x%:*} sha256=$(sha256sum apk${x%:*}/*.apk | cut -d' ' -f1)"
           done
