@@ -13,6 +13,8 @@ izin) for v in $SIRA; do put $v -g; timeout 1000 python3 surum278/izin.py v$v; a
 kadraj) for v in 277 278; do put $v -g; timeout 1200 python3 surum278/kadraj.py $v; done;;
 zaman) put 278 -g; timeout 1700 python3 surum278/zaman.py ${SIRA:-kucuk}; timeout 300 python3 duzelt278/kayit.py | sed 's/^/SONUC /';;
 y-iz2) put $SIRA -g; for k in 1 2; do timeout 1400 python3 surum278/iz.py v$SIRA 32; done;;
+y-panel278) adb shell mkdir -p /sdcard/Music /sdcard/Movies; adb push DenemeSarkisi.mp3 "/sdcard/Music/Deneme Sarkisi.mp3"; adb push "Deneme Video.mp4" "/sdcard/Movies/Deneme Video.mp4"
+  adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; put $SIRA -g; timeout 700 python3 surum278/tam.py v$SIRA bolum; timeout 1500 python3 surum278/panel.py v$SIRA;;
 y-yenimi) timeout 1500 python3 surum278/yenimi.py;;
 y-hiz) timeout 3000 python3 surum278/hizli.py hiz $SIRA;;
 y-islev) adb shell mkdir -p /sdcard/Music; adb push DenemeSarkisi.mp3 "/sdcard/Music/Deneme Sarkisi.mp3"; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; put 279 -g; timeout 2400 python3 surum278/hizli.py islev;;
