@@ -23,7 +23,6 @@ class Page:
         else: raise SystemExit('SONUC sayfaya baglanamadi ' + str(err))
         s.ws = websocket.create_connection(l[0]['webSocketDebuggerUrl'].replace('localhost', '127.0.0.1'), timeout=60, suppress_origin=True)
         s('Runtime.enable'); s('Page.enable')
-        if new: s('Fetch.enable', patterns=[{'urlPattern': 'file:///android_asset/vedat/*'}])
     def handle(s, m):
         k = m.get('method'); p = m.get('params', {})
         if k == 'Fetch.requestPaused':
@@ -49,6 +48,13 @@ class Page:
             try: s.handle(json.loads(s.ws.recv()))
             except websocket.WebSocketTimeoutException: break
         s.ws.settimeout(60)
+    def install(s):
+        """the new page files instead of the built in ones, in the same place in the same app"""
+        h = open(A + 'home.html').read()
+        h = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: '<style>' + open(A + m[1]).read() + '</style>', h)
+        h = re.sub(r'<script src="([^"]+)"></script>', lambda m: '<script>' + open(A + m[1]).read() + '</script>', h)
+        s.js("for(var i=setTimeout(function(){},0)+50;i>0;i--){clearTimeout(i);cancelAnimationFrame(i)}document.open();document.write(" + json.dumps(h) + ");document.close();1"); s.wait(6)
+        return s.js("typeof mapAwakeFor+' '+document.querySelectorAll('#cards .card').length+' '+/wakeTimer/.test(driveInit)")
     def reload(s, secs=9): s('Page.reload', ignoreCache=True); s.wait(secs)
 def screen(): return Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p'))).convert('RGB')
 def show(im, name, w=300):

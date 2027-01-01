@@ -9,7 +9,7 @@ adb('emu', 'geo', 'fix', '42.1870', '37.3270', '400', '9', '0')
 rot(0); start(20); p = Page(); p.js("localStorage.setItem('mapok','true');localStorage.setItem('dial','\"mercek\"')"); p.wait(25)
 # the second start of the app, as on the phone
 start(20); p = Page(NEW)
-if NEW: p.reload(10); print('SONUC', TAG, 'yeni dosya sayisi', p.served, flush=True)
+if NEW: print('SONUC', TAG, 'yeni sayfa', p.install(), flush=True)
 print('SONUC', TAG, 'harita izni', p.js("localStorage.getItem('mapok')"), 'ikon', p.js("document.querySelectorAll('.baked').length"), flush=True)
 p.js("localStorage.setItem('mapok','true');location.hash='#dials'"); p.wait(6); s = screen(); show(s, TAG + '-0liste')
 def pick(name):

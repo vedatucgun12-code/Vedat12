@@ -15,9 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: iz-eski, mode: iz-eski, api: 34, gpu: swangle_indirect}
           - {name: iz-yeni, mode: iz-yeni, api: 34, gpu: swangle_indirect}
-          - {name: acilis-angle, mode: acilis, api: 34, gpu: swangle_indirect}
+          - {name: ab-angle, mode: ab, api: 34, gpu: swangle_indirect}
     env:
       MODE: ${{ matrix.mode }}
     runs-on: ubuntu-latest
@@ -35,6 +34,15 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
           pip install -q pillow websocket-client perfetto
+      - name: The map library has the methods the code uses (looked up, nothing is compiled)
+        run: |
+          curl -sfL -o a.aar https://repo1.maven.org/maven2/org/maplibre/gl/android-sdk-opengl/13.6.1/android-sdk-opengl-13.6.1.aar
+          unzip -q -o a.aar classes.jar
+          javap -cp classes.jar org.maplibre.android.maps.MapView | grep -i 'RenderingFrame' | sed 's/^/SONUC /'
+          javap -cp classes.jar 'org.maplibre.android.maps.MapView$OnDidFinishRenderingFrameListener' | sed 's/^/SONUC /'
+          javap -cp classes.jar org.maplibre.android.maps.MapLibreMap | grep -E 'triggerRepaint|moveCamera' | sed 's/^/SONUC /'
+          javap -cp classes.jar org.maplibre.android.maps.MapLibreMapOptions | grep -i foregroundLoadColor | sed 's/^/SONUC /'
+          curl -sfL -o w.aar https://dl.google.com/dl/android/maven2/androidx/webkit/webkit/1.17.0/webkit-1.17.0.aar && unzip -q -o w.aar classes.jar && javap -cp classes.jar androidx.webkit.WebViewCompat | grep -i startup | sed 's/^/SONUC /'
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
