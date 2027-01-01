@@ -15,8 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {part: a, kim: 'simdiki eski275 yeniilk yeni'}
-          - {part: b, kim: 'yeni yeniilk eski275 simdiki'}
+          - {part: a, kim: 'simdiki eski275 yeni yeniilk'}
     env:
       PART: ${{ matrix.part }}
       KIM: ${{ matrix.kim }}

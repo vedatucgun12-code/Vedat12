@@ -17,3 +17,12 @@ jobs:
           pip install -q playwright pillow
           python3 -m playwright install --with-deps chromium >/dev/null
           python3 harita-onizleme/goster.py
+      - name: The map library has the methods the code uses (looked up, nothing is compiled)
+        run: |
+          curl -sfL -o a.aar https://repo1.maven.org/maven2/org/maplibre/gl/android-sdk-opengl/13.6.1/android-sdk-opengl-13.6.1.aar
+          unzip -q -o a.aar classes.jar
+          javap -cp classes.jar org.maplibre.android.style.layers.PropertyFactory > pf.txt
+          for n in $(cat harita-onizleme/komutlar.txt); do echo "SONUC komut $n $(grep -oE " $n\([^)]*\)" pf.txt | sed 's/.*(//;s/)//;s/java.lang.//;s/org.maplibre.android.style.expressions.//' | tr '\n' ' ')"; done
+          javap -cp classes.jar org.maplibre.android.style.expressions.Expression | grep ' raw(' | sed 's/^/SONUC /'
+          javap -cp classes.jar org.maplibre.android.maps.MapLibreMap | grep -E 'addOnCamera(Move|Idle)Listener' | sed 's/^/SONUC /'
+          javap -cp classes.jar org.maplibre.android.style.layers.Layer | grep setProperties | sed 's/^/SONUC /'
