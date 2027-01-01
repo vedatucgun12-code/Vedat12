@@ -14,11 +14,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [guncelleme, harita, panel, acilis-a, acilis-b]
+        include:
+          - {mode: c30, api: 30, gpu: swiftshader_indirect}
+          - {mode: c33, api: 33, gpu: swiftshader_indirect}
+          - {mode: c35, api: 35, gpu: swiftshader_indirect}
+          - {mode: c36, api: 36, gpu: swiftshader_indirect}
+          - {mode: c34angle, api: 34, gpu: swangle_indirect}
+          - {mode: c34host, api: 34, gpu: host}
     env:
       MODE: ${{ matrix.mode }}
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Fetch the APKs
@@ -38,15 +44,19 @@ jobs:
           ffmpeg -y -loglevel error -f lavfi -i color=c=orange:s=300x300:d=1 -frames:v 1 cover.png
           ffmpeg -y -loglevel error -f lavfi -i sine=440:d=180 -i cover.png -map 0 -map 1 -c:v copy -id3v2_version 3 -metadata title="Deneme Sarkisi" -metadata artist="Deneme Sanatci" -disposition:v attached_pic DenemeSarkisi.mp3
           ffmpeg -y -loglevel error -f lavfi -i testsrc=s=640x360:d=60 -f lavfi -i sine=300:d=60 -pix_fmt yuv420p -shortest "Deneme Video.mp4"
+      - if: matrix.gpu == 'host'
+        run: |
+          sudo apt-get update -q; sudo apt-get install -yq xvfb libgl1-mesa-dri libegl1 libgles2 libglx-mesa0
+          Xvfb :9 -screen 0 1280x1024x24 & sleep 2; echo DISPLAY=:9 >> $GITHUB_ENV
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
           ram-size: 4096M
           disk-size: 6000M
           heap-size: 576M
-          emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-audio -no-boot-anim -no-snapshot
           disable-animations: true
-          script: surum277/run.sh
+          script: surum277/cizim.sh
