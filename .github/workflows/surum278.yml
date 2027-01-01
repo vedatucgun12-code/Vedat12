@@ -15,8 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {ad: kadraj, mode: kadraj, api: 34, gpu: swangle_indirect}
-          - {ad: kadraj-host, mode: kadraj, api: 34, gpu: host}
+          - {ad: zaman-34, mode: zaman, api: 34, gpu: host}
+          - {ad: zaman-36, mode: zaman, api: 36, gpu: host}
     env:
       MODE: ${{ matrix.mode }}
       SIRA: ${{ matrix.sira }}
@@ -38,7 +38,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          pip install -q pillow websocket-client
+          pip install -q pillow websocket-client perfetto
           which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
           ffmpeg -y -loglevel error -f lavfi -i color=c=orange:s=300x300:d=1 -frames:v 1 cover.png
           ffmpeg -y -loglevel error -f lavfi -i sine=440:d=180 -i cover.png -map 0 -map 1 -c:v copy -id3v2_version 3 -metadata title="Deneme Sarkisi" -metadata artist="Deneme Sanatci" -disposition:v attached_pic DenemeSarkisi.mp3
