@@ -19,10 +19,7 @@ def open_(secs, new=False):
         try: p = Page(); break
         except BaseException as e: print('SONUC tekrar', k, str(e)[:120], flush=True)
     p.js("localStorage.setItem('mapok','true')")
-    if new:
-        A = NEWA if new == 'yeni' else old_files()
-        r = p.install(); ok = p.js("(typeof window.answered==='function')+' '+/far=s/.test(String(driveInit))")
-        if (new == 'yeni') != str(ok).startswith('true'): print('SONUC yeni sayfa kurulamadi', r)
+    if new: print('SONUC sayfa', sh('dumpsys', 'package', P).split('versionCode=')[1][:3], 'yeni kod', p.js("typeof window.answered==='function'"), flush=True) if not globals().get('told') else None; globals()['told'] = 1
     p.js(LOG); p.wait(3); return p
 LOG = """(function(){window.__z=[];window.__say=function(x){__z.push([Math.round(performance.now()),x])};
 var o=vedatMapState;vedatMapState=function(x){__say('<'+x);o(x)};
@@ -55,11 +52,15 @@ def press(name): p.js("[...document.querySelectorAll('#dtiles button')].find(b=>
 def menu(): p.js("dpick.classList.contains('hide')&&dgrid.click()")
 def go(h, s): p.js("__say('DOKUNUS');location.hash='%s'" % h); p.wait(s)
 LENS = (.3, .45, .7, .55)
-open_(25).ws.close(); sh('wm', 'size', '360x800'); sh('wm', 'density', '140'); time.sleep(6)
+(sys.argv[1] == 'hiz') or open_(25).ws.close(); sh('wm', 'size', '360x800'); sh('wm', 'density', '140'); time.sleep(6)
 MODE2 = sys.argv[1]
 if MODE2 == 'hiz':
-    for turn in range(5):
-        for tag in (('eski', 'yeni') if turn % 2 == 0 else ('yeni', 'eski')):
+    for tag in sys.argv[2].split(','):
+        for turn in range(5):
+            if turn == 0:
+                if R: subprocess.run(['adb', 'uninstall', P], capture_output=True)
+                v = {'eski': '278', 'yeni': '279'}[tag]; told = 0; print('SONUC kurulum', v, subprocess.run('adb install --no-streaming -g apk%s/*.apk' % v, shell=True, capture_output=True, text=True).stdout.strip()[-20:], flush=True)
+                time.sleep(15); open_(25).ws.close()
             open_(14, tag); log()
             a = note(tag, 'ilk harita', *(lambda F: (log(), F))(film(lambda: go('#map', 6), 9)))
             if turn == 0: print('SONUC sira', tag, [x for x in a][:16])
@@ -95,7 +96,11 @@ if MODE2 == 'cevrimdisi':
     for k in range(60):
         p.wait(8); t = re.sub(r'\s+', ' ', p.js("offlist.innerText") or '')
         if 'Güncelle' in t: break
-    print('SONUC cevrimdisi liste', t[:160], flush=True); show(screen(), 'c-liste', 300); p.ws.close()
+    print('SONUC cevrimdisi liste', t[:160], flush=True); show(screen(), 'c-liste', 300)
+    p.js("localStorage.setItem('scr',JSON.stringify({phone:{tile:150},car:{}}));localStorage.setItem('favs','[{\"name\":\"Deneme\",\"url\":\"https://x/y\"}]')"); p.wait(2); K = "Object.keys(localStorage).filter(k=>!/acilis|trip|ikon/.test(k)).sort().map(k=>k+'='+localStorage[k].slice(0,80)).join(' ; ')"
+    was = p.js(K); p.ws.close(); i0 = re.findall(r'(?:firstInstallTime|versionCode)=\S+ ?\S*', sh('dumpsys', 'package', P)); time.sleep(4); sh('am', 'force-stop', P)
+    print('SONUC guncelleme 278 -> 279', subprocess.run('adb install --no-streaming -r apk279/*.apk', shell=True, capture_output=True, text=True).stdout.strip()[-60:], '|', i0, '->', re.findall(r'(?:firstInstallTime|versionCode)=\S+ ?\S*', sh('dumpsys', 'package', P)), flush=True)
+    told = 0; open_(20, 'yeni'); now = p.js(K); print('SONUC guncelleme ayarlar', 'AYNI' if was == now else 'FARKLI', '|', now[:300]); p.js("location.hash='#offline'"); p.wait(6); print('SONUC guncelleme indirilen harita', re.sub(r'\s+', ' ', p.js("offlist.innerText") or '')[:120], flush=True); p.ws.close()
     sh('svc', 'wifi', 'disable'); sh('svc', 'data', 'disable'); time.sleep(6); print('SONUC cevrimdisi internet', sh('ping', '-c', '1', '-W', '3', '8.8.8.8').strip()[-90:].replace('\n', ' '))
     open_(16, 'yeni'); log(); F = film(lambda: go('#map', 9), 12); note('yeni', 'internetsiz ilk harita', log(), F); print('SONUC cevrimdisi harita', p.js("document.documentElement.className+' | '+window.vedatCover")); show(screen(), 'c-harita', 300)
     p.js("dcomp.click()"); p.wait(3); print('SONUC cevrimdisi pusula', p.js("dcomp.getAttribute('aria-label')")); p.js("dcomp.click()"); p.wait(1)

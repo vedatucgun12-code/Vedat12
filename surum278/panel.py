@@ -102,7 +102,7 @@ if os.environ.get('MODE') != 'mercek':
             press(n); time.sleep(8); shot(f'{tag}-p3-video')
             watch('videodan cikis', lambda: adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'))
             shot(f'{tag}-p4-video-sonrasi')
-if tag in ('v276', 'v277', 'v278'):
+if tag in ('v276', 'v277', 'v278', 'v279'):
     launch(); found = wait_for(r'^Kadranlar')
     if found:
         press(found)

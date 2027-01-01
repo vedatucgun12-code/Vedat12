@@ -12,7 +12,14 @@ acilis) for v in $SIRA; do put $v -g; sleep 20; timeout 1000 python3 surum278/ac
 izin) for v in $SIRA; do put $v -g; timeout 1000 python3 surum278/izin.py v$v; adb uninstall $P; sleep 10; done;;
 kadraj) for v in 277 278; do put $v -g; timeout 1200 python3 surum278/kadraj.py $v; done;;
 zaman) put 278 -g; timeout 1700 python3 surum278/zaman.py ${SIRA:-kucuk}; timeout 300 python3 duzelt278/kayit.py | sed 's/^/SONUC /';;
-hizli) adb shell mkdir -p /sdcard/Music; adb push DenemeSarkisi.mp3 "/sdcard/Music/Deneme Sarkisi.mp3"; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; put 278 -g; for m in $SIRA; do timeout 2400 python3 surum278/hizli.py $m; done;;
+y-hiz) timeout 3000 python3 surum278/hizli.py hiz $SIRA;;
+y-islev) adb shell mkdir -p /sdcard/Music; adb push DenemeSarkisi.mp3 "/sdcard/Music/Deneme Sarkisi.mp3"; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; put 279 -g; timeout 2400 python3 surum278/hizli.py islev;;
+y-cevrimdisi) put 278 -g; timeout 2400 python3 surum278/hizli.py cevrimdisi;;
+y-iz) put 279 -g; timeout 1700 python3 surum278/iz.py v279 32;;
+y-panel) adb shell mkdir -p /sdcard/Music /sdcard/Movies; adb push DenemeSarkisi.mp3 "/sdcard/Music/Deneme Sarkisi.mp3"; adb push "Deneme Video.mp4" "/sdcard/Movies/Deneme Video.mp4"
+  adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; put 279 -g; timeout 1500 python3 surum278/panel.py v279; timeout 700 python3 surum278/tam.py v279 bolum;;
+y-kadraj) for v in 278 279; do put $v -g; timeout 1200 python3 surum278/kadraj.py $v; done;;
+y-yeni) put 279; timeout 300 python3 surum278/yeni.py;;
 taze) put 278 -g; timeout 1500 python3 surum278/taze.py;;
 panel) adb shell mkdir -p /sdcard/Music /sdcard/Movies; adb push DenemeSarkisi.mp3 "/sdcard/Music/Deneme Sarkisi.mp3"; adb push "Deneme Video.mp4" "/sdcard/Movies/Deneme Video.mp4"
   adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; put 278 -g; timeout 1500 python3 surum278/panel.py v278; timeout 700 python3 surum278/tam.py v278 bolum;;
