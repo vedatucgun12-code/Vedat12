@@ -3,6 +3,12 @@ exec(open('surum278/cdp.py').read())
 import threading, glob, statistics
 MODE2 = sys.argv[1]; W = '360x800'
 threading.Thread(target=lambda: [(subprocess.run(['adb', 'emu', 'geo', 'fix', '42.1870', '37.3270', '400', '9', '0'], capture_output=True), time.sleep(1)) for _ in range(99999)], daemon=True).start()
+def open_(secs):
+    for k in range(4):
+        start(secs + k * 6)
+        try: return Page()
+        except BaseException as e: print('SONUC tekrar', k, str(e)[:120], 'pid', sh('pidof', P).strip(), sh('dumpsys', 'activity', 'activities').count('MainActivity'), flush=True)
+open_(25).ws.close()
 if MODE2 != 'tam': sh('wm', 'size', W); sh('wm', 'density', '140'); time.sleep(6)
 LOG = """(function(){window.__z=[];var t=function(){return Math.round(performance.now())};window.__say=function(x){__z.push([t(),x])};
 var o=vedatMapState;vedatMapState=function(x){__say('<'+x);o(x)};
@@ -28,7 +34,7 @@ def runs(r, lim=.4):
     return [x for x in out if x[2] > 60]
 def pick(name): p.js("[...document.querySelectorAll('#dtiles button')].find(b=>b.textContent.trim()===%s).click();__say('DOKUNUS')" % json.dumps(name))
 for turn in range(3):
-    start(12); p = Page(); p.js("localStorage.setItem('mapok','true')"); p.js(LOG); p.wait(3)
+    p = open_(14); p.js("localStorage.setItem('mapok','true')"); p.js(LOG); p.wait(3)
     def go(): p.js("__say('DOKUNUS');location.hash='#map'"); p.wait(6)
     F, w, h = film(go, 10, ''); r = json.loads(p.js('JSON.stringify(__z.splice(0))')); t0 = [x[0] for x in r if x[1] == 'DOKUNUS'][0]
     print('SONUC ILK HARITA', turn, [(a - t0, b[:90]) for a, b in r if a >= t0][:16], '| film', runs(dark(F, w, h)), flush=True)
@@ -52,7 +58,7 @@ for turn in range(3):
     p.ws.close()
 T = "(function(){var n=performance.timing,z=n.navigationStart,o={};['responseEnd','domLoading','domInteractive','domContentLoadedEventEnd','domComplete','loadEventEnd'].forEach(function(k){o[k]=n[k]-z});performance.getEntriesByType('paint').forEach(function(e){o[e.name]=Math.round(e.startTime)});performance.getEntriesByType('resource').forEach(function(e){o[e.name.split('/').pop().slice(0,24)]=Math.round(e.startTime)+'-'+Math.round(e.responseEnd)});return JSON.stringify(o)})()"
 for k in range(3):
-    start(12); p = Page(); print('SONUC SAYFA', p.js(T), flush=True); p.ws.close()
+    p = open_(14); print('SONUC SAYFA', p.js(T), flush=True); p.ws.close()
 sh('am', 'force-stop', P); time.sleep(3)
 q = subprocess.Popen('adb shell perfetto -o /data/misc/perfetto-traces/a.pftrace -t 14s -b 128mb sched freq view webview gfx am wm dalvik res -a ' + P, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(2)
 sh('am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', P + '/me.aap.fermata.ui.activity.MainActivity'); q.wait(timeout=90); adb('pull', '/data/misc/perfetto-traces/a.pftrace', '/tmp/a.pftrace')
