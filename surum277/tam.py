@@ -79,11 +79,9 @@ def goto(d):
         adb('shell', 'input', 'tap', str(w), str(h)); time.sleep(1); ok(r'^Sonraki kadran', 4)
     print('SONUC', tag, 'kadran', name_(), 'pusula:', comp(), flush=True); waitmap(); time.sleep(12)
 if part == 'iz':
-    # the same steps for both versions: the list of dials opened again and again, then Tünel to Mercek
-    launch(); ok(r'^Kadranlar', 30); consent(); time.sleep(3); shot(f'{tag}-i0', 360); ok(r'^Tünel$'); time.sleep(4); consent(); goto('Tünel')
-    for i in (1, 2, 3):
-        ok(r'^Kadran seç', 3) or (t(540, 1250), ok(r'^Kadran seç')); time.sleep(3); shot(f'{tag}-i{i}', 360); ok(r'^Tünel$'); time.sleep(5)
-    goto('Mercek'); shot(f'{tag}-i4-Mercek', 360); ok(r'^Kadran seç', 3) or (t(540, 1250), ok(r'^Kadran seç')); time.sleep(3); shot(f'{tag}-i5', 360)
+    launch(); ok(r'^Kadranlar', 30); time.sleep(3); ok(r'^Mercek$'); time.sleep(4); consent(); time.sleep(20)
+    for k in (1, 2):
+        launch(); ok(r'^Kadranlar', 30); time.sleep(4); shot(f'{tag}-r{k}a-liste', 360); ok(r'^Tünel$'); time.sleep(5); goto('Tünel'); goto('Mercek'); shot(f'{tag}-r{k}b-Mercek', 360); print('SONUC', tag, k, name_(), flush=True)
 if part == 'kadran':
     launch(); ok(r'^Kadranlar', 30); consent(); time.sleep(3); shot(f'{tag}-K0-secim'); ok(r'^Tünel$'); time.sleep(4); consent(); time.sleep(4); print('SONUC', tag, 'ilk', name_()); goto('Tünel'); shot(f'{tag}-K1-Tunel')
     ok(r'^Sonraki kadran', 3) or (t(540, 1250), ok(r'^Sonraki kadran')); consent(); goto('Mercek'); shot(f'{tag}-K2-Mercek')
