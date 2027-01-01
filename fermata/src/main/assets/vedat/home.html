@@ -646,7 +646,7 @@ window.vedatAccent=function(c){c=c.toLowerCase();save('acc0',c);var s=document.d
    shows the images. Another colour or screen shape brings the drawings back until there are new images. */
 var PICS={},picTimer=0;
 function picKey(){var c=getComputedStyle(document.documentElement);return['1',c.getPropertyValue('--accent').trim(),NAVY.map(function(n){return c.getPropertyValue('--n'+n).trim()}).join(''),picSize()].join('|')}
-function picSize(){return innerWidth>innerHeight?440:600}
+function picSize(){return innerWidth>innerHeight?440:520}
 function picSlot(){return innerWidth>innerHeight?'ikon.w':'ikon.p'}
 function pictures(){
  var o=load(picSlot(),null),k=picKey();
