@@ -54,7 +54,8 @@ if MODE2 == 'hiz':
             if turn == 1: show(screen(), f'harita-{tag}', 300)
             def back():
                 sh('input', 'keyevent', '3'); time.sleep(3); sh('am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', P + '/me.aap.fermata.ui.activity.MainActivity')
-            F = film(back, 10); print('SONUC OLCUM', tag, 'arka plandan haritaya siyah=%d' % black(F), flush=True); p.wait(1); log()
+            for _ in range(3): F = film(back, 9); R.setdefault(('arka plandan', tag), []).append((black(F), 0, 0, 0)); print('SONUC OLCUM', tag, 'arka plandan haritaya siyah=%d' % black(F), flush=True)
+            p.wait(1); log()
             p.js("location.hash='#dials'"); p.wait(4)
             for v in ('Harita', 'Ufuk', 'Kokpit', 'Mercek', 'Ufuk', 'Mercek'):
                 menu(); p.wait(2 + turn * .35); log(); note(tag, 'kadran', *(lambda F: (log(), F))(film(lambda: (press(v), p.wait(2.5)), 5)), LENS if v == 'Mercek' else (.15, .3, .85, .5))
@@ -62,13 +63,14 @@ if MODE2 == 'hiz':
                 log(); p.js("dpick.classList.add('hide');__say('DOKUNUS');dfwd.click()"); p.wait(2.5)
             print('SONUC js hatasi', tag, p.log[:3]); p.ws.close()
     for (what, tag), v in sorted(R.items()): print('SONUC OZET', what, tag, len(v), 'kez | siyah ms', statistics.median(x[0] for x in v), (min(x[0] for x in v), max(x[0] for x in v)), '| konum komutu', statistics.median(x[2] or 9999 for x in v), '| pencere acildi', statistics.median(x[1] or 9999 for x in v), flush=True)
-    # Ufuk's angle: a jump alone, then with the usual positions after it
-    for only in (1, 0):
-        open_(14, True); p.js("location.hash='#dials'"); p.wait(3); press('Mercek'); p.wait(6); menu(); p.wait(2)
-        if only: p.js("(function(){var o=send;send=function(c){if(/^cam/.test(c)&&!/&j=1/.test(c))return;o(c)}})()")
-        log(); press('Ufuk'); t = time.time(); im = []
-        for s in (.5, 1, 2, 4, 7): p.wait(max(.05, s - (time.time() - t))); im.append(screen())
-        b = Image.new('RGB', (5 * 180, 400)); [b.paste(x.resize((180, 400)), (i * 180, 0)) for i, x in enumerate(im)]; show(b, f'ufuk-{"yalniz" if only else "normal"}', 450); print('SONUC ufuk', only, log()[:14]); p.ws.close()
+if MODE2 == 'aci':
+    # which jumps take the angle with them? the usual positions are kept away
+    open_(14, True); p.js("location.hash='#dials'"); p.wait(3); press('Ufuk'); p.wait(5)
+    p.js("window.__o=send;send=function(c){if(/^cam/.test(c))return;__o(c)};1"); im = []
+    C = "__o('cam?lat=37.3270&lon=42.1870&h=0&acc=5&z=%s&t=%s&p=0,%d,0,0&vw='+innerWidth+'&f=1%s');1"
+    for z, t, pad, j in ((16.6, 55, 260, ''), (16.6, 60, 260, '&j=1'), (16.6, 60, 260, '&j=1'), (16.6, 30, 260, '&j=1'), (16.6, 59, 260, '&j=1'), (16.5, 60, 260, '&j=1'), (16.6, 30, 100, '&j=1'), (16.6, 60, 260, ''), (16.6, 30, 260, '&j=1')):
+        p.js(C % (z, t, pad, j)); p.wait(3); im.append(screen())
+    b = Image.new('RGB', (9 * 180, 400)); [b.paste(x.resize((180, 400)), (i * 180, 0)) for i, x in enumerate(im)]; show(b, 'aci', 810); p.ws.close()
 if MODE2 == 'sayfa':
     sh('wm', 'size', 'reset'); sh('wm', 'density', 'reset'); time.sleep(5); start(30); p = Page(); p.wait(15)
     H = open(A + 'home.html').read(); m = re.findall(r'<script>(.*?)</script>', H, re.S)[-1]
