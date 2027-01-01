@@ -20,7 +20,7 @@ print('SONUC selam yazi', p.js("sessionStorage.say"), p.js('performance.getEntri
 def still(name):
     p.js('sessionStorage.clear()'); p('Page.reload', ignoreCache=True); t = time.time()
     while time.time() - t < 8:
-        if p.js("(function(){var h=document.getElementById('hello');if(!h)return 0;var a=h.getAnimations()[0];a.pause();a.currentTime=700;return 1})()"): break
+        if p.js("(function(){var h=document.getElementById('hello');var a=h&&h.getAnimations()[0];if(!a)return 0;a.pause();a.currentTime=700;return 1})()"): break
     time.sleep(.6); show(screen(), name, 300); print('SONUC selam', name, p.js("hello.textContent+' | '+getComputedStyle(hello).backgroundColor+' | dokunulan: '+document.elementFromPoint(innerWidth*.25,innerHeight*.25).tagName"), flush=True)
 still('s-telefon')
 # a touch while it is there
@@ -34,12 +34,12 @@ for h in ('#music', '#map', '#dials', '#settings', ''): p.js("location.hash='%s'
 print('SONUC kez ekranlar arasi', n()); sh('input', 'keyevent', '3'); time.sleep(3); sh(*MAIN); p.wait(5); print('SONUC kez ana ekran tusu ve donus', n())
 u = p.js('location.href.split("#")[0]'); p.js("location.href='https://example.com/'"); p.wait(6); p('Page.navigate', url=u); p.wait(6); print('SONUC kez web sayfasindan donus', n(), p.js('location.href'), flush=True)
 # the car's shape
-sh('wm', 'size', '960x480'); sh('wm', 'density', '160'); time.sleep(8); still('s-yatay'); print('SONUC yatay', p.js("innerWidth+'x'+innerHeight"))
+sh('wm', 'size', '960x480'); sh('wm', 'density', '160'); time.sleep(8); p.ws.close(); conn(16); p('Page.addScriptToEvaluateOnNewDocument', source=SEE); still('s-yatay'); print('SONUC yatay', p.js("innerWidth+'x'+innerHeight"))
 p.js("document.body.classList.add('car')"); p.wait(1); show(screen(), 's-araba', 300); p.js("document.getElementById('hello')&&document.getElementById('hello').remove()"); p.js("location.hash='#map'"); p.wait(9); show(screen(), 's-araba-harita', 300)
 print('SONUC selam js hatasi', p.log[:3]); p.ws.close()
 sh('wm', 'size', 'reset'); sh('wm', 'density', 'reset'); time.sleep(5)
 # as a person sees it: real cold starts, filmed
-for k in range(3):
+for k in range(6):
     sh('am', 'force-stop', P); time.sleep(3); q = subprocess.Popen(['adb', 'shell', 'screenrecord', '--time-limit', '9', '--size', '540x1200', '--bit-rate', '12000000', '/sdcard/f.mp4']); time.sleep(1.5); sh(*MAIN); q.wait(); adb('pull', '/sdcard/f.mp4', '/tmp/f.mp4')
     subprocess.run('rm -rf /tmp/fr; mkdir -p /tmp/fr; ffmpeg -y -loglevel error -i /tmp/f.mp4 -vf fps=30,scale=270:-1 /tmp/fr/%04d.png', shell=True); F = [Image.open(x).convert('RGB') for x in sorted(glob.glob('/tmp/fr/*.png'))]
     def words(g):
