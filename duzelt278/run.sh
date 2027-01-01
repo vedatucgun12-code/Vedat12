@@ -1,0 +1,10 @@
+#!/bin/bash
+cd "$(dirname "$0")/.."
+adb root >/dev/null; sleep 3; adb wait-for-device; adb logcat -G 16M; adb shell settings put global hide_error_dialogs 1; adb shell settings put secure immersive_mode_confirmations confirmed; sleep 20
+adb install --no-streaming -g apk277/*.apk | tail -1 | sed 's/^/SONUC kurulum /'
+case $MODE in
+iz) timeout 1500 python3 duzelt278/iz.py eski 24;;
+acilis) sleep 15; timeout 400 python3 duzelt278/acilis.py eski; timeout 300 python3 acilis-olcum/iz.py | sed 's/^/SONUC /';;
+esac
+adb logcat -d -b crash | tail -15 | cut -c1-180 | sed 's/^/COKME /'
+true
