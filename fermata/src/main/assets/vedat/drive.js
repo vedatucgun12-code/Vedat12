@@ -13,7 +13,8 @@ root.innerHTML='<canvas id="dcv"></canvas><div id="dload" class="hide"><i></i><s
  '<div id="dmsg" class="hide"></div>'+
  '<div id="dturn" class="hide"><b></b><span></span><small></small></div>'+
  '<div id="dtop" class="ctrl"><button id="dexit" aria-label="Ana sayfaya dön">✕</button><button id="dwhere">📍 Nereye?</button><span id="dswitch"><button id="dback" aria-label="Önceki kadran">‹</button><b id="dname"></b><button id="dfwd" aria-label="Sonraki kadran">›</button></span></div>'+
- '<div id="dside" class="ctrl"><button id="dfollow" class="hide" aria-label="Konumuma dön">◎</button><button id="dsound" class="hide" aria-label="Sesli yönlendirme ayarları">🔊</button><button id="dzero" aria-label="G göstergesini sıfırla">G=0</button><button id="dtrip" aria-label="Yolculuğu sıfırla">↺</button></div>'+
+ '<div id="dside" class="ctrl"><button id="dfollow" class="hide" aria-label="Konumuma dön"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="2.200" class="dot"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4"/></svg></button><button id="dsound" class="hide" aria-label="Sesli yönlendirme ayarları">🔊</button><button id="dzero" aria-label="G göstergesini sıfırla">G=0</button><button id="dtrip" aria-label="Yolculuğu sıfırla">↺</button></div>'+
+ '<button id="dcomp" class="hide"></button><div id="dnote"></div>'+
  '<div id="dinfo"></div><div id="dattr">OpenFreeMap © OpenMapTiles · © OpenStreetMap</div>'+
  '<div id="dplay" class="ctrl"><span id="dtitle"></span><button data-d="prev" aria-label="Önceki">⏮</button><button data-d="play" aria-label="Oynat veya duraklat">▶</button><button data-d="next" aria-label="Sonraki">⏭</button><button id="dgrid" aria-label="Kadran seç">▦</button></div>'+
  '<div id="dpick" class="hide"><div class="dhead"><h2>Kadranlar</h2><button id="dpclose" aria-label="Kapat">✕</button></div><div id="dtiles"></div></div>'+
@@ -58,7 +59,8 @@ window.vedatFix=function(o){
  if(!c.net)since=now;
  fix=c;fixTime=now;
  if(mode){onPosition(here);info()}else if(navigating())guide(here)};
-window.vedatStatus=function(o){has=o};
+/* the first status is the answer to the command that starts the GPS */
+window.vedatStatus=function(o){var first=!has;has=o;if(first&&window.answered)answered('drive?on=1')};
 /* a new search: nothing measured before counts as the present position or speed */
 var since=Date.now();
 function searching(){since=Date.now();fixTime=0;speed=null;prev=null}
@@ -118,12 +120,22 @@ function info(){
 
 /* ---- the one map: a native MapLibre view behind this page (VedatMap.java) ---- */
 var mapState='',follow=true,fitId=0,fitAsked=0,loadTimer=0;
+/* The map view keeps its last picture while it is away. 'wake': the page stays closed until the map has drawn
+   its first picture for the screen that is opened now. */
+var wakeAt=0,wakeTimer=0,far=false;
+function wake(){if(mapState!=='ready'&&mapState!=='wake')return;mapState='wake';wakeAt=Date.now();clearTimeout(wakeTimer);
+ if(mapWanted())wakeTimer=setTimeout(function(){if(mapState==='wake'&&mapWanted()){mapState='ready';loading()}},700)}
 function mapWanted(){return!!mode&&(mode==='map'||(!picking()&&!!MAPPED[view]))}
 function mapShown(){return mapWanted()&&load('mapok',false)&&mapState==='ready'}
+/* a map is being opened right now: for a moment its messages go alone */
+var soonAt=0;
+window.mapSoon=function(){return Date.now()-soonAt<1500&&mapAwakeFor()&&(mapState===''||mapState==='loading'||mapState==='wake')};
+function mapAwakeFor(){return mapWanted()&&load('mapok',false)}
+function mapAwake(){return mapAwakeFor()&&(mapState==='ready'||mapState==='wake')}
 /* the parts of the screen where a touch is for the page, not for the map */
 function buttons(){
  if(open_())return[0,0,W,H].join(',');
- var list=root.classList.contains('idle')?['#dturn']:['#dexit','#dwhere','#dfollow','#dsound','#dzero','#dtrip','#dplay','#dturn','#dload button'];
+ var list=root.classList.contains('idle')?['#dturn','#dcomp']:['#dexit','#dwhere','#dcomp','#dfollow','#dsound','#dzero','#dtrip','#dplay','#dturn','#dload button'];
  return list.map(function(q){var e=document.querySelector(q),r=e&&e.getBoundingClientRect();
   return r&&r.width?[r.left,r.top,r.right,r.bottom].map(Math.round).join(','):''}).filter(Boolean).join(';')}
 function mapSync(retry){
@@ -132,12 +144,12 @@ function mapSync(retry){
  var on=mapWanted()&&load('mapok',false);
  if(on)send('map?s=1&pan='+(mode==='map'&&!open_()?1:0)+'&vw='+W+'&r='+buttons()+'&c='+accent.slice(1)+(route?'&route='+route.id:'')+(route&&fitAsked===route.id?'&fit='+fitId:'')+(retry?'&retry=1':''));
  else send('map?s=0');
- loading()}
+ loading();if(on&&mapState==='wake')camera(true)}
 /* what is seen until the map is there, or instead of it */
 function loading(){
- var on=mapWanted()&&load('mapok',false)&&mapState!=='ready',el=$('dload');
+ var on=mapWanted()&&load('mapok',false)&&mapState!=='ready'&&mapState!=='wake',el=$('dload');
  el.classList.toggle('hide',!on);
- document.documentElement.classList.toggle('nativemap',mapShown());
+ document.documentElement.classList.toggle('nativemap',mapShown());followButton();
  if(!on){clearTimeout(loadTimer);loadTimer=0;return}
  var failed=mapState==='error'||mapState==='unsupported';
  el.classList.toggle('failed',failed);
@@ -145,23 +157,47 @@ function loading(){
   failed?'Harita yüklenemedi · internet bağlantısını kontrol edin':'Harita yükleniyor…';
  $('dretry').classList.toggle('hide',mapState!=='error');
  if(!failed&&!loadTimer)loadTimer=setTimeout(function(){loadTimer=0;if(mapState!=='ready'){mapState='error';loading()}},20000)}
-window.vedatMapState=function(s){if(mapState===s)return;mapState=s;loading();if(s==='ready'&&mode){lastInfo='';info();camera()}};
-window.vedatMapMoved=function(){follow=false;$('dfollow').classList.remove('hide')};
+window.vedatMapState=function(s){
+ if(window.answered)answered('map?s=1');
+ if(s==='fresh'){if(mapState!=='wake')return;s='ready'}
+ /* opened for the first time, or again from another screen of the app: begin at the car, not with a flight to it */
+ else if(s==='ready'&&(mapState===''||mapState==='loading')&&fix&&mapAwakeFor()){mapState='ready';wake();camera(true);return}
+ /* the map is there, but not yet with this screen's picture */
+ else if(s==='ready'&&mapState==='wake'&&fix&&Date.now()-wakeAt<700)return;
+ if(mapState===s)return;far=s==='ready'&&!fix;mapState=s;loading();if(s==='ready'&&mode){lastInfo='';info();camera()}};
+window.vedatMapMoved=function(){follow=false;followButton()};
 window.vedatMapLong=function(lon,lat){if(mode==='map')setEnd('to',{p:[lon,lat],name:'Haritada seçilen nokta'})};
 $('dretry').onclick=function(){mapState='loading';mapSync(true)};
 addEventListener('online',function(){if(mapState==='error'){mapState='loading';mapSync(true)}if(dest&&!route)findRoute(true)});
 /* in the dials a finger swipes to the next dial, the map only follows the car */
-function gestures(){if(mode!=='map'){follow=true;$('dfollow').classList.add('hide')}}
+function gestures(){if(mode!=='map')follow=true;followButton()}
+/* the button back to the car: on every map, shining while the map has been moved away */
+function followButton(){var b=$('dfollow');b.classList.toggle('hide',!mapWanted());b.classList.toggle('away',!follow);
+ $('dcomp').classList.toggle('hide',!mapShown())}
+/* one compass and one "north up or driving direction" for the map, the dials and the home screen */
+var north=load('north',false),bearing=0;
+window.vedatCompass='<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20.500" class="r"/><g class="n"><path d="M22 3.500v4M40.500 22h-4M22 40.500v-4M3.500 22h4" class="t"/><path d="M22 8l5.500 14h-11z" class="u"/><path d="M22 36l5.500-14h-11z" class="d"/></g><circle cx="22" cy="22" r="2.200" class="c"/></svg>';
+function compassShow(){all('#dcomp,.lcomp').forEach(function(b){
+  if(!b.firstChild)b.innerHTML=vedatCompass;
+  var g=b.querySelector('.n'),t='rotate('+(-bearing)+' 22 22)';if(g.getAttribute('transform')!==t)g.setAttribute('transform',t);
+  b.classList.toggle('north',north);b.setAttribute('aria-label',north?'Pusula: kuzey yukarıda. Sürüş yönüne çevir':'Pusula: sürüş yönü yukarıda. Kuzeye sabitle')})}
+window.vedatCompassShow=compassShow;
+window.vedatBearing=function(b){if(b===bearing)return;bearing=b;compassShow()};
+window.vedatNorth=function(){return north};
+var noteTimer=0;
+window.vedatTurnMap=function(){north=!north;save('north',north);follow=true;followButton();compassShow();camera();
+ var n=$('dnote');n.textContent=north?'Kuzey yukarıda':'Sürüş yönü yukarıda';n.classList.add('show');clearTimeout(noteTimer);noteTimer=setTimeout(function(){n.classList.remove('show')},1600)};
+$('dcomp').onclick=vedatTurnMap;compassShow();
 function padding(){
  var v=mode==='map'?'harita':view,land=W>H;
  if(v==='kokpit')return[0,H*(land?.2:.25),0,0];
  if(v==='mercek')return[0,0,0,document.body.classList.contains('car')?Math.max(0,H-2*lensBox(room()).y):0];
- return[0,H*.3,0,0]}
-function camera(){
- if(!mapShown()||!fix)return;
+ return[0,H*(north?.12:.3),0,0]}
+function camera(jump){
+ if(!mapAwake()||!fix||(mapState==='wake'&&!jump))return;
  var h=heading(),v=rawKmh()||0;
- send('cam?lat='+fix.latitude+'&lon='+fix.longitude+(h===null?'':'&h='+Math.round(h))+'&z='+(v>90?15:v>50?15.8:16.6)+
-  '&t='+(view==='ufuk'&&mode==='dials'?60:55)+'&p='+padding().map(Math.round).join(',')+'&vw='+W+'&f='+(follow?1:0)+(bigArrow()?'&big=1':''))}
+ send('cam?lat='+fix.latitude+'&lon='+fix.longitude+(h===null?'':'&h='+Math.round(h))+'&acc='+Math.round(fix.accuracy||0)+(north?'&n=1':'')+'&z='+(v>90?15:v>50?15.8:16.6)+
+  '&t='+(north?(view==='ufuk'&&mode==='dials'?45:30):view==='ufuk'&&mode==='dials'?60:55)+'&p='+padding().map(Math.round).join(',')+'&vw='+W+'&f='+(follow?1:0)+(bigArrow()?'&big=1':'')+(mapState==='wake'||far?'&j=1':''));if(follow)far=false}
 /* the large arrow is only for the map screen on the car's display */
 function bigArrow(){return document.body.classList.contains('car')&&(mode==='map'||view==='harita')}
 function onPosition(here){guide(here);camera()}
@@ -199,7 +235,7 @@ function findRoute(fit){
   if(gen!==routeGen)return;
   if(o.code!=='Ok'||!o.routes.length){route=null;routeNote='Bu iki nokta arasında yol bulunamadı';mapSync();turnInfo();return}
   setRoute(o.routes[0],o.netId,fit?'Rota oluşturuldu.':'Yeni rota hazır.');
-  if(fit&&(start||!(rawKmh()>5))){follow=false;$('dfollow').classList.remove('hide');fitAsked=route.id;fitId++;mapSync()}
+  if(fit&&(start||!(rawKmh()>5))){follow=false;followButton();fitAsked=route.id;fitId++;mapSync()}
  }).catch(function(){if(gen===routeGen){routeNote='Rota alınamadı · internet bağlantısını kontrol edin';turnInfo()}})}
 function setRoute(r,id,intro){
  var line=r.geometry.coordinates,along=[0];
@@ -245,6 +281,11 @@ function clearRoute(keepNote,arrived){if(!arrived)vedatVoice.hush();route=null;d
 
 /* ---- drawing ---- */
 var shown=0,phase=0,last=0,frame=0,dots=[];
+/* A new drawing surface is not trusted to be empty: on some phones it comes with what was drawn there before
+   (the previous dial or map). Every surface is first painted over completely, by ourselves. */
+function surface(c,w,h,still){c.width=w;c.height=h;var x=c.getContext('2d',still?{willReadFrequently:true}:undefined);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.fillStyle='#07080a';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';return x}
+/* cuts the round window for the map into a painted surface */
+function hole(c,x,y,r){c.globalCompositeOperation='destination-out';c.fillStyle='#000';c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();c.globalCompositeOperation='source-over'}
 for(var i=0;i<90;i++)dots.push({a:Math.random()*6.283,r:Math.random(),s:.4+Math.random()});
 function rgba(c,a){return'rgba('+parseInt(c.substr(1,2),16)+','+parseInt(c.substr(3,2),16)+','+parseInt(c.substr(5,2),16)+','+a+')'}
 function text(c,s,x,y,size,color,weight){c.font=(weight||700)+' '+Math.round(size)+'px sans-serif';c.fillStyle=color||'#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y)}
@@ -300,8 +341,7 @@ function draw(c,v,W,H,m,speedNow){
    cells.forEach(function(cl,i){var cx=gx+(i%2)*(gw/2)+gw/4,cy=gy+Math.floor(i/2)*(ch+8)+ch/2;c.fillStyle=rgba(accent,.12);c.fillRect(cx-gw/4+4,cy-ch/2,gw/2-8,ch);
      text(c,cl[0],cx,cy-ch*.22,Math.min(13,ch*.26),'#9aa3b5',600);text(c,cl[1],cx,cy+ch*.18,Math.min(22,ch*.38))});
    var ny=gy+2*(ch+8)+8;text(c,'Motor sıcaklığı, devir ve turbo için araçtan veri (OBD-II) gerekir;',gx+gw/2,ny,Math.min(12,gw/32),'#9aa3b5',600);text(c,'bu sürümde yoktur.',gx+gw/2,ny+15,Math.min(12,gw/32),'#9aa3b5',600)}
- else if(v==='mercek'){var L=lensBox(m),R=L.r;y=L.y;ring(c,x,y,R+2.5,5,'#aeb6c4');ring(c,x,y,R+2.5,5,accent,A0,A0+Math.max(.001,SPAN*Math.min(1,speedNow/240)));neon(c,x,y,R+10);
-   c.fillStyle='rgba(5,7,12,.8)';c.fillRect(x-R*.3,y+R*.45,R*.6,R*.4);text(c,kmh()===null?'--':Math.round(speedNow),x,y+R*.6,R*.24);text(c,'km/s',x,y+R*.77,R*.08,'#9aa3b5')}
+ else if(v==='mercek')bezel(c,W,H,m,speedNow);
  else if(v==='kokpit')cockpit(c,W,H,speedNow);
  else if(v==='ufuk'){var hy=m.t+(m.land?52:90),lg=c.createLinearGradient(0,hy-60,0,hy+60);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(.5,rgba('#ff9a55',.45));lg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=lg;c.fillRect(0,hy-60,W,120);
    text(c,kmh()===null?'--':Math.round(speedNow),x,m.t+(m.land?26:40),m.land?56:80,'#fff',300);text(c,'km/s',x,hy+(m.land?6:4),13,'#cdd3df',600);
@@ -334,13 +374,66 @@ function lensBox(m){
  var top=4,bottom=H-m.b+2;
  r=Math.max(base,Math.min(base*1.25,(bottom-top)/2-14,W/2-218));
  return{r:r,y:Math.max(top+r+14,Math.min(y,bottom-r-14))}}
-/* a thin glowing frame with a few small sparks that drift round it, one turn in about a minute */
-function neon(c,x,y,r){
- var t=performance.now()/1000;
- ring(c,x,y,r,7,rgba(accent,.10));ring(c,x,y,r,3.5,rgba(accent,.25));ring(c,x,y,r,1.4,rgba(accent,.95));
- for(var i=0;i<7;i++){var a=i*6.2832/7+t*.1,s=Math.max(0,Math.sin(t*.7+i*1.9)),o=.2+.55*s*s,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;
-  c.beginPath();c.arc(px,py,3.4,0,6.2832);c.fillStyle=rgba(accent,o*.35);c.fill();
-  c.beginPath();c.arc(px,py,1.3,0,6.2832);c.fillStyle=rgba('#d6ecff',o);c.fill()}}
+/* Mercek's frame. Everything that stands still (metal, light rings, scale, ornaments) is drawn once
+   into a picture of its own and only copied after that; each frame adds the speed and the light. */
+var still=null,stillKey='';
+function frameArt(W,H,m,L){
+ var d=Math.min(2,window.devicePixelRatio||1),key=[W,H,L.r,L.y,accent,m.land,d].join();
+ if(key===stillKey)return still;
+ stillKey=key;still=still||document.createElement('canvas');
+ var c=surface(still,Math.round(W*d),Math.round(H*d)),x=m.x,y=L.y,R=L.r,i,a,k,gr;
+ c.setTransform(d,0,0,d,0,0);hole(c,x,y,R);
+ /* depth: a soft blue light behind the instrument */
+ gr=c.createRadialGradient(x,y,R,x,y,R*1.42);gr.addColorStop(0,rgba(accent,.34));gr.addColorStop(.35,rgba(accent,.12));gr.addColorStop(1,rgba(accent,0));
+ c.beginPath();c.arc(x,y,R*1.42,0,6.2832);c.arc(x,y,R,0,6.2832,true);c.fillStyle=gr;c.fill();
+ /* brushed metal: light from above, a second reflex below */
+ gr=c.createLinearGradient(x-R*.5,y-R,x+R*.5,y+R);
+ [[0,'#fbfdff'],[.16,'#8f9bb0'],[.34,'#e9eef7'],[.5,'#535d70'],[.66,'#c4cddc'],[.84,'#6a7589'],[1,'#f2f6fc']].forEach(function(s){gr.addColorStop(s[0],s[1])});
+ ring(c,x,y,R+2.5,5,gr);ring(c,x,y,R-.3,.9,'rgba(0,0,0,.75)');ring(c,x,y,R+5.2,.8,'rgba(255,255,255,.75)');
+ /* scale 0-240: the lines are engraved in the metal, outside the map; only the figures stand on the
+    map, without a ground of their own */
+ for(i=0;i<=48;i++){a=A0+SPAN*i/48;var big=i%4===0,o=R+5,n=big?9:4;
+  c.beginPath();c.moveTo(x+Math.cos(a)*o,y+Math.sin(a)*o);c.lineTo(x+Math.cos(a)*(o-n),y+Math.sin(a)*(o-n));
+  if(big){c.lineWidth=4;c.strokeStyle='rgba(3,6,14,.9)';c.stroke();c.lineWidth=2;c.strokeStyle='#fff';c.stroke()}else{c.lineWidth=1.1;c.strokeStyle='#0b1222';c.stroke()}
+  if(i%8===0){var fs=Math.max(11,Math.min(14,R*.075)),nx=x+Math.cos(a)*(R-fs*1.55),ny=y+Math.sin(a)*(R-fs*1.3);
+   c.font='800 '+Math.round(fs)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=3.5;c.strokeStyle='rgba(3,6,14,.9)';c.strokeText(i*5,nx,ny);c.fillStyle='#fff';c.fillText(i*5,nx,ny)}}
+ /* neon ring */
+ ring(c,x,y,R+9,9,rgba(accent,.16));ring(c,x,y,R+9,5,rgba(accent,.38));ring(c,x,y,R+9,2.4,accent);ring(c,x,y,R+9,.9,'#e8f4ff');
+ /* ornaments, the same on both sides, only where the screen has room for them */
+ var side=(m.land?W/2-206:W/2-3)-R,up=(m.land?y-2:y-m.t+26)-R,down=(m.land?H-m.b+4-y:H-m.b+14-y)-R;
+ [[0,side],[Math.PI,side],[-Math.PI/2,up],[Math.PI/2,down]].forEach(function(q){
+  var mid=q[0],room=q[1],w=m.land?.62:.72;if(room<20)return;
+  var r1=R+17;
+  c.lineCap='round';
+  ring(c,x,y,r1,1.2,rgba(accent,.85),mid-w,mid+w);
+  ring(c,x,y,r1,3,'#cfe4ff',mid-w,mid-w+.07);ring(c,x,y,r1,3,'#cfe4ff',mid+w-.07,mid+w);
+  c.lineCap='butt';
+  if(room>=30){
+   for(k=-9;k<=9;k++){a=mid+k*w*.066;ring(c,x,y,R+24,k%3?3:6,rgba(accent,k%3?.45:.95),a-.011,a+.011)}
+  }
+  if(room>=44){
+   ring(c,x,y,R+34,5,rgba(accent,.14),mid-w*.55,mid+w*.55);ring(c,x,y,R+34,1.6,rgba(accent,.9),mid-w*.55,mid+w*.55);
+   [-1,1].forEach(function(s){a=mid+s*w*.62;var px=x+Math.cos(a)*(R+34),py=y+Math.sin(a)*(R+34);c.beginPath();c.arc(px,py,2.6,0,6.2832);c.fillStyle='#e8f4ff';c.fill();ring(c,px,py,5.5,1,rgba(accent,.8))})}
+  if(room>=62){ring(c,x,y,R+46,1,rgba('#c4cddc',.55),mid-w*.36,mid+w*.36);ring(c,x,y,R+52,2.2,rgba(accent,.6),mid-w*.16,mid+w*.16)}});
+ /* small markers on the metal at the four quarters */
+ for(i=0;i<4;i++){a=Math.PI/4+i*Math.PI/2;ring(c,x,y,R+2.5,5,'#0b1222',a-.035,a+.035);ring(c,x,y,R+2.5,2.4,accent,a-.02,a+.02)}
+ /* the plate of the speed */
+ var pw=R*.6,ph=R*.4,px=x-pw/2,py=y+R*.45;
+ gr=c.createLinearGradient(0,py,0,py+ph);gr.addColorStop(0,'rgba(20,32,66,.95)');gr.addColorStop(.5,'rgba(4,8,20,.95)');gr.addColorStop(1,'rgba(4,8,20,.97)');
+ c.beginPath();if(c.roundRect)c.roundRect(px,py,pw,ph,ph*.3);else c.rect(px,py,pw,ph);c.fillStyle=gr;c.fill();
+ c.lineWidth=4;c.strokeStyle=rgba(accent,.22);c.stroke();c.lineWidth=1.2;c.strokeStyle=rgba(accent,.95);c.stroke();
+ return still}
+function bezel(c,W,H,m,v){
+ var L=lensBox(m),x=m.x,y=L.y,R=L.r,f=Math.min(1,v/240),an=A0+SPAN*f,t=performance.now()/1000,i,k;
+ c.drawImage(frameArt(W,H,m,L),0,0,W,H);
+ /* speed: a shining line on the metal, as the figures and the map stay free of it, and a red pointer */
+ if(f>.002){ring(c,x,y,R+2.5,5,accent,A0,an);ring(c,x,y,R+2.5,1.6,'#e8f4ff',A0,an)}
+ c.lineCap='round';[[7.5,'rgba(3,6,14,.85)'],[4.5,'#ff4a3d'],[1.4,'#ffd9d4']].forEach(function(s){
+  c.beginPath();c.moveTo(x+Math.cos(an)*(R-15),y+Math.sin(an)*(R-15));c.lineTo(x+Math.cos(an)*(R+9),y+Math.sin(an)*(R+9));c.lineWidth=s[0];c.strokeStyle=s[1];c.stroke()});
+ /* two reflexes facing each other travel round the neon ring, one turn in about a minute */
+ for(i=0;i<2;i++)for(k=0;k<5;k++){var a=t*.1+i*Math.PI,w=.34-k*.06;ring(c,x,y,R+9,1.4+k*.5,rgba('#ffffff',.16),a-w,a+w)}
+ c.lineCap='butt';
+ text(c,kmh()===null?'--':Math.round(v),x,y+R*.61,R*.27,'#fff',800);text(c,'km/s',x,y+R*.775,Math.max(10,R*.085),'#a9cbff',700)}
 function layout(){
  var w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;
  var d=Math.min(2,window.devicePixelRatio||1);W=w;H=h;
@@ -355,8 +448,11 @@ function loop(t){
  var v=kmh();shown+=((v||0)-shown)*.2;
  /* the decoration moves as fast as the car, it stands still with it */
  if(!car)phase+=dt*Math.min(3,(v||0)/40);
- g.clearRect(0,0,W,H);
- if(mode==='dials'&&view==='mercek'&&mapShown()){var m=room();g.fillStyle='#07080a';g.fillRect(0,0,W,H);g.save();g.globalCompositeOperation='destination-out';g.beginPath();var L=lensBox(m);g.arc(m.x,L.y,L.r,0,6.2832);g.fill();g.restore()}
+ picture()}
+/* one picture of the open dial on an empty surface */
+function picture(){
+ if(!W||!H)return;
+ g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,cv.width,cv.height);g.restore();
  if(mode==='dials'&&view!=='harita'&&!picking())draw(g,view,W,H,room(),shown)}
 function run(){if(!frame&&mode)frame=requestAnimationFrame(loop)}
 
@@ -376,7 +472,7 @@ function show(){
  $('dzero').classList.toggle('hide',!(mode==='dials'&&(view==='kokpit'||view==='motor')));soundButton();
  $('dattr').classList.toggle('hide',!(mode==='map'||MAPPED[view]));
  if(!picking()&&(mode==='map'||MAPPED[view])&&!load('mapok',false))$('dask').classList.remove('hide');else $('dask').classList.add('hide');
- gestures();layout();mapSync();lastInfo='';info();touch()}
+ soonAt=Date.now();gestures();wake();layout();picture();mapSync();lastInfo='';info();touch()}
 function setView(v){view=v;save('dial',v);show()}
 window.driveRoute=function(h){
  var m=h==='#map'?'map':h==='#dials'?'dials':null;
@@ -384,7 +480,7 @@ window.driveRoute=function(h){
  var was=mode;mode=m;window.driving=!!m;
  root.classList.toggle('hide',!m);document.body.classList.toggle('driving',!!m);
  $('dpick').classList.add('hide');$('dsearch').classList.add('hide');$('dvoice').classList.add('hide');
- if(m){if(!was){has=null;searching();mapState='';send('drive?on=1')}follow=true;$('dfollow').classList.add('hide');
+ if(m){if(!was){has=null;searching();mapState='';send('drive?on=1')}follow=true;followButton();
   /* the dials start with their menu; a dial is opened from it */
   chosen=m!=='dials';if(!chosen)picker();show();run()}
  else{clearTimeout(idleTimer);send('map?s=0');if(!navigating())send('drive?on=0');$('dask').classList.add('hide');mapState='';loading()}
@@ -400,11 +496,11 @@ $('dback').onclick=function(){step(-1)};$('dfwd').onclick=function(){step(1)};
 addEventListener('keydown',function(e){if(mode!=='dials'||open_()||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;step(e.key==='ArrowRight'?1:-1)});
 function picker(){
  var box=$('dtiles');box.textContent='';
- VIEWS.forEach(function(v){var b=document.createElement('button'),c=document.createElement('canvas'),n=document.createElement('span'),x=c.getContext('2d');
-  c.width=300;c.height=170;n.textContent=v[1];b.append(c,n);b.className=v[0]===view?'on':'';
+ VIEWS.forEach(function(v){var b=document.createElement('button'),c=document.createElement('canvas'),n=document.createElement('span'),x=surface(c,300,170,true);
+  n.textContent=v[1];b.append(c,n);b.className=v[0]===view?'on':'';
   if(MAPPED[v[0]]){x.lineCap='round';[[20,140,280,90,'#383c44',6],[120,20,190,160,'#383c44',6],[60,150,240,40,accent,7]].forEach(function(l){x.beginPath();x.moveTo(l[0],l[1]);x.lineTo(l[2],l[3]);x.strokeStyle=l[4];x.lineWidth=l[5];x.stroke()});
    var dot=function(px,py){x.beginPath();x.arc(px,py,9,0,6.2832);x.fillStyle='#fff';x.fill();ring(x,px,py,9,4,accent)};
-   if(v[0]==='mercek'){ring(x,150,85,72,10,'#aeb6c4');ring(x,150,85,64,4,accent,A0,A0+SPAN*.45);dot(150,85)}
+   if(v[0]==='mercek'){ring(x,150,85,64,7,'#aeb6c4');ring(x,150,85,72,8,rgba(accent,.3));ring(x,150,85,72,3,accent);ring(x,150,85,58,4,accent,A0,A0+SPAN*.45);[0,Math.PI].forEach(function(a){ring(x,150,85,80,2,rgba(accent,.9),a-.6,a+.6)});dot(150,85)}
    else if(v[0]==='kokpit'){dot(150,90);x.fillStyle='rgba(8,9,12,.85)';x.fillRect(186,120,102,40);text(x,num(kmh()),210,140,24);x.fillStyle=accent;x.fillRect(234,132,42,4);x.fillRect(234,148,26,4)}
    else if(v[0]==='ufuk'){var hz=x.createLinearGradient(0,20,0,80);hz.addColorStop(0,'rgba(0,0,0,0)');hz.addColorStop(.5,rgba('#ff9a55',.55));hz.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=hz;x.fillRect(0,20,300,60);
     text(x,num(kmh()),150,34,44,'#fff',300);ring(x,150,235,120,8,accent,Math.PI*1.25,Math.PI*1.75)}
@@ -433,13 +529,13 @@ $('dvtest').onclick=vedatVoice.test;
 /* a touch on the instruction says it again */
 $('dturn').onclick=function(){if(route)vedatVoice.repeat(route)};
 $('dclear').onclick=function(){clearRoute();$('dsearch').classList.add('hide')};
-$('dfollow').onclick=function(){follow=true;this.classList.add('hide');camera()};
+$('dfollow').onclick=function(){follow=true;followButton();camera()};
 $('dzero').onclick=function(){acc.off=[acc.lat,acc.lon]};
 $('dtrip').onclick=function(){newTrip();prev=null;info()};
 $('dyes').onclick=function(){save('mapok',true);$('dask').classList.add('hide');mapState='';mapSync();touch()};
 $('dno').onclick=function(){$('dask').classList.add('hide');if(mode==='map')location.hash='';else setView('kadran')};
 /* for the arranged home screen (lay.js): the measured values, and the dials drawn into its own canvases */
-window.vedatData=function(){return{kmh:kmh(),raw:rawKmh(),h:heading(),lat:fresh()?fix.latitude:undefined,lon:fresh()?fix.longitude:undefined,msg:has?message():''}};
+window.vedatData=function(){return{kmh:kmh(),raw:rawKmh(),h:heading(),acc:fresh()?fix.accuracy:0,lat:fresh()?fix.latitude:undefined,lon:fresh()?fix.longitude:undefined,msg:has?message():''}};
 window.vedatPaint=function(c,kind,w,h){var v=kmh()||0,r=Math.max(20,Math.min(w,h)/2-4),k=kind==='dial'?(MAPPED[view]?'kadran':view):kind;
  if(k==='g')gmeter(c,w/2,h/2,r);
  else if(k==='kadran')speedo(c,w/2,h/2,r,v,true);
@@ -450,7 +546,8 @@ setInterval(function(){if(!mode){if(navigating()&&!document.hidden)send('drive?o
  if(document.hidden)return;
  $('dtitle').textContent=$('mtitle').textContent;
  document.querySelector('#dplay [data-d="play"]').textContent=$('dock').classList.contains('on')?'⏸':'▶';
- info();send('bars?h=1');send('drive?on=1');mapSync()},1000);
-addEventListener('resize',function(){if(mode)layout()});
+ info();send('drive?on=1');mapSync();send('bars?h=1&k=1')},1000);
+/* a new size is the answer to the command that hides the bars, and gives a map that is being opened its final place */
+addEventListener('resize',function(){if(!mode)return;layout();if(mapState==='wake')camera(true);if(window.answered)answered('bars?h=1')});
 addEventListener('visibilitychange',function(){if(!document.hidden&&mode){layout();run()}});
 };

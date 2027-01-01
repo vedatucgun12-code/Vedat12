@@ -88,7 +88,7 @@ button.opt,label.opt{width:100%;text-align:left} label.opt input{width:28px;heig
 h4{color:var(--accent);font-size:12px;letter-spacing:3px;margin:16px 4px 8px} .opt i{width:40px;height:40px;flex:none;border-radius:12px;background:color-mix(in srgb,var(--accent) 27%,var(--bg));color:var(--accent);display:flex;align-items:center;justify-content:center;font-style:normal} .opt em{font-style:normal;font-size:22px}
 .erow{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:14px;padding:6px;margin-top:6px} .erow i{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--accent);touch-action:none;font-size:20px} .erow span{flex:1} .erow button{padding:10px 12px;border-radius:12px;background:var(--card);font-size:13px} .erow button.on{background:var(--accent);color:var(--ink)} .erow.drag{outline:2px solid var(--accent)}
 .btn{display:block;width:100%;text-align:center;background:var(--accent);color:var(--ink);border-radius:26px;padding:14px;font-weight:800}
-#setpage h2{margin:4px 4px 10px} #preview{background:var(--card);border-radius:24px;padding:14px;margin-bottom:12px}
+#setpage h2{margin:4px 4px 10px} #startinfo{display:block;color:var(--muted);font-size:12px;margin:10px 8px} #preview{background:var(--card);border-radius:24px;padding:14px;margin-bottom:12px}
 #mock{height:110px;border-radius:16px;background:var(--bg);display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 16px;gap:8px;padding:10px;margin-bottom:12px} #mock i{background:var(--card2);border-radius:10px} #mock i:nth-child(2){background:var(--accent)} #mock i:last-child{grid-column:span 2;border-radius:8px}
 .opt{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:20px;padding:12px 14px;margin-bottom:8px} .opt span{flex:1} .opt small{display:block;color:var(--muted)} .opt button{width:48px;height:48px;border-radius:50%;background:var(--card2);color:var(--accent);font-size:24px}
 .tile{min-height:var(--tile,126px)} .card{min-height:var(--tile,126px)}
@@ -224,7 +224,7 @@ header{min-height:54px;border-bottom:1px solid var(--line);margin-bottom:10px;pa
 body.car #scene{opacity:.35} body.car .waves g,body.car .rain u,body.car .road .asphalt i{animation:none}
 /* second stage */
 @media (orientation:portrait){.wid{gap:8px} .wid svg.ic{width:32px;height:32px} .wid b{font-size:25px} .wid small{font-size:12px}}
-.app svg.pic{filter:drop-shadow(0 5px 5px #000b) drop-shadow(0 0 8px var(--glow))}
+.app svg.pic{filter:drop-shadow(0 5px 5px #000b) drop-shadow(0 0 8px var(--glow))} .app svg.pic.baked{filter:none;overflow:visible}
 a.wid{width:100%}
 #dsong{position:relative;padding-right:38px}
 .eq{position:absolute;right:2px;top:4px;height:26px;display:flex;align-items:flex-end;gap:3px}
@@ -250,7 +250,11 @@ body.car .eq u{animation-duration:1.4s!important}
 /* narrow screen, e.g. phone with the side menu */
 @media (max-width:340px){.app i{display:none} body{overflow-x:hidden} #dock{padding-left:8px;padding-right:8px} body .ctl{gap:2px!important} body .ctl button.side{width:28px!important;min-width:0!important;padding:0!important} body .ctl button:not(.side){width:36px!important;height:36px!important;min-width:0!important;padding:0!important} body .ctl button.main{width:46px!important;height:46px!important} #listpage,#tabs{max-width:100%;min-width:0} .tiles>*{min-width:0;overflow:hidden} .tiles b{font-size:13px;overflow-wrap:anywhere} .box.demo{flex-wrap:wrap}}
 @media (max-width:340px){.music #np div.ctl{gap:2px!important} .music #np div.ctl button.side{width:28px!important;height:34px!important} .music #np div.ctl button:not(.side){width:40px!important;height:40px!important} .music #np div.ctl button.main{width:52px!important;height:52px!important}}
-</style><link rel="stylesheet" href="drive.css"><link rel="stylesheet" href="lay.css"><link rel="stylesheet" href="off.css"></head><body>
+/* the welcome: a light veil over the home screen that is already there, 1.2 seconds and a soft end; touches go through it */
+#hello{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,5,14,.58);pointer-events:none;will-change:opacity;animation:hello 1.5s linear both}
+#hello b{color:#fff;font-family:sans-serif;font-size:clamp(40px,13vmin,76px);font-weight:700;letter-spacing:.5px;text-align:center;text-shadow:0 0 14px var(--accent),0 0 34px var(--accent),0 2px 6px #000}
+@keyframes hello{0%{opacity:0}8%{opacity:1}80%{opacity:1}100%{opacity:0}}
+</style><link rel="stylesheet" href="drive.css"><link rel="stylesheet" href="lay.css"><link rel="stylesheet" href="off.css"><link rel="stylesheet" href="player.css"></head><body>
 
 <div id="home">
 <div id="editbar" class="hide"><p>Kartı sürükle: yer değişir. Köşedeki ⤡ ile büyüt, küçült.</p><div><button id="fit">Ekrana sığdır</button><button id="reset">Sıfırla</button><button id="done">Kaydet</button></div></div>
@@ -320,6 +324,7 @@ body.car .eq u{animation-duration:1.4s!important}
  <a class="opt" href="#color"><i>◕</i><span>Renk<small>Uygulamanın rengini seçin</small></span><em>›</em></a>
  <a class="opt" href="#screen"><i>▭</i><span>Telefon ve araba ekranı<small>Boyut, sütun ve yazı ayarı</small></span><em>›</em></a>
  <label class="opt"><i>◐</i><span>Alt tuşları gizle<small>10 saniye dokunmayınca</small></span><input type="checkbox" id="autohide"></label>
+ <small id="startinfo"></small>
 </div>
 <div id="colorpage" class="hide">
  <div class="ph"><a href="#settings" aria-label="Geri">‹</a><h2>Renk</h2><a href="#" aria-label="Kapat">✕</a></div>
@@ -486,21 +491,53 @@ $('calv').onclick=function(){cal=0;save('cal',cal);showCal()};
 
 /* music player: the app sends its state when asked */
 var PLAY='<svg viewBox="0 0 24 24" class="fill"><path d="M8 5.5v13L19 12z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" class="fill"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>';
-var outbox=[],sending=false;
-function pump(){if(!outbox.length){sending=false;return}sending=true;location.href='vedat://'+outbox.shift();setTimeout(pump,120)}
-function send(c){outbox.push(c);if(!sending)pump()}
-function vedatState(o){
+var outbox=[],sending=false,sent='',pumpTimer=0;
+function pump(){clearTimeout(pumpTimer);
+ /* while a map is being opened its messages find the way free: the questions wait for it */
+ if(outbox.length&&LATER.test(outbox[0])&&window.mapSoon&&mapSoon()){sending=false;pumpTimer=setTimeout(pump,60);return}
+ if(!outbox.length){sending=false;return}sending=true;sent=outbox.shift();location.href='vedat://'+sent;pumpTimer=setTimeout(pump,120)}
+/* the app has answered this message: it has been read, what follows need not wait for the rest of the pause */
+function answered(what){if(sending&&outbox.length&&sent.indexOf(what)===0){sent='';clearTimeout(pumpTimer);pumpTimer=setTimeout(pump,16)}}
+/* A message to the app is a navigation: it stops the loading of the page and keeps the app's main thread busy.
+   Until the first picture of the page is there they wait, and the position search with them. */
+var painted=false,after=[];
+/* They go one by one. Of those that only say how things are now, the newest takes the place of an older one
+   that still waits: otherwise a new dial's map command stood behind many old ones, and the old map stayed. */
+var NEWEST={state:1,page:1,drive:1,bars:1,map:1,cam:1};
+/* Questions and what is only repeated (&k=1) let everything else go first: the map's place waited behind them, over a dark screen. */
+var LATER=/^(state|page|bars\?.*&k=1)/;
+function send(c){var k=c.split('?')[0],i=NEWEST[k]?outbox.findIndex(function(x){return x.split('?')[0]===k}):-1;
+ if(i>=0){var old=outbox[i];if(k==='cam'&&/&j=1/.test(old)&&!/&j=1/.test(c))c+='&j=1';if(k==='map'&&/&retry=1/.test(old)&&/s=1/.test(c)&&!/&retry=1/.test(c))c+='&retry=1';
+  if(/&k=1/.test(c)&&!/&k=1/.test(old))c=c.replace('&k=1','');
+  /* in its place, as what follows may need it; a camera goes behind the map that it is for */
+  if(k!=='cam'){outbox[i]=c;return}outbox.splice(i,1)}
+ var at=outbox.length;if(!LATER.test(c))while(at&&LATER.test(outbox[at-1]))at--;
+ outbox.splice(at,0,c);if(!sending&&painted)pump()}
+function begin(){if(painted)return;painted=true;after.forEach(function(f){f()});if(outbox.length&&!sending)pump()}
+requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(begin,0)})});setTimeout(begin,1500);
+/* The welcome comes after the first picture of the page, so that nothing waits for it. Once for each start of the app:
+   the page is loaded again on the way back from the web, the session remembers it. */
+after.push(function(){
+ try{if(sessionStorage.hello)return;sessionStorage.hello=1}catch(e){}
+ var h=document.createElement('div'),b=document.createElement('b');h.id='hello';h.lang='ku';b.textContent='Bi xêr hatî';h.appendChild(b);
+ function gone(){h.remove()}h.addEventListener('animationend',gone);setTimeout(gone,1900);document.documentElement.appendChild(h)});
+function vedatState(o){startTime(o);
  $('swifi').className=o.wifi?'on':'';$('sbt').className=o.bt?'on':'';$('scar').className=o.car?'on':'';carStart(!!o.autostart);document.body.classList.toggle('car',!!o.car);
  all('.shuf').forEach(function(b){b.classList.toggle('on',!!o.shuffle)});all('.rept').forEach(function(b){b.classList.toggle('on',o.repeat>0);b.classList.toggle('one',o.repeat===1)});
  if(o.playing&&!audio.paused)audio.pause();if(o.playing)radioOn=false;
  var has=!!o.title;
  if(!radioOn){$('mtitle').textContent=has?clean(o.title):'Müzik seçin';$('mfolder').textContent=has?o.folder||'':'Telefondaki müzikler için dokunun';
-  $('dock').classList.toggle('on',o.playing);$('mplay').innerHTML=o.playing?PAUSE:PLAY;$('dseek').value=o.dur?Math.round(o.pos*1000/o.dur):0;all('.dpos').forEach(function(e){e.textContent=time(o.pos)});all('.ddur').forEach(function(e){e.textContent=time(o.dur)})}
+  $('dock').classList.toggle('on',o.playing);$('mplay').innerHTML=o.playing?PAUSE:PLAY;played('dseek',o.dur?Math.round(o.pos*1000/o.dur):0);all('.dpos').forEach(function(e){e.textContent=time(o.pos)});all('.ddur').forEach(function(e){e.textContent=time(o.dur)})}
  navs={phone:o.navPhone||o.nav,car:o.navCar};if(o.posPhone)poss={phone:o.posPhone,car:o.posCar};var was=here;here=o.car?'car':'phone';if(was!==here){dev=here;apply()}screen_();
  nowPlaying(o);
  var q=$('queue'),key=JSON.stringify(o.queue);if(q.dataset.k===key)return;q.dataset.k=key;q.textContent='';
  o.queue.forEach(function(it){var b=document.createElement('button'),i=document.createElement('i'),t=document.createElement('span');
   b.className='row';i.textContent='♫';t.textContent=it.t;b.append(i,t);b.onclick=function(){send('pick?i='+it.i);setTimeout(ask,600)};q.appendChild(b)})}
+/* how long the last starts took, measured on this device: from the start of the app to the first picture of this page */
+var startKnown=false;
+function startTime(o){if(startKnown||!o.born)return;startKnown=true;var e=performance.getEntriesByType('paint')[0],z=performance.timeOrigin,l=load('acilis',[]);
+ if(e&&z-o.born>0&&z-o.born<15000){l=[[Math.round(z-o.born),Math.round(e.startTime)]].concat(l).slice(0,5);save('acilis',l)}
+ $('startinfo').textContent=l.length?'Son açılışlar: '+l.map(function(x){return((x[0]+x[1])/1000).toFixed(1).replace('.',',')+' sn'}).join(' · ')+' (uygulama '+l[0][0]+' + sayfa '+l[0][1]+' ms)':''}
 function ask(){if(!document.hidden)send('state')}
 setInterval(ask,2500);setTimeout(ask,300);
 all('[data-cmd]').forEach(function(b){b.onclick=function(){var c=b.dataset.cmd;
@@ -508,6 +545,9 @@ all('[data-cmd]').forEach(function(b){b.onclick=function(){var c=b.dataset.cmd;
  if(c==='play'&&!audio.paused)audio.pause();send(c);setTimeout(ask,600)}});
 all('.shuf').forEach(function(b){b.onclick=function(){send('shuffle');setTimeout(ask,500)}});
 all('.rept').forEach(function(b){b.onclick=function(){send('repeat');setTimeout(ask,500)}});
+/* moves a progress line; --p is the shining part */
+function played(id,v){var e=$(id);if(e.value!==String(v))e.value=v;e.style.setProperty('--p',v/10+'%')}
+$('dseek').oninput=function(){played('dseek',this.value)};
 $('dseek').onchange=function(){if(dur&&!radioOn)send('seek?p='+Math.round(this.value*dur/1000));setTimeout(ask,600)};
 
 /* song, video and channel lists */
@@ -534,12 +574,12 @@ var listAsked=false;
 function nowPlaying(o){
  var changed=playing!==(o.title||'');playing=o.title||'';dur=o.dur||0;
  $('nptitle').textContent=o.title?clean(o.title):'Bir şarkı seçin';$('npplay').innerHTML=o.playing?PAUSE:PLAY;
- $('nppos').textContent=time(o.pos);$('npdur').textContent=time(dur);if(!seeking)$('npseek').value=dur?Math.round(o.pos*1000/dur):0;
+ $('nppos').textContent=time(o.pos);$('npdur').textContent=time(dur);if(!seeking)played('npseek',dur?Math.round(o.pos*1000/dur):0);
  $('np').classList.toggle('on',o.playing);
  if(o.title&&!data.music&&!listAsked){listAsked=true;send('list?k=music')}
  all('.track i').forEach(function(e){e.style.width=(dur?o.pos*100/dur:0)+'%'});
  cover();if(changed&&kind==='music')draw()}
-$('npseek').oninput=function(){seeking=true;$('nppos').textContent=time(this.value*dur/1000)};
+$('npseek').oninput=function(){seeking=true;played('npseek',this.value);$('nppos').textContent=time(this.value*dur/1000)};
 $('npseek').onchange=function(){if(dur)send('seek?p='+Math.round(this.value*dur/1000));seeking=false;setTimeout(ask,600)};
 function openList(k){kind=k;group='Tümü';if(k!=='tv')tab=k;asked={};$('lq').value='';$('ltitle').textContent=titles[k];
  $('stage').classList.toggle('hide',k!=='tv');$('np').classList.toggle('hide',k!=='music');$('tabs').classList.toggle('hide',k==='tv');
@@ -634,6 +674,35 @@ function keep(c,sliders){paint(c,sliders);save('accent',c);send('color?c='+c.sli
 $('bgt').oninput=function(){tintv=+this.value;paintTint()};$('bgt').onchange=function(){save('tint',tintv);send('color?c='+accent.slice(1)+'&t='+tintv)};
 $('defcolor').onclick=function(){tintv=null;save('tint',null);keep(DEF,true)};
 paint(accent,true);
+/* The app's own colour theme is told only when the page is loaded. It is remembered, so that the next start
+   draws the page in it at once and not a second time. */
+window.vedatAccent=function(c){c=c.toLowerCase();save('acc0',c);var s=document.documentElement.style;if(s.getPropertyValue('--accent').trim().toLowerCase()!==c){s.setProperty('--accent',c);pictures()}};
+(function(){var c=load('acc0',null);if(c)document.documentElement.style.setProperty('--accent',c)})();
+/* The pictures of the cards are drawings with many parts, shadows and gradients: the most expensive thing in the
+   first frame. Once the app is at rest each is drawn into an image, in the present colours, and the next start
+   shows the images. Another colour or screen shape brings the drawings back until there are new images. */
+var PICS={},picTimer=0;
+function picKey(){var c=getComputedStyle(document.documentElement);return['1',c.getPropertyValue('--accent').trim(),NAVY.map(function(n){return c.getPropertyValue('--n'+n).trim()}).join(''),picSize()].join('|')}
+function picSize(){return innerWidth>innerHeight?440:520}
+function picSlot(){return innerWidth>innerHeight?'ikon.w':'ikon.p'}
+function pictures(){
+ var o=load(picSlot(),null),k=picKey();
+ all('#cards .card').forEach(function(c){var s=c.querySelector('svg.pic'),id=c.dataset.id;if(!s)return;
+  if(!PICS[id])PICS[id]=s.innerHTML;var img=o&&o.k===k&&o.i[id];
+  if(img){if(s.dataset.k!==k){s.innerHTML='<image x="-12" y="-12" width="124" height="116" href="'+img+'"/>';s.dataset.k=k;s.classList.add('baked')}}
+  else if(s.dataset.k){s.innerHTML=PICS[id];delete s.dataset.k;s.classList.remove('baked')}});
+ clearTimeout(picTimer);if(!o||o.k!==k)picTimer=setTimeout(function(){bake(k)},8000)}
+function bake(k){
+ if(document.hidden||window.driving||editing){picTimer=setTimeout(function(){bake(picKey())},8000);return}
+ var c=getComputedStyle(document.documentElement),w=picSize(),out={},ids=Object.keys(PICS);
+ function plain(t){return t.replace(/var\((--[\w-]+)(?:,([^()]*))?\)/g,function(m,n,d){return c.getPropertyValue(n).trim()||d||'none'})}
+ var defs=plain(document.getElementById('gA').parentNode.innerHTML);
+ (function next(){var id=ids.shift();
+  if(!id){if(k===picKey()){save(picSlot(),{k:k,i:out});pictures()}return}
+  var img=new Image();img.onerror=function(){};
+  img.onload=function(){var v=document.createElement('canvas');v.width=w;v.height=Math.round(w*116/124);
+   v.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,v.width,v.height);out[id]=v.toDataURL('image/webp',.8);setTimeout(next,60)};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 124 116" width="'+w+'" height="'+Math.round(w*116/124)+'"><defs>'+defs+'</defs><g style="filter:drop-shadow(0 3.4px 3.4px #000b) drop-shadow(0 0 5.4px '+plain('var(--glow)')+')">'+plain(PICS[id])+'</g></svg>')})()}
 /* the car and the phone share these settings: pick up changes made on the other */
 function reread(){var k=load('cal',0);if(k!==cal){cal=k;showCal()}var c=load('accent',DEF),t=load('tint',null);if(c!==accent||t!==tintv){tintv=t;paint(c,true)}var n=load('scr',null);if(n&&JSON.stringify(n)!==JSON.stringify(SCR)){SCR=n;screen_()}}
 setInterval(reread,2000);
@@ -726,5 +795,5 @@ function carStart(on){$('carstart').checked=on;$('carstartsum').textContent=on?'
 $('carstart').onchange=function(){carStart(this.checked);send('autostart?on='+(this.checked?1:0))};
 $('wxon').onchange=function(){useWx=this.checked;save('wx',useWx);wxGen++;wAt=0;gps(false);gps(true);wxShow();weather()};
 $('gpson').onchange=function(){useGps=this.checked;save('gps',useGps);if(!useGps)showSpeed(0);gps(false);gps(true);wxShow()};
-gps(true);wxShow();applyStyle();showCal();screen_();apply();driveInit();route();layInit();offInit();need();touched();
+after.push(function(){gps(true)});wxShow();applyStyle();showCal();screen_();apply();driveInit();route();layInit();offInit();pictures();setTimeout(need,6000);touched();
 </script></body></html>

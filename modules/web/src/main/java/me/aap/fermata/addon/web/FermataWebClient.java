@@ -62,7 +62,8 @@ public class FermataWebClient extends WebViewClientCompat {
 			if (view.getContext().getTheme()
 					.resolveAttribute(androidx.appcompat.R.attr.colorAccent, color, true)) {
 				view.evaluateJavascript(String.format(Locale.ROOT,
-						"document.documentElement.style.setProperty('--accent','#%06X')",
+						"(window.vedatAccent||function(c){document.documentElement.style" +
+								".setProperty('--accent',c)})('#%06X')",
 						color.data & 0xFFFFFF), null);
 			}
 		}
