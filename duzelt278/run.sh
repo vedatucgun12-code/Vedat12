@@ -6,6 +6,7 @@ case $MODE in
 iz-eski) timeout 1500 python3 duzelt278/iz.py eski 32;;
 iz-yeni*) timeout 1500 python3 duzelt278/iz.py yeni 32;;
 acilis) sleep 15; timeout 400 python3 duzelt278/acilis.py eski; timeout 300 python3 duzelt278/kayit.py | sed 's/^/SONUC /';;
+otur*) timeout 1500 python3 duzelt278/otur.py;;
 yuk*) timeout 1500 python3 duzelt278/yuk.py;;
 sayfa*) timeout 900 python3 duzelt278/sayfa.py;;
 izin*) timeout 1700 python3 duzelt278/izin.py;;

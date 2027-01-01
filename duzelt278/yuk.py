@@ -8,7 +8,11 @@ def load(tag, v):
     print('SONUC yuk', tag, v, 'islemci %%%d' % ((b - a) / (time.time() - t) ), 'bellek %d MB' % (int(m[0]) // 1024 if m else 0), 'sayfa bellegi %d KB' % (h.get('usedSize', 0) // 1024), flush=True)
 for turn in range(2):
     for tag in ('eski', 'yeni'):
-        start(20); p = Page(); p.js("localStorage.setItem('mapok','true')")
+        for _ in range(4):
+            start(22)
+            try: p = Page(); break
+            except BaseException as e: print('SONUC tekrar', e)
+        p.js("localStorage.setItem('mapok','true')")
         if tag == 'yeni': print('SONUC', p.install())
         p.wait(10); load(tag, 'ana sayfa'); p.js("location.hash='#dials'"); p.wait(4)
         for v in ('Mercek', 'Kokpit', 'Aurora'):
