@@ -17,6 +17,7 @@ y-panel278) adb shell mkdir -p /sdcard/Music /sdcard/Movies; adb push DenemeSark
   adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; put $SIRA -g; timeout 700 python3 surum278/tam.py v$SIRA bolum; timeout 1500 python3 surum278/panel.py v$SIRA;;
 y-yenimi) timeout 1500 python3 surum278/yenimi.py;;
 y-hiz) timeout 3000 python3 surum278/hizli.py hiz $SIRA;;
+y-selam2) put 280 -g; timeout 1500 python3 surum278/selam2.py;;
 y-selam) put 280 -g; timeout 1500 python3 surum278/selam.py;;
 y-islev) adb shell mkdir -p /sdcard/Music; adb push DenemeSarkisi.mp3 "/sdcard/Music/Deneme Sarkisi.mp3"; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; put 280 -g; timeout 2400 python3 surum278/hizli.py islev;;
 y-cevrimdisi) put 279 -g; timeout 2400 python3 surum278/hizli.py cevrimdisi;;

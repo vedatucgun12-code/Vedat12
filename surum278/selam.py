@@ -13,7 +13,7 @@ def conn(secs=12):
 conn(25); p('Page.addScriptToEvaluateOnNewDocument', source=SEE); R = []
 for k in range(8):
     p.js('sessionStorage.clear()'); p.reload(5); z = json.loads(p.js('JSON.stringify(window.__h||null)')); s = z['s']
-    full = [t for t, o in s if o >= .97]; half = [t for t, o in s if o >= .5]; R.append((full[-1], half[-1], z['end'])); print('SONUC selam sure', k, 'tam parlak bitis', full[-1], 'yari', half[-1], 'kalkti', round(z['end']), 'ms | kare', len(s), flush=True)
+    full = [t for t, o in s if o >= .97]; half = [t for t, o in s if o >= .5]; full = [full[0], full[-1] - full[0]]; half = [half[0], half[-1] - half[0]]; R.append((full[-1], half[-1], half[-1])); print('SONUC selam sure', k, 'tam parlak bitis', full[-1], 'yari', half[-1], 'eklenmeden kalkmaya', round(z['end']), 'ms | kare', len(s), flush=True)
 print('SONUC SELAM ortanca: tam', statistics.median(r[0] for r in R), 'kalkma', round(statistics.median(r[2] for r in R)), 'en uzun', round(max(r[2] for r in R)))
 print('SONUC selam yazi', p.js("sessionStorage.say"), p.js('performance.getEntriesByType("paint")[0].startTime'), 'ilk cizim; yazi basladi', p.js('Math.round(__h.t0)'))
 # what is behind it: stopped in the middle
@@ -34,10 +34,10 @@ for h in ('#music', '#map', '#dials', '#settings', ''): p.js("location.hash='%s'
 print('SONUC kez ekranlar arasi', n()); sh('input', 'keyevent', '3'); time.sleep(3); sh(*MAIN); p.wait(5); print('SONUC kez ana ekran tusu ve donus', n())
 u = p.js('location.href.split("#")[0]'); p.js("location.href='https://example.com/'"); p.wait(6); p('Page.navigate', url=u); p.wait(6); print('SONUC kez web sayfasindan donus', n(), p.js('location.href'), flush=True)
 # the car's shape
-sh('wm', 'size', '480x960'); sh('wm', 'density', '160'); sh('cmd', 'window', 'user-rotation', 'lock', '1'); sh('wm', 'user-rotation', 'lock', '1'); time.sleep(8); still('s-yatay'); print('SONUC yatay', p.js("innerWidth+'x'+innerHeight"))
+sh('wm', 'size', '960x480'); sh('wm', 'density', '160'); time.sleep(8); still('s-yatay'); print('SONUC yatay', p.js("innerWidth+'x'+innerHeight"))
 p.js("document.body.classList.add('car')"); p.wait(1); show(screen(), 's-araba', 300); p.js("document.getElementById('hello')&&document.getElementById('hello').remove()"); p.js("location.hash='#map'"); p.wait(9); show(screen(), 's-araba-harita', 300)
 print('SONUC selam js hatasi', p.log[:3]); p.ws.close()
-sh('cmd', 'window', 'user-rotation', 'lock', '0'); sh('wm', 'user-rotation', 'lock', '0'); sh('wm', 'size', 'reset'); sh('wm', 'density', 'reset'); time.sleep(5)
+sh('wm', 'size', 'reset'); sh('wm', 'density', 'reset'); time.sleep(5)
 # as a person sees it: real cold starts, filmed
 for k in range(3):
     sh('am', 'force-stop', P); time.sleep(3); q = subprocess.Popen(['adb', 'shell', 'screenrecord', '--time-limit', '9', '--size', '540x1200', '--bit-rate', '12000000', '/sdcard/f.mp4']); time.sleep(1.5); sh(*MAIN); q.wait(); adb('pull', '/sdcard/f.mp4', '/tmp/f.mp4')
