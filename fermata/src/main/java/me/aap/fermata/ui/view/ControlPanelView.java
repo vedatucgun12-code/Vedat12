@@ -122,7 +122,7 @@ public class ControlPanelView extends ConstraintLayout
 		if (st instanceof Bundle b) {
 			super.onRestoreInstanceState(b.getParcelable("PARENT"));
 			mask = b.getByte("MASK");
-			if (mask != MASK_VISIBLE) super.setVisibility(GONE);
+			if ((mask != MASK_VISIBLE) || suppressed) super.setVisibility(GONE);
 		}
 	}
 
@@ -305,7 +305,8 @@ public class ControlPanelView extends ConstraintLayout
 			super.setVisibility(GONE);
 			a.setBarsHidden(false);
 		} else {
-			super.setVisibility(VISIBLE);
+			// Vedat: back from a video to a screen with its own player
+			super.setVisibility(suppressed ? GONE : VISIBLE);
 			a.setBarsHidden(a.getPrefs().getHideBarsPref(a));
 		}
 

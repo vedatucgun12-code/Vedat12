@@ -43,7 +43,7 @@ function icon(name){
  if(card){defs();i.innerHTML=ownIds(card.outerHTML)}
  else if(name==='play')i.innerHTML=document.querySelector('#dock [data-cmd=prev]').innerHTML.replace(/<path[^>]*>/,'<path d="M8 5.5v13L19 12z"/>');
  else if(name==='waves')i.innerHTML=waves();
- else if((name==='kadran'||name==='g')&&window.vedatPaint){var c=document.createElement('canvas');c.width=c.height=120;vedatPaint(c.getContext('2d'),name,120,120);i.appendChild(c)}
+ else if((name==='kadran'||name==='g')&&window.vedatPaint){var c=document.createElement('canvas');c.width=c.height=120;vedatPaint(c.getContext('2d',{willReadFrequently:true}),name,120,120);i.appendChild(c)}
  else i.textContent=name;
  return i}
 
@@ -98,11 +98,12 @@ var built='',gps=false,mapState='',mapAsked=false;
 function mapFill(it,edit){
  var body=it.firstChild,ok=load('mapok',false),state=edit?'edit':!ok?'ask':mapState==='ready'?'ready':mapState==='error'?'error':mapState==='unsupported'?'no':'wait';
  if(body.dataset.s===state)return;body.dataset.s=state;
- body.innerHTML=state==='edit'?'<span>Harita (araçta gerçek harita görünür)</span>':state==='ready'?'<span class="lattr">OpenFreeMap © OpenMapTiles · © OpenStreetMap</span>':
+ body.innerHTML=state==='edit'?'<span>Harita (araçta gerçek harita görünür)</span>':state==='ready'?'<button class="lcomp"></button><span class="lattr">OpenFreeMap © OpenMapTiles · © OpenStreetMap</span>':
   state==='ask'?'<span>Harita için önce izin verin</span><a href="#map">Haritayı aç</a>':
-  '<span>'+(state==='error'?'Harita yüklenemedi · interneti kontrol edin':state==='no'?'Bu ekran haritayı çizemiyor':'Harita yükleniyor…')+'</span>'}
+  '<span>'+(state==='error'?'Harita yüklenemedi · interneti kontrol edin':state==='no'?'Bu ekran haritayı çizemiyor':'Harita yükleniyor…')+'</span>';
+ var c=body.querySelector('.lcomp');if(c){c.innerHTML=vedatCompass;c.onclick=function(e){e.preventDefault();e.stopPropagation();vedatTurnMap();mapOn()};vedatCompassShow()}}
 var oldState=window.vedatMapState;
-window.vedatMapState=function(s){if(oldState)oldState(s);mapState=s;var it=home.querySelector('[data-id=map]');if(it){mapFill(it);seeThrough()}};
+window.vedatMapState=function(s){if(oldState)oldState(s);if(s==='fresh')s='ready';mapState=s;var it=home.querySelector('[data-id=map]');if(it){mapFill(it);seeThrough()}};
 function seeThrough(){document.documentElement.classList.toggle('mymap',mapAsked&&mapState==='ready'&&load('mapok',false))}
 function current(){
  var h=location.hash;if(!known||(h&&h!=='#')||document.body.classList.contains('editing'))return null;
@@ -132,7 +133,7 @@ function mapOn(){
  if(!it||!load('mapok',false)){mapOff();return}
  var r=it.getBoundingClientRect(),d=vedatData();mapAsked=true;
  send('map?s=1&pan=0&vw='+innerWidth+'&r=&c='+accent.slice(1)+'&b='+[r.left,r.top,r.width,r.height].map(Math.round).join(','));
- if(d.lat!==undefined)send('cam?lat='+d.lat+'&lon='+d.lon+(d.h===null?'':'&h='+Math.round(d.h))+'&z=16.4&t=45&p=0,0,0,0&vw='+innerWidth+'&f=1');
+ if(d.lat!==undefined)send('cam?lat='+d.lat+'&lon='+d.lon+(d.h===null?'':'&h='+Math.round(d.h))+'&acc='+Math.round(d.acc||0)+(vedatNorth()?'&n=1':'')+'&z=16.4&t='+(vedatNorth()?30:45)+'&p=0,0,0,0&vw='+innerWidth+'&f=1');
  seeThrough()}
 /* the car's screen is on: it owns the GPS, a phone open beside it must not take it away */
 function carBusy(){var c=load('caralive',null);return!car()&&!!c&&Date.now()-c[0]<4000}
@@ -226,7 +227,7 @@ function draw(){
  stage.appendChild(el('div','layhead','<span>'+clock()+'</span><a>⚙</a>'));
  ids.sort(function(x){return x==='map'?-1:1}).forEach(function(id){stage.appendChild(make(id,true))});
  if(!ids.length)stage.appendChild(el('div','lempty')).textContent='Varsayılan ana sayfa kullanılır. Kendi düzeniniz için yukarıdan bileşen seçin.';
- else if(needsDock(d)){var k=el('div','ldock');k.style.height=((W>H?96:150)-16)+'px';k.textContent='Mevcut oynatıcı çubuğu';stage.appendChild(k)}
+ else if(needsDock(d)){var k=el('div','ldock');k.style.height=((W>H?92:140)-16)+'px';k.textContent='Mevcut oynatıcı çubuğu';stage.appendChild(k)}
  positions();buttons()}
 function buttons(){
  var d=ed.draft,lock=moving(),root=ed.root;

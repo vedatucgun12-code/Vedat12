@@ -26,6 +26,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.view.MotionEvent;
+import android.webkit.WebSettings;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -113,6 +114,24 @@ public class MainActivity extends SplitCompatActivityBase
 			}
 		});
 		super.onCreate(savedInstanceState);
+		startWebEngine();
+	}
+
+	/**
+	 * Vedat: the home screen is a page. The engine that draws it takes a while to start: it begins now,
+	 * beside the player service and the menu, and not after them.
+	 */
+	private void startWebEngine() {
+		Context ctx = getApplicationContext();
+		Thread t = new Thread(() -> {
+			try {
+				WebSettings.getDefaultUserAgent(ctx);
+			} catch (Throwable ex) {
+				// the page starts it in the usual way
+				Log.d(ex);
+			}
+		}, "WebEngine");
+		t.start();
 	}
 
 	@Override

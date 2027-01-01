@@ -71,3 +71,18 @@ html.nativemap #drive{background:transparent}
 #dvoice .dvrow{display:flex;align-items:center;justify-content:space-between;max-width:440px;margin:0 auto 8px}
 #drive #dvoice .dvrow button{width:72px;height:52px;border-radius:26px;background:var(--card);border:1px solid var(--line);font-size:24px}
 #dvoice p{max-width:440px;margin:8px auto;color:var(--muted);font-size:14px}
+/* compass, back to the car, north up */
+.lcomp,#drive #dcomp{width:44px;height:44px;min-width:0;padding:0;border-radius:50%;border:0;background:#0a1226d9;box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
+#drive #dcomp{position:absolute;right:8px;top:60px;z-index:2}
+.lcomp svg,#dcomp svg{display:block;width:100%;height:100%;fill:none}
+.lcomp .r,#dcomp .r{stroke:color-mix(in srgb,var(--accent) 60%,#0a1226);stroke-width:1} .lcomp .t,#dcomp .t{stroke:#9fb3d8;stroke-width:1.5;stroke-linecap:round}
+.lcomp .u,#dcomp .u{fill:#ff5548} .lcomp .d,#dcomp .d{fill:#dfe8f8} .lcomp .c,#dcomp .c{fill:#0a1226}
+#drive #dcomp.north,.lcomp.north{box-shadow:0 0 0 2px var(--accent)}
+/* map: under each other on the right; dials: the compass on the left, clear of the dial, or below the buttons beside a route */
+.mapmode #dside{top:112px} .mapmode #dmsg:not(.hide)~#dcomp{top:112px} .mapmode #dmsg:not(.hide)~#dside{top:164px}
+#drive:not(.mapmode) #dcomp{left:8px;right:auto} #drive:not(.mapmode) #dmsg:not(.hide)~#dcomp{top:112px}
+#drive:not(.mapmode) #dturn:not(.hide)~#dcomp{left:auto;right:8px;top:216px}
+#drive #dfollow{padding:0;width:44px} #dfollow svg{display:block;width:24px;height:24px;margin:auto;fill:none;stroke:#cfe0ff;stroke-width:2;stroke-linecap:round} #dfollow .dot{fill:#cfe0ff;stroke:none}
+#drive #dfollow.away{background:var(--accent);border-color:#fff8} #dfollow.away svg{stroke:#fff} #dfollow.away .dot{fill:#fff}
+#dnote{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);background:#0a1226e6;border-radius:16px;padding:8px 16px;font-size:14px;font-weight:700;z-index:3;pointer-events:none;visibility:hidden} #dnote.show{visibility:visible}
+@media (orientation:landscape){#drive #dcomp,#drive:not(.mapmode) #dcomp,#drive #dmsg:not(.hide)~#dcomp,#drive:not(.mapmode) #dmsg:not(.hide)~#dcomp,#drive:not(.mapmode) #dturn:not(.hide)~#dcomp{left:auto;right:60px;top:60px} #drive #dside,#drive.mapmode #dmsg:not(.hide)~#dside{top:60px} #dnote{left:auto;right:8px;top:auto;bottom:112px;transform:none}}

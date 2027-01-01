@@ -154,6 +154,8 @@ public class MainActivityDelegate extends ActivityDelegate
 	public static final String INTENT_ACTION_PLAY = "play";
 	public static final String INTENT_ACTION_UPDATE = "update";
 	public static final String INTENT_ACTION_FINISH = "finish";
+	/** Vedat: the questions for the permissions come when the home screen is there. */
+	private static final long PERMISSIONS_DELAY = 2000;
 	private static final String INTENT_SCHEME = "fermata";
 	private final HandlerExecutor handler = new HandlerExecutor(App.get().getHandler().getLooper());
 	private final NavBarMediator navBarMediator = new NavBarMediator();
@@ -243,7 +245,8 @@ public class MainActivityDelegate extends ActivityDelegate
 				PendingIntent.getActivity(ctx, 0, new Intent(ctx, a instanceof Activity ? a.getClass() : MainActivity.class), FLAG_IMMUTABLE));
 		b.getMediaSessionCallback().addAssistant(this, isCarActivityNotMirror() ? 0 : 1);
 		if (b.getCurrentItem() == null) b.getMediaSessionCallback().onPrepare();
-		init();
+		init((state == null) ? ((intent == null) || Intent.ACTION_MAIN.equals(intent.getAction())) :
+				(fragmentId == R.id.web_browser_fragment));
 
 		for (FermataAddon addon : AddonManager.get().getAddons()) {
 			if (addon instanceof FermataActivityAddon)
@@ -251,18 +254,29 @@ public class MainActivityDelegate extends ActivityDelegate
 		}
 
 		String[] perms = getRequiredPermissions();
+
+		// Vedat: a normal launch always starts on the Vedat home screen. It doesn't wait for the
+		// permissions: while one of them is missing, Android opens its own screen for them at every
+		// start, and the home screen stayed empty until that was over
+		if ((state == null) && ((intent == null) || Intent.ACTION_MAIN.equals(intent.getAction()))) {
+			showHome();
+			App.get().getHandler().postDelayed(() -> {
+				if ((a instanceof Activity act) && (act.isFinishing() || act.isDestroyed())) return;
+				a.checkPermissions(perms).onCompletion((result, fail) -> {
+					if (fail == null) Log.d("Requested permissions: ", Arrays.toString(perms),
+							". Result: " + Arrays.toString(result));
+					else if (!isCarActivityNotMirror()) Log.e(fail);
+				});
+			}, PERMISSIONS_DELAY);
+			return;
+		}
+
 		a.checkPermissions(perms).onCompletion((result, fail) -> {
 			if (fail != null) {
 				if (!isCarActivityNotMirror()) Log.e(fail);
 			} else {
 				Log.d("Requested permissions: ", Arrays.toString(perms),
 						". Result: " + Arrays.toString(result));
-			}
-
-			// Vedat: a normal launch always starts on the Vedat home screen
-			if ((state == null) && ((intent == null) || Intent.ACTION_MAIN.equals(intent.getAction()))) {
-				showHome();
-				return;
 			}
 
 			if (fragmentId != ID_NULL) {
@@ -372,6 +386,7 @@ public class MainActivityDelegate extends ActivityDelegate
 						showFragment(fa.getAddonId());
 					} else {
 						if (err != null) Log.e(err, "Failed to load the home screen");
+						controlPanel.setSuppressed(false);
 						defaultIntent();
 					}
 				});
@@ -1039,7 +1054,7 @@ public class MainActivityDelegate extends ActivityDelegate
 		return R.string.press_back_again;
 	}
 
-	private void init() {
+	private void init(boolean home) {
 		FermataActivity a = getAppActivity();
 		a.setContentView(getLayout());
 		toolBar = a.findViewById(R.id.tool_bar);
@@ -1049,6 +1064,8 @@ public class MainActivityDelegate extends ActivityDelegate
 		controlPanel = a.findViewById(R.id.control_panel);
 		floatingButton = a.findViewById(R.id.floating_button);
 		floatingButton.setScale(getPrefs().getTextIconSizePref(this));
+		// Vedat: the home screen has its own player; the panel must not show up before the page is loaded
+		if (home) controlPanel.setSuppressed(true);
 		controlPanel.bind(getMediaServiceBinder());
 
 		if (VERSION.SDK_INT >= VERSION_CODES.VANILLA_ICE_CREAM && !a.isCarActivity()) {
