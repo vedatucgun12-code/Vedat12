@@ -16,6 +16,8 @@ jobs:
       matrix:
         include:
           - {name: iz-yeni, mode: iz-yeni, api: 34, gpu: swangle_indirect}
+          - {name: iz-eski, mode: iz-eski, api: 34, gpu: swangle_indirect}
+          - {name: sayfa, mode: sayfa, api: 34, gpu: swangle_indirect}
     env:
       MODE: ${{ matrix.mode }}
     runs-on: ubuntu-latest
