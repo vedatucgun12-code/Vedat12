@@ -53,8 +53,16 @@ class Page:
         h = open(A + 'home.html').read()
         h = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: '<style>' + open(A + m[1]).read() + '</style>', h)
         h = re.sub(r'<script src="([^"]+)"></script>', lambda m: '<script>' + open(A + m[1]).read() + '</script>', h)
-        s.js("for(var i=setTimeout(function(){},0)+50;i>0;i--){clearTimeout(i);cancelAnimationFrame(i)}document.open();document.write(" + json.dumps(h) + ");document.close();1"); s.wait(6)
-        return s.js("typeof mapAwakeFor+' '+document.querySelectorAll('#cards .card').length+' '+/wakeTimer/.test(driveInit)")
+        kill = "for(var i=setTimeout(function(){},0)+50;i>0;i--){clearTimeout(i);cancelAnimationFrame(i)}"
+        probe = "/wakeTimer/.test(String(window.driveInit))+' kart '+document.querySelectorAll('#cards .card').length+' '+location.href"
+        # in pieces, so that no message is too long
+        s.js(kill + "window.__h='';window.stop();1")
+        for i in range(0, len(h), 60000): s.js("window.__h+=" + json.dumps(h[i:i + 60000]) + ";1")
+        print('SONUC yazilan', s.js('__h.length'), len(h)); r = s('Runtime.evaluate', expression="(function(){var h=__h;document.open();document.write(h);document.close();return document.documentElement.outerHTML.length})()", returnByValue=True); print('SONUC yazma', json.dumps(r)[:300], flush=True); s.wait(6)
+        x = s.js(probe)
+        if x.startswith('false'):
+            print('SONUC document.write olmadi:', x); f = s('Page.getFrameTree')['frameTree']['frame']['id']; s.js(kill + '1'); r = s('Page.setDocumentContent', frameId=f, html=h); print('SONUC icerik', json.dumps(r)[:300]); s.wait(6); x = s.js(probe)
+        return x
     def reload(s, secs=9): s('Page.reload', ignoreCache=True); s.wait(secs)
 def screen(): return Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p'))).convert('RGB')
 def show(im, name, w=300):
