@@ -59,7 +59,8 @@ window.vedatFix=function(o){
  if(!c.net)since=now;
  fix=c;fixTime=now;
  if(mode){onPosition(here);info()}else if(navigating())guide(here)};
-window.vedatStatus=function(o){has=o};
+/* the first status is the answer to the command that starts the GPS */
+window.vedatStatus=function(o){var first=!has;has=o;if(first&&window.answered)answered('drive?on=1')};
 /* a new search: nothing measured before counts as the present position or speed */
 var since=Date.now();
 function searching(){since=Date.now();fixTime=0;speed=null;prev=null}
@@ -126,6 +127,9 @@ function wake(){if(mapState!=='ready'&&mapState!=='wake')return;mapState='wake';
  if(mapWanted())wakeTimer=setTimeout(function(){if(mapState==='wake'&&mapWanted()){mapState='ready';loading()}},700)}
 function mapWanted(){return!!mode&&(mode==='map'||(!picking()&&!!MAPPED[view]))}
 function mapShown(){return mapWanted()&&load('mapok',false)&&mapState==='ready'}
+/* a map is being opened right now: for a moment its messages go alone */
+var soonAt=0;
+window.mapSoon=function(){return Date.now()-soonAt<1500&&mapAwakeFor()&&(mapState===''||mapState==='loading'||mapState==='wake')};
 function mapAwakeFor(){return mapWanted()&&load('mapok',false)}
 function mapAwake(){return mapAwakeFor()&&(mapState==='ready'||mapState==='wake')}
 /* the parts of the screen where a touch is for the page, not for the map */
@@ -154,7 +158,7 @@ function loading(){
  $('dretry').classList.toggle('hide',mapState!=='error');
  if(!failed&&!loadTimer)loadTimer=setTimeout(function(){loadTimer=0;if(mapState!=='ready'){mapState='error';loading()}},20000)}
 window.vedatMapState=function(s){
- if(window.answered)answered();
+ if(window.answered)answered('map?s=1');
  if(s==='fresh'){if(mapState!=='wake')return;s='ready'}
  /* opened for the first time, or again from another screen of the app: begin at the car, not with a flight to it */
  else if(s==='ready'&&(mapState===''||mapState==='loading')&&fix&&mapAwakeFor()){mapState='ready';wake();camera(true);return}
@@ -468,7 +472,7 @@ function show(){
  $('dzero').classList.toggle('hide',!(mode==='dials'&&(view==='kokpit'||view==='motor')));soundButton();
  $('dattr').classList.toggle('hide',!(mode==='map'||MAPPED[view]));
  if(!picking()&&(mode==='map'||MAPPED[view])&&!load('mapok',false))$('dask').classList.remove('hide');else $('dask').classList.add('hide');
- gestures();wake();layout();picture();mapSync();lastInfo='';info();touch()}
+ soonAt=Date.now();gestures();wake();layout();picture();mapSync();lastInfo='';info();touch()}
 function setView(v){view=v;save('dial',v);show()}
 window.driveRoute=function(h){
  var m=h==='#map'?'map':h==='#dials'?'dials':null;
@@ -543,6 +547,7 @@ setInterval(function(){if(!mode){if(navigating()&&!document.hidden)send('drive?o
  $('dtitle').textContent=$('mtitle').textContent;
  document.querySelector('#dplay [data-d="play"]').textContent=$('dock').classList.contains('on')?'⏸':'▶';
  info();send('drive?on=1');mapSync();send('bars?h=1&k=1')},1000);
-addEventListener('resize',function(){if(mode)layout()});
+/* a new size is the answer to the command that hides the bars, and gives a map that is being opened its final place */
+addEventListener('resize',function(){if(!mode)return;layout();if(mapState==='wake')camera(true);if(window.answered)answered('bars?h=1')});
 addEventListener('visibilitychange',function(){if(!document.hidden&&mode){layout();run()}});
 };
