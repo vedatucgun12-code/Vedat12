@@ -43,6 +43,8 @@ for r, name in ((0, 'dikey'), (1, 'yatay')):
             W, H = p.js('innerWidth'), p.js('innerHeight'); bar = 30
             R = min(W, H) * .5; d = dark(im, {'W': W, 'x': W / 2, 'y': H * .47, 'r': R * .93, 'top': bar + 50, 'bottom': H - 60}) if H > W else dark(im, {'W': W, 'x': W / 2, 'y': H / 2, 'r': R, 'top': 10, 'bottom': H - 60})
             extra = d; rows.append((name, last, v, d)); print('SONUC', TAG, name, i + 1, last, '->', v, 'iz noktasi', d, flush=True)
+            if d > (600 if r else 25):
+                show(im, f'SICRAMA-{TAG}-{name}-{i + 1}', 500); print('SONUC SICRAMA', p.js("document.documentElement.className+' | '+document.body.className+' | '+innerWidth+'x'+innerHeight+' | '+__c.slice(-4).join(' ')")); p.wait(3); show(screen(), f'SICRAMA-{TAG}-{name}-{i + 1}-sonra', 500)
             if i in (1, 5, 11): show(im, f'{TAG}-{name}-{i + 1}-{last}-Mercek'.replace('ü', 'u').replace('ö', 'o'))
         last = v
     for v, l in shots.items():

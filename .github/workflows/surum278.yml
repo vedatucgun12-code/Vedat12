@@ -15,8 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {ad: yenimi-36, mode: y-yenimi, api: 36, gpu: swangle_indirect}
-          - {ad: yenimi-34, mode: y-yenimi, api: 34, gpu: host}
+          - {ad: iz2-278a, mode: y-iz2, sira: '278', api: 34, gpu: swangle_indirect}
+          - {ad: iz2-278b, mode: y-iz2, sira: '278', api: 34, gpu: swangle_indirect}
+          - {ad: iz2-279a, mode: y-iz2, sira: '279', api: 34, gpu: swangle_indirect}
+          - {ad: iz2-279b, mode: y-iz2, sira: '279', api: 34, gpu: swangle_indirect}
     env:
       MODE: ${{ matrix.mode }}
       SIRA: ${{ matrix.sira }}
