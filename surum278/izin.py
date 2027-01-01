@@ -9,7 +9,7 @@ def state(perm, ok):
 TAG = sys.argv[1]
 V, N = 'android.permission.READ_MEDIA_VIDEO', 'android.permission.POST_NOTIFICATIONS'
 def read_(wait):
-    t0 = float(sh('echo $EPOCHREALTIME')); sh('am', 'start', '-n', P + '/me.aap.fermata.ui.activity.MainActivity'); time.sleep(wait); p = Page(); o, f = json.loads(p.js(T)); p.ws.close(); return round((f or 0) + o - t0 * 1000)
+    t0 = float(sh('echo $EPOCHREALTIME')); sh('am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', P + '/me.aap.fermata.ui.activity.MainActivity'); time.sleep(wait); p = Page(); o, f = json.loads(p.js(T)); p.ws.close(); return round((f or 0) + o - t0 * 1000)
 first = []
 for k in range(4):
     # as after the installation: no data, no pictures prepared
@@ -20,7 +20,7 @@ print('SONUC izin', TAG, 'ILK acilis (veri yokken)', round(statistics.median(fir
 def run(name, n=12):
     r = []
     for k in range(n):
-        sh('am', 'force-stop', P); time.sleep(3); t0 = float(sh('echo $EPOCHREALTIME')); sh('am', 'start', '-n', P + '/me.aap.fermata.ui.activity.MainActivity'); time.sleep(11)
+        sh('am', 'force-stop', P); time.sleep(3); t0 = float(sh('echo $EPOCHREALTIME')); sh('am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', P + '/me.aap.fermata.ui.activity.MainActivity'); time.sleep(11)
         try: p = Page(); o, f = json.loads(p.js(T)); p.ws.close(); r.append((o - t0 * 1000, (f or 0) + o - t0 * 1000))
         except BaseException as e: print('SONUC', name, k, 'okunamadi', str(e)[:80])
     m = lambda i: round(statistics.median(x[i] for x in r))

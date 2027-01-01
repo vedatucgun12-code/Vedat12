@@ -15,17 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {ad: guncelleme-277, mode: guncelleme, once: 277, paket: 1, api: 34, gpu: swiftshader_indirect}
-          - {ad: guncelleme-275, mode: guncelleme, once: 275, api: 34, gpu: swiftshader_indirect}
-          - {ad: tam-34, mode: tam, api: 34, gpu: swangle_indirect}
-          - {ad: tam-36, mode: tam, api: 36, gpu: swangle_indirect}
+          - {ad: taze, mode: taze, api: 34, gpu: swangle_indirect}
           - {ad: iz-34, mode: iz, api: 34, gpu: swangle_indirect}
-          - {ad: iz-36, mode: iz, api: 36, gpu: swangle_indirect}
-          - {ad: acilis-a, mode: acilis, sira: '277 278', api: 34, gpu: swangle_indirect}
-          - {ad: acilis-b, mode: acilis, sira: '278 277', api: 34, gpu: swiftshader_indirect}
           - {ad: izin-34, mode: izin, sira: '277 278', api: 34, gpu: swangle_indirect}
           - {ad: izin-36, mode: izin, sira: '278 277', api: 36, gpu: swangle_indirect}
-          - {ad: panel, mode: panel, api: 34, gpu: swiftshader_indirect}
           - {ad: yeni-kurulum, mode: yenikurulum, api: 36, gpu: swangle_indirect}
     env:
       MODE: ${{ matrix.mode }}

@@ -2,7 +2,7 @@
 import sys; sys.argv = ['x', 'v278', 'yok']
 exec(open('surum278/harita.py').read().split("adb('logcat', '-c')")[0])
 go['run'] = False
-adb('shell', 'am', 'start', '-n', PKG + '/me.aap.fermata.ui.activity.MainActivity')
+adb('shell', 'am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', PKG + '/me.aap.fermata.ui.activity.MainActivity')
 for k in range(7): time.sleep(1.2); shot(f'v278-Y{k}', 240); print('SONUC ekranda', k, [x[0] for x in nodes()][:6], flush=True)
 for k in range(5):
     n = [a for a in nodes() if re.search(r'^(Allow|İzin ver|Tümüne izin ver|Allow all)$', a[0])]

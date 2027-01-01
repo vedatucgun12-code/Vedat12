@@ -29,5 +29,5 @@ print('SONUC OZET', tag, 'soguk menu', med(res, lambda a: a[0]), 'kart', med(res
 print('SONUC OZET', tag, 'geri  menu', med(bk, lambda a: a[0]), 'kart', med(bk, lambda a: a[1]), 'fark', med(bk, lambda a: a[1] - a[0]))
 t = []
 for k in range(5):
-    stop(); time.sleep(3); o = adb('shell', 'am', 'start', '-W', '-n', PKG + '/me.aap.fermata.ui.activity.MainActivity').decode(); t += map(int, re.findall(r'TotalTime: (\d+)', o)); time.sleep(10)
+    stop(); time.sleep(3); o = adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', PKG + '/me.aap.fermata.ui.activity.MainActivity').decode(); t += map(int, re.findall(r'TotalTime: (\d+)', o)); time.sleep(10)
 print('SONUC OZET', tag, 'pencere', sorted(t), 'bellek', re.findall(r'TOTAL PSS:\s+\d+', adb('shell', 'dumpsys', 'meminfo', PKG).decode())[:1])

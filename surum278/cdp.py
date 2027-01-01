@@ -6,7 +6,7 @@ P = 'me.aap.fermata.auto.vedatapp'; A = 'fermata/src/main/assets/vedat/'
 def adb(*a, t=90): return subprocess.run(['adb', *a], capture_output=True, timeout=t).stdout
 def sh(*a, t=90): return adb('shell', *a, t=t).decode('utf-8', 'replace')
 def start(wait=14):
-    sh('am', 'force-stop', P); time.sleep(2); sh('am', 'start', '-W', '-n', P + '/me.aap.fermata.ui.activity.MainActivity'); time.sleep(wait)
+    sh('am', 'force-stop', P); time.sleep(2); sh('am', 'start', '-W', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', P + '/me.aap.fermata.ui.activity.MainActivity'); time.sleep(wait)
 class Page:
     def __init__(s, new=False):
         s.n = 0; s.new = new; s.log = []; s.served = 0; s.ev = []
