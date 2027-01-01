@@ -45,19 +45,14 @@ def layout_map():
         if ok(r'^Kaldır$', 3): break
         adb('shell', 'input', 'swipe', '100', '2000', '100', '1500', '300')
     for _ in range(3): adb('shell', 'input', 'swipe', '100', '900', '100', '1500', '300')
+    time.sleep(4)
     ok(r'^Harita$'); shot(f'{tag}-L1-duzen')
     for _ in range(4): adb('shell', 'input', 'swipe', '100', '2000', '100', '1200', '300')
     ok(r'^Bitti$'); go['move'] = True; time.sleep(25); shot(f'{tag}-L2-ana-sayfa-haritasi')
 adb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed'); adb('logcat', '-c'); rot(0)
 if part == 'hazirla':
-    openmap(); shot(f'{tag}-1-harita'); load_('harita'); launch(); ok(r'^Kadranlar', 20); consent(); ok(r'^Mercek'); consent(); waitmap(); time.sleep(12); shot(f'{tag}-2-Mercek'); load_('Mercek'); layout_map()
+    openmap(); shot(f'{tag}-1-harita'); load_('harita'); launch(); ok(r'^Kadranlar', 20); consent(); ok(r'^Mercek'); consent(); waitmap(); time.sleep(12); shot(f'{tag}-2-Mercek'); load_('Mercek')
 if part == 'tam':
-    launch(); time.sleep(12); shot(f'{tag}-0-guncelleme-sonrasi'); print('SONUC guncellemeden sonra kullanicinin kendi ana sayfa duzeni:', 'DURUYOR' if comp() else 'yok', flush=True)
-    a = comp(); ok(r'^Pusula'); time.sleep(4); b = comp(); shot(f'{tag}-0b-ana-sayfa-kuzey'); ok(r'^Pusula'); print('SONUC ana sayfa pusulasi:', a, '|', b, flush=True)
-    # the usual home again
-    go['move'] = False; time.sleep(16); ok(r'^Ayarlar$'); time.sleep(3); seek(r'^.{0,3}Arabadaki ana sayfa'); time.sleep(3); ok(r'^Telefon ekranı')
-    for _ in range(4): adb('shell', 'input', 'swipe', '100', '2000', '100', '1200', '300')
-    ok(r'^Sıfırla$'); ok(r'^Bitti$'); go['move'] = True; time.sleep(3)
     openmap(); shot(f'{tag}-1-harita'); load_('harita')
     go['move'] = False; time.sleep(3)
     for d in (90, 200): mag(d); time.sleep(7); shot(f'{tag}-3-yon{d}'); print('SONUC telefon', d, 'dereceye donuk, uygulama yonu:', yon(), flush=True)
@@ -72,6 +67,8 @@ if part == 'tam':
     wake(); ok(r'Önceki kadran'); time.sleep(2); wake(); ok(r'Önceki kadran'); time.sleep(3); rot(1); time.sleep(5); shot(f'{tag}-9-yatay-Mercek', 420)
     for d in ('Kokpit', 'Ufuk'): adb('shell', 'input', 'tap', '1200', '500'); time.sleep(1); ok(r'Sonraki kadran'); waitmap(); time.sleep(12); shot(f'{tag}-9-yatay-{d}', 420)
     launch(); rot(1); ok(r'^Harita', 20); waitmap(); time.sleep(12); shot(f'{tag}-9-yatay-Harita', 420); rot(0)
+if part == 'duzen':
+    layout_map(); a = comp(); ok(r'^Pusula'); time.sleep(5); b = comp(); shot(f'{tag}-L3-kuzey'); ok(r'^Pusula'); time.sleep(4); print('SONUC ana sayfa haritasi pusulasi:', a, '|', b, '|', comp(), flush=True)
 if part == 'bolum':
     for name in ('YouTube', 'TV', 'Radyo', 'Web', 'Müzik', 'Video'):
         launch(); r = ok('^' + name, 20, 2080); time.sleep(22); shot(f'{tag}-b-{name}', 300); print('SONUC', tag, 'bolum', name, 'acildi' if r else 'dugme yok', '| calisiyor' if adb('shell', 'pidof', PKG).strip() else '| KAPANDI', '|', info_()[:260], flush=True)
