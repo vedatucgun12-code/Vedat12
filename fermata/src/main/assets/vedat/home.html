@@ -664,7 +664,7 @@ function bake(k){
   if(!id){if(k===picKey()){save(picSlot(),{k:k,i:out});pictures()}return}
   var img=new Image();img.onerror=function(){};
   img.onload=function(){var v=document.createElement('canvas');v.width=w;v.height=Math.round(w*116/124);
-   v.getContext('2d').drawImage(img,0,0,v.width,v.height);out[id]=v.toDataURL('image/webp',.8);setTimeout(next,60)};
+   v.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,v.width,v.height);out[id]=v.toDataURL('image/webp',.8);setTimeout(next,60)};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 124 116" width="'+w+'" height="'+Math.round(w*116/124)+'"><defs>'+defs+'</defs><g style="filter:drop-shadow(0 3.4px 3.4px #000b) drop-shadow(0 0 5.4px '+plain('var(--glow)')+')">'+plain(PICS[id])+'</g></svg>')})()}
 /* the car and the phone share these settings: pick up changes made on the other */
 function reread(){var k=load('cal',0);if(k!==cal){cal=k;showCal()}var c=load('accent',DEF),t=load('tint',null);if(c!==accent||t!==tintv){tintv=t;paint(c,true)}var n=load('scr',null);if(n&&JSON.stringify(n)!==JSON.stringify(SCR)){SCR=n;screen_()}}

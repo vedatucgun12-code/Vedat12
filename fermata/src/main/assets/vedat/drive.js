@@ -263,6 +263,11 @@ function clearRoute(keepNote,arrived){if(!arrived)vedatVoice.hush();route=null;d
 
 /* ---- drawing ---- */
 var shown=0,phase=0,last=0,frame=0,dots=[];
+/* A new drawing surface is not trusted to be empty: on some phones it comes with what was drawn there before
+   (the previous dial or map). Every surface is first painted over completely, by ourselves. */
+function surface(c,w,h,still){c.width=w;c.height=h;var x=c.getContext('2d',still?{willReadFrequently:true}:undefined);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.fillStyle='#07080a';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';return x}
+/* cuts the round window for the map into a painted surface */
+function hole(c,x,y,r){c.globalCompositeOperation='destination-out';c.fillStyle='#000';c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();c.globalCompositeOperation='source-over'}
 for(var i=0;i<90;i++)dots.push({a:Math.random()*6.283,r:Math.random(),s:.4+Math.random()});
 function rgba(c,a){return'rgba('+parseInt(c.substr(1,2),16)+','+parseInt(c.substr(3,2),16)+','+parseInt(c.substr(5,2),16)+','+a+')'}
 function text(c,s,x,y,size,color,weight){c.font=(weight||700)+' '+Math.round(size)+'px sans-serif';c.fillStyle=color||'#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y)}
@@ -357,9 +362,9 @@ var still=null,stillKey='';
 function frameArt(W,H,m,L){
  var d=Math.min(2,window.devicePixelRatio||1),key=[W,H,L.r,L.y,accent,m.land,d].join();
  if(key===stillKey)return still;
- stillKey=key;still=still||document.createElement('canvas');still.width=Math.round(W*d);still.height=Math.round(H*d);
- var c=still.getContext('2d'),x=m.x,y=L.y,R=L.r,i,a,k,gr;
- c.setTransform(d,0,0,d,0,0);
+ stillKey=key;still=still||document.createElement('canvas');
+ var c=surface(still,Math.round(W*d),Math.round(H*d)),x=m.x,y=L.y,R=L.r,i,a,k,gr;
+ c.setTransform(d,0,0,d,0,0);hole(c,x,y,R);
  /* depth: a soft blue light behind the instrument */
  gr=c.createRadialGradient(x,y,R,x,y,R*1.42);gr.addColorStop(0,rgba(accent,.34));gr.addColorStop(.35,rgba(accent,.12));gr.addColorStop(1,rgba(accent,0));
  c.beginPath();c.arc(x,y,R*1.42,0,6.2832);c.arc(x,y,R,0,6.2832,true);c.fillStyle=gr;c.fill();
@@ -425,8 +430,11 @@ function loop(t){
  var v=kmh();shown+=((v||0)-shown)*.2;
  /* the decoration moves as fast as the car, it stands still with it */
  if(!car)phase+=dt*Math.min(3,(v||0)/40);
- g.clearRect(0,0,W,H);
- if(mode==='dials'&&view==='mercek'&&mapShown()){var m=room();g.fillStyle='#07080a';g.fillRect(0,0,W,H);g.save();g.globalCompositeOperation='destination-out';g.beginPath();var L=lensBox(m);g.arc(m.x,L.y,L.r,0,6.2832);g.fill();g.restore()}
+ picture()}
+/* one picture of the open dial on an empty surface */
+function picture(){
+ if(!W||!H)return;
+ g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,cv.width,cv.height);g.restore();
  if(mode==='dials'&&view!=='harita'&&!picking())draw(g,view,W,H,room(),shown)}
 function run(){if(!frame&&mode)frame=requestAnimationFrame(loop)}
 
@@ -446,7 +454,7 @@ function show(){
  $('dzero').classList.toggle('hide',!(mode==='dials'&&(view==='kokpit'||view==='motor')));soundButton();
  $('dattr').classList.toggle('hide',!(mode==='map'||MAPPED[view]));
  if(!picking()&&(mode==='map'||MAPPED[view])&&!load('mapok',false))$('dask').classList.remove('hide');else $('dask').classList.add('hide');
- gestures();layout();mapSync();lastInfo='';info();touch()}
+ gestures();layout();picture();mapSync();lastInfo='';info();touch()}
 function setView(v){view=v;save('dial',v);show()}
 window.driveRoute=function(h){
  var m=h==='#map'?'map':h==='#dials'?'dials':null;
@@ -470,8 +478,8 @@ $('dback').onclick=function(){step(-1)};$('dfwd').onclick=function(){step(1)};
 addEventListener('keydown',function(e){if(mode!=='dials'||open_()||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;step(e.key==='ArrowRight'?1:-1)});
 function picker(){
  var box=$('dtiles');box.textContent='';
- VIEWS.forEach(function(v){var b=document.createElement('button'),c=document.createElement('canvas'),n=document.createElement('span'),x=c.getContext('2d');
-  c.width=300;c.height=170;n.textContent=v[1];b.append(c,n);b.className=v[0]===view?'on':'';
+ VIEWS.forEach(function(v){var b=document.createElement('button'),c=document.createElement('canvas'),n=document.createElement('span'),x=surface(c,300,170,true);
+  n.textContent=v[1];b.append(c,n);b.className=v[0]===view?'on':'';
   if(MAPPED[v[0]]){x.lineCap='round';[[20,140,280,90,'#383c44',6],[120,20,190,160,'#383c44',6],[60,150,240,40,accent,7]].forEach(function(l){x.beginPath();x.moveTo(l[0],l[1]);x.lineTo(l[2],l[3]);x.strokeStyle=l[4];x.lineWidth=l[5];x.stroke()});
    var dot=function(px,py){x.beginPath();x.arc(px,py,9,0,6.2832);x.fillStyle='#fff';x.fill();ring(x,px,py,9,4,accent)};
    if(v[0]==='mercek'){ring(x,150,85,64,7,'#aeb6c4');ring(x,150,85,72,8,rgba(accent,.3));ring(x,150,85,72,3,accent);ring(x,150,85,58,4,accent,A0,A0+SPAN*.45);[0,Math.PI].forEach(function(a){ring(x,150,85,80,2,rgba(accent,.9),a-.6,a+.6)});dot(150,85)}

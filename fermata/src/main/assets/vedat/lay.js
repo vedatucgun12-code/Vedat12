@@ -43,7 +43,7 @@ function icon(name){
  if(card){defs();i.innerHTML=ownIds(card.outerHTML)}
  else if(name==='play')i.innerHTML=document.querySelector('#dock [data-cmd=prev]').innerHTML.replace(/<path[^>]*>/,'<path d="M8 5.5v13L19 12z"/>');
  else if(name==='waves')i.innerHTML=waves();
- else if((name==='kadran'||name==='g')&&window.vedatPaint){var c=document.createElement('canvas');c.width=c.height=120;vedatPaint(c.getContext('2d'),name,120,120);i.appendChild(c)}
+ else if((name==='kadran'||name==='g')&&window.vedatPaint){var c=document.createElement('canvas');c.width=c.height=120;vedatPaint(c.getContext('2d',{willReadFrequently:true}),name,120,120);i.appendChild(c)}
  else i.textContent=name;
  return i}
 
