@@ -1,6 +1,7 @@
 # The new page files in the installed 278 app beside the built in ones: the way to the first map picture, the change of dials, the return from the
 # background, the start of the page, and whether everything still works. Nothing is built.
 exec(open('surum278/cdp.py').read())
+KEY = 'lay.phone'
 import threading, glob, statistics
 GPS = [1]
 threading.Thread(target=lambda: [(GPS[0] and subprocess.run(['adb', 'emu', 'geo', 'fix', '42.1870', '37.3270', '400', '9', '0'], capture_output=True), time.sleep(1)) for _ in range(99999)], daemon=True).start()
@@ -105,8 +106,17 @@ if MODE2 == 'islev':
     for v in ['Rüzgâr', 'Motor', 'Aurora', 'Yörünge', 'Küre', 'Tünel', 'Mercek', 'Kokpit', 'Ufuk', 'Kadran', 'Harita']:
         menu(); p.wait(1.5); p.js("[...document.querySelectorAll('#dtiles button')].find(b=>b.textContent.trim()===%s).click()" % json.dumps(v)); p.wait(4); x = screen(); im.append(x.resize((180, 400))); print('SONUC islev kadran', v, p.js("dname.textContent"), flush=True)
     b = Image.new('RGB', (11 * 180, 400)); [b.paste(x, (i * 180, 0)) for i, x in enumerate(im)]; show(b, 'i-kadranlar', 900)
-    # the arranged home screen with a map in it
-    p.js("location.hash=''"); p.wait(2); print('SONUC islev duzen anahtarlari', p.js("Object.keys(localStorage).join(',')"))
+    p.js("location.hash='';$('dclear').click()"); p.wait(3)
+    # music: list, play, the bar, stop
+    p.js("location.hash='#music'"); p.wait(6); print('SONUC islev muzik listesi', re.sub(r'\s+', ' ', p.js("$('items').innerText") or '')[:80])
+    p.js("(document.querySelector('#items button')||document.body).click()"); p.wait(6); print('SONUC islev caliyor', p.js("[mtitle.textContent,$('dock').classList.contains('on'),document.querySelector('.dpos').textContent].join(' | ')"))
+    p.js("location.hash=''"); p.wait(3); show(screen(), 'i-muzik', 300); p.js("$('mplay').click()"); p.wait(5); print('SONUC islev durdu', p.js("[mtitle.textContent,$('dock').classList.contains('on')].join(' | ')"), flush=True)
+    # the arranged home screen with a map in it, as it opens and a second later
+    p.js("localStorage.setItem(KEY_,JSON.stringify({cols:24,rows:40,items:{map:[0,0,24,18],cards:[0,20,24,6],mini:[0,28,24,6]}}))".replace('KEY_', json.dumps(KEY))); p.wait(2)
+    for k in range(2):
+        p.js("location.hash='#settings'"); p.wait(3); log(); p.js("location.hash=''"); p.wait(1.3); a = screen(); p.wait(4); b_ = screen(); print('SONUC islev duzen', p.js("document.body.className+' | '+document.documentElement.className"), [x[1][:120] for x in log() if x[1][:4] in ('>cam', '>map')][:5], flush=True)
+        b = Image.new('RGB', (360, 400)); b.paste(a.resize((180, 400)), (0, 0)); b.paste(b_.resize((180, 400)), (180, 0)); show(b, f'i-duzen{k}', 500)
+    p.js("localStorage.removeItem(%s)" % json.dumps(KEY)); p.wait(3)
     sh('wm', 'size', '800x360'); p.wait(6); print('SONUC islev yatay', p.js("innerWidth+'x'+innerHeight+' sutun '+cards.style.gridTemplateColumns")); show(screen(), 'i-yatay', 300); sh('wm', 'size', '360x800'); p.wait(5); print('SONUC islev dikey', p.js("innerWidth+'x'+innerHeight+' sutun '+cards.style.gridTemplateColumns"))
     print('SONUC islev js hatasi', len(p.log), p.log[:4], 'bekleyen', p.js('outbox.length'), flush=True)
 GPS[0] = 0; sh('wm', 'size', 'reset'); sh('wm', 'density', 'reset')
