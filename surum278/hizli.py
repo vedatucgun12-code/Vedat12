@@ -40,10 +40,16 @@ def black(F, box=(.15, .3, .85, .5)):
         w, h = g.size; c = g.crop((int(w * box[0]), int(h * box[1]), int(w * box[2]), int(h * box[3]))); v = sum(c.histogram()[45:]) * 100 / (c.size[0] * c.size[1]); n = n + 1 if v < .4 else 0; best = max(best, n)
     return best * 33
 R = {}
+from PIL import ImageChops
+def settle(F, box):
+    """from the first change on the screen until the map's part of it stays as it will be"""
+    cut = lambda g: g.crop((int(g.size[0] * box[0]), int(g.size[1] * box[1]), int(g.size[0] * box[2]), int(g.size[1] * box[3])))
+    far = lambda a, b: ImageChops.difference(a, b).point(lambda z: 255 if z > 40 else 0).histogram()[255] * 100 / (a.size[0] * a.size[1]) > 2
+    C = [cut(g) for g in F]; a = next((i for i, g in enumerate(C) if far(g, C[0])), 0); z = max([i for i, g in enumerate(C) if far(g, C[-1])] or [a]); return max(0, (z + 1 - a) * 33)
 def note(tag, what, r, F, box=(.15, .3, .85, .5)):
     t0 = [x[0] for x in r if x[1] == 'DOKUNUS'][0]; a = [(t - t0, b) for t, b in r if t >= t0]; f = lambda k: next((t for t, b in a if b.startswith(k)), None); g = [t for t, b in a if b == 'ACIK']
-    v = (black(F, box), g[0] if g else None, f('>cam'), f('<fresh')); R.setdefault((what, tag), []).append(v)
-    print('SONUC OLCUM', tag, what, 'siyah=%s acilma=%s konum=%s taze=%s' % v, flush=True); return a
+    v = (black(F, box), g[0] if g else None, f('>cam'), f('<fresh'), settle(F, box)); R.setdefault((what, tag), []).append(v)
+    print('SONUC OLCUM', tag, what, 'siyah=%s acilma=%s konum=%s taze=%s oturma=%s' % v, flush=True); return a
 def log(): return json.loads(p.js('JSON.stringify(__z.splice(0))'))
 def press(name): p.js("[...document.querySelectorAll('#dtiles button')].find(b=>b.textContent.trim()===%s).click();__say('DOKUNUS')" % json.dumps(name))
 def menu(): p.js("dpick.classList.contains('hide')&&dgrid.click()")
@@ -52,18 +58,19 @@ LENS = (.3, .45, .7, .55)
 open_(25).ws.close(); sh('wm', 'size', '360x800'); sh('wm', 'density', '140'); time.sleep(6)
 MODE2 = sys.argv[1]
 if MODE2 == 'hiz':
-    for turn in range(4):
+    for turn in range(5):
         for tag in (('eski', 'yeni') if turn % 2 == 0 else ('yeni', 'eski')):
             open_(14, tag); log()
             a = note(tag, 'ilk harita', *(lambda F: (log(), F))(film(lambda: go('#map', 6), 9)))
             if turn == 0: print('SONUC sira', tag, [x for x in a][:16])
             p.js("location.hash=''"); p.wait(3); log()
+            for _ in range(2): note(tag, 'tekrar harita', *(lambda F: (log(), F))(film(lambda: go('#map', 4), 7))); p.js("location.hash=''"); p.wait(3); log()
             a = note(tag, 'tekrar harita', *(lambda F: (log(), F))(film(lambda: go('#map', 5), 8)))
             if turn == 0: print('SONUC sira', tag, [x for x in a][:14])
             if turn == 1: show(screen(), f'harita-{tag}', 300)
             def back():
                 sh('input', 'keyevent', '3'); time.sleep(3); sh('am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', P + '/me.aap.fermata.ui.activity.MainActivity')
-            for _ in range(3): F = film(back, 9); R.setdefault(('arka plandan', tag), []).append((black(F), 0, 0, 0)); print('SONUC OLCUM', tag, 'arka plandan haritaya siyah=%d' % black(F), flush=True)
+            for _ in range(3): F = film(back, 9); R.setdefault(('arka plandan', tag), []).append((black(F), 0, 0, 0, settle(F, (.15, .3, .85, .5)))); print('SONUC OLCUM', tag, 'arka plandan haritaya siyah=%d' % black(F), flush=True)
             p.wait(1); log()
             p.js("location.hash='#dials'"); p.wait(4)
             for v in ('Harita', 'Ufuk', 'Kokpit', 'Ufuk'):
@@ -71,7 +78,7 @@ if MODE2 == 'hiz':
             for k in range(4 if turn == 0 else 0):
                 log(); p.js("dpick.classList.add('hide');__say('DOKUNUS');dfwd.click()"); p.wait(2.5)
             print('SONUC js hatasi', tag, p.log[:3]); p.ws.close()
-    for (what, tag), v in sorted(R.items()): print('SONUC OZET', what, tag, len(v), 'kez | siyah ms', statistics.median(x[0] for x in v), (min(x[0] for x in v), max(x[0] for x in v)), '| konum komutu', statistics.median(x[2] or 9999 for x in v), '| pencere acildi', statistics.median(x[1] or 9999 for x in v), flush=True)
+    for (what, tag), v in sorted(R.items()): print('SONUC OZET', what, tag, len(v), 'kez | siyah ms', statistics.median(x[0] for x in v), (min(x[0] for x in v), max(x[0] for x in v)), '| yerine oturma', statistics.median(x[4] for x in v), (min(x[4] for x in v), max(x[4] for x in v)), '| konum komutu', statistics.median(x[2] or 9999 for x in v), '| pencere acildi', statistics.median(x[1] or 9999 for x in v), flush=True)
 if MODE2 == 'aci':
     # which jumps take the angle with them? the usual positions are kept away
     open_(14, 'yeni'); p.js("location.hash='#dials'"); p.wait(3); press('Ufuk'); p.wait(5)
@@ -80,6 +87,19 @@ if MODE2 == 'aci':
     for z, t, pad, j in ((16.6, 55, 260, ''), (16.6, 60, 260, '&j=1'), (16.6, 60, 260, '&j=1'), (16.6, 30, 260, '&j=1'), (16.6, 59, 260, '&j=1'), (16.5, 60, 260, '&j=1'), (16.6, 30, 100, '&j=1'), (16.6, 60, 260, ''), (16.6, 30, 260, '&j=1')):
         p.js(C % (z, t, pad, j)); p.wait(3); im.append(screen())
     b = Image.new('RGB', (9 * 180, 400)); [b.paste(x.resize((180, 400)), (i * 180, 0)) for i, x in enumerate(im)]; show(b, 'aci', 810); p.ws.close()
+if MODE2 == 'cevrimdisi':
+    # a downloaded map without internet, in the real app with the new page
+    open_(16, 'yeni'); p.js("location.hash='#offline'"); p.wait(5)
+    hit = "(function(t){var b=[...document.querySelectorAll('#offm button')].find(x=>x.textContent.trim()===t);if(b)b.click();return !!b})(%s)"
+    for t in ('Şırnak', 'Cizre', 'İndir', 'İndirmeyi onayla'): print('SONUC cevrimdisi', t, p.js(hit % json.dumps(t))); p.wait(2)
+    for k in range(60):
+        p.wait(8); t = re.sub(r'\s+', ' ', p.js("offlist.innerText") or '')
+        if 'Güncelle' in t: break
+    print('SONUC cevrimdisi liste', t[:160], flush=True); show(screen(), 'c-liste', 300); p.ws.close()
+    sh('svc', 'wifi', 'disable'); sh('svc', 'data', 'disable'); time.sleep(6); print('SONUC cevrimdisi internet', sh('ping', '-c', '1', '-W', '3', '8.8.8.8').strip()[-90:].replace('\n', ' '))
+    open_(16, 'yeni'); log(); F = film(lambda: go('#map', 9), 12); note('yeni', 'internetsiz ilk harita', log(), F); print('SONUC cevrimdisi harita', p.js("document.documentElement.className+' | '+window.vedatCover")); show(screen(), 'c-harita', 300)
+    p.js("dcomp.click()"); p.wait(3); print('SONUC cevrimdisi pusula', p.js("dcomp.getAttribute('aria-label')")); p.js("dcomp.click()"); p.wait(1)
+    sh('svc', 'wifi', 'enable'); sh('svc', 'data', 'enable'); p.wait(25); print('SONUC cevrimdisi internet geri', p.js("document.documentElement.className+' | '+window.vedatCover")); show(screen(), 'c-geri', 300); print('SONUC cevrimdisi js hatasi', p.log[:3], flush=True); p.ws.close()
 if MODE2 == 'sayfa':
     sh('wm', 'size', 'reset'); sh('wm', 'density', 'reset'); time.sleep(5); start(30); p = Page(); p.wait(15)
     H = open(A + 'home.html').read(); m = re.findall(r'<script>(.*?)</script>', H, re.S)[-1]
@@ -89,7 +109,7 @@ if MODE2 == 'sayfa':
     r = {0: [], 1: []}
     import random
     random.seed(7)
-    for k in range(50):
+    for k in range(32):
         for i in random.sample((0, 1), 2):
             sid = p('Page.addScriptToEvaluateOnNewDocument', source=SW if i else SAME)['identifier']
             p.reload(4.2); v = json.loads(p.js(T)); p('Page.removeScriptToEvaluateOnNewDocument', identifier=sid)
