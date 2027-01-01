@@ -1,0 +1,52 @@
+name: Surum 277 Testi
+
+# Vedat: tests the 277 test APK, already built, on emulators beside the 275 APK. Builds nothing, publishes nothing.
+on:
+  push:
+    branches: [derleme-kontrol]
+    paths: ['surum277/**', '.github/workflows/surum277.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    name: ${{ matrix.mode }}
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [guncelleme, harita, panel, acilis-a, acilis-b]
+    env:
+      MODE: ${{ matrix.mode }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for x in 275:18332563436 277:18375658552; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${x#*:}/zip" > a.zip; unzip -q -o a.zip -d apk${x%:*}; rm a.zip
+            echo "SONUC ${x%:*} sha256=$(sha256sum apk${x%:*}/*.apk | cut -d' ' -f1)"
+          done
+          if [ "$MODE" = guncelleme ]; then bash surum277/paket.sh; fi
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          pip install -q pillow
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          ffmpeg -y -loglevel error -f lavfi -i color=c=orange:s=300x300:d=1 -frames:v 1 cover.png
+          ffmpeg -y -loglevel error -f lavfi -i sine=440:d=180 -i cover.png -map 0 -map 1 -c:v copy -id3v2_version 3 -metadata title="Deneme Sarkisi" -metadata artist="Deneme Sanatci" -disposition:v attached_pic DenemeSarkisi.mp3
+          ffmpeg -y -loglevel error -f lavfi -i testsrc=s=640x360:d=60 -f lavfi -i sine=300:d=60 -pix_fmt yuv420p -shortest "Deneme Video.mp4"
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 6000M
+          heap-size: 576M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: surum277/run.sh

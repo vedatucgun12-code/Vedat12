@@ -5,7 +5,7 @@ name: Derleme Kontrolu
 on:
   push:
     branches: [derleme-kontrol]
-    paths-ignore: ['acilis-olcum/**', '.github/workflows/acilis-olcum.yml', '.github/workflows/derleme-kontrol.yml', 'harita-onizleme/**', '.github/workflows/harita-onizleme.yml']
+    paths-ignore: ['acilis-olcum/**', '.github/workflows/acilis-olcum.yml', '.github/workflows/derleme-kontrol.yml', 'harita-onizleme/**', 'surum277/**', '.github/workflows/surum277.yml', '.github/workflows/harita-onizleme.yml']
 
 permissions:
   contents: read
