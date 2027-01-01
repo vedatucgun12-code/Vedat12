@@ -1,0 +1,71 @@
+name: Surum 278 Testi
+
+# Vedat: tests the 278 test APK, already built, on emulators beside the 277 and 275 APKs. Builds nothing, publishes nothing.
+on:
+  push:
+    branches: [derleme-kontrol]
+    paths: ['surum278/**', '.github/workflows/surum278.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    name: ${{ matrix.ad }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {ad: guncelleme-277, mode: guncelleme, once: 277, paket: 1, api: 34, gpu: swiftshader_indirect}
+          - {ad: guncelleme-275, mode: guncelleme, once: 275, api: 34, gpu: swiftshader_indirect}
+          - {ad: tam-34, mode: tam, api: 34, gpu: swangle_indirect}
+          - {ad: tam-36, mode: tam, api: 36, gpu: swangle_indirect}
+          - {ad: iz-34, mode: iz, api: 34, gpu: swangle_indirect}
+          - {ad: iz-36, mode: iz, api: 36, gpu: swangle_indirect}
+          - {ad: acilis-a, mode: acilis, sira: '277 278', api: 34, gpu: swangle_indirect}
+          - {ad: acilis-b, mode: acilis, sira: '278 277', api: 34, gpu: swiftshader_indirect}
+          - {ad: izin-34, mode: izin, sira: '277 278', api: 34, gpu: swangle_indirect}
+          - {ad: izin-36, mode: izin, sira: '278 277', api: 36, gpu: swangle_indirect}
+          - {ad: panel, mode: panel, api: 34, gpu: swiftshader_indirect}
+          - {ad: yeni-kurulum, mode: yenikurulum, api: 36, gpu: swangle_indirect}
+    env:
+      MODE: ${{ matrix.mode }}
+      SIRA: ${{ matrix.sira }}
+      ONCE: ${{ matrix.once }}
+      PAKET: ${{ matrix.paket }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for x in 275:18332563436 277:18375658552 278:18401805025; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${x#*:}/zip" > a.zip; unzip -q -o a.zip -d apk${x%:*}; rm a.zip
+            echo "SONUC ${x%:*} sha256=$(sha256sum apk${x%:*}/*.apk | cut -d' ' -f1)"
+          done
+          if [ "$PAKET" = 1 ]; then bash surum278/paket.sh; fi
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          pip install -q pillow websocket-client
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          ffmpeg -y -loglevel error -f lavfi -i color=c=orange:s=300x300:d=1 -frames:v 1 cover.png
+          ffmpeg -y -loglevel error -f lavfi -i sine=440:d=180 -i cover.png -map 0 -map 1 -c:v copy -id3v2_version 3 -metadata title="Deneme Sarkisi" -metadata artist="Deneme Sanatci" -disposition:v attached_pic DenemeSarkisi.mp3
+          ffmpeg -y -loglevel error -f lavfi -i testsrc=s=640x360:d=60 -f lavfi -i sine=300:d=60 -pix_fmt yuv420p -shortest "Deneme Video.mp4"
+      - if: matrix.gpu == 'host'
+        run: |
+          sudo apt-get update -q; sudo apt-get install -yq xvfb libgl1-mesa-dri libegl1 libgles2 libglx-mesa0
+          Xvfb :9 -screen 0 1280x1024x24 & sleep 2; echo DISPLAY=:9 >> $GITHUB_ENV
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 6000M
+          heap-size: 576M
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-audio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: surum278/run.sh
