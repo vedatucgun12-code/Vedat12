@@ -15,8 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - {name: iz-eski, mode: iz-eski, api: 34, gpu: swangle_indirect}
+          - {name: iz-yeni, mode: iz-yeni, api: 34, gpu: swangle_indirect}
           - {name: acilis-angle, mode: acilis, api: 34, gpu: swangle_indirect}
-          - {name: acilis-sw, mode: acilis, api: 34, gpu: swiftshader_indirect}
     env:
       MODE: ${{ matrix.mode }}
     runs-on: ubuntu-latest
@@ -32,6 +33,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
           pip install -q pillow websocket-client perfetto
       - uses: reactivecircus/android-emulator-runner@v2
         with:
