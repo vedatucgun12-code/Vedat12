@@ -10,6 +10,7 @@ tam) put 277 -g; timeout 800 python3 surum278/tam.py v277 hazirla; adb shell am 
 iz) put 278 -g; timeout 1700 python3 surum278/iz.py v278 32;;
 acilis) for v in $SIRA; do put $v -g; sleep 20; timeout 1000 python3 surum278/acilis.py v$v; adb uninstall $P; done;;
 izin) for v in $SIRA; do put $v -g; timeout 1000 python3 surum278/izin.py v$v; adb uninstall $P; sleep 10; done;;
+kadraj) for v in 277 278; do put $v -g; timeout 1200 python3 surum278/kadraj.py $v; done;;
 taze) put 278 -g; timeout 1500 python3 surum278/taze.py;;
 panel) adb shell mkdir -p /sdcard/Music /sdcard/Movies; adb push DenemeSarkisi.mp3 "/sdcard/Music/Deneme Sarkisi.mp3"; adb push "Deneme Video.mp4" "/sdcard/Movies/Deneme Video.mp4"
   adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; put 278 -g; timeout 1500 python3 surum278/panel.py v278; timeout 700 python3 surum278/tam.py v278 bolum;;
