@@ -55,7 +55,7 @@ class Page:
         h = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: '<style>' + open(A + m[1]).read() + '</style>', h)
         h = re.sub(r'<script src="([^"]+)"></script>', lambda m: '<script>' + open(A + m[1]).read() + '</script>', h)
         kill = "for(var i=setTimeout(function(){},0)+50;i>0;i--){clearTimeout(i);cancelAnimationFrame(i)}"
-        probe = "/wakeTimer/.test(String(window.driveInit))+' kart '+document.querySelectorAll('#cards .card').length+' '+location.href"
+        probe = "(typeof window.answered==='function')+' kart '+document.querySelectorAll('#cards .card').length+' '+location.href"
         # in pieces, so that no message is too long
         s.js(kill + "window.__h='';window.stop();1")
         for i in range(0, len(h), 60000): s.js("window.__h+=" + json.dumps(h[i:i + 60000]) + ";1")

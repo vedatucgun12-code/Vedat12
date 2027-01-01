@@ -121,7 +121,7 @@ function info(){
 var mapState='',follow=true,fitId=0,fitAsked=0,loadTimer=0;
 /* The map view keeps its last picture while it is away. 'wake': the page stays closed until the map has drawn
    its first picture for the screen that is opened now. */
-var wakeAt=0,wakeTimer=0;
+var wakeAt=0,wakeTimer=0,far=false;
 function wake(){if(mapState!=='ready'&&mapState!=='wake')return;mapState='wake';wakeAt=Date.now();clearTimeout(wakeTimer);
  if(mapWanted())wakeTimer=setTimeout(function(){if(mapState==='wake'&&mapWanted()){mapState='ready';loading()}},700)}
 function mapWanted(){return!!mode&&(mode==='map'||(!picking()&&!!MAPPED[view]))}
@@ -154,12 +154,13 @@ function loading(){
  $('dretry').classList.toggle('hide',mapState!=='error');
  if(!failed&&!loadTimer)loadTimer=setTimeout(function(){loadTimer=0;if(mapState!=='ready'){mapState='error';loading()}},20000)}
 window.vedatMapState=function(s){
+ if(window.answered)answered();
  if(s==='fresh'){if(mapState!=='wake')return;s='ready'}
- /* opened again from another screen of the app */
- else if(s==='ready'&&mapState===''&&fix&&mapAwakeFor()){mapState='ready';wake();camera(true);return}
+ /* opened for the first time, or again from another screen of the app: begin at the car, not with a flight to it */
+ else if(s==='ready'&&(mapState===''||mapState==='loading')&&fix&&mapAwakeFor()){mapState='ready';wake();camera(true);return}
  /* the map is there, but not yet with this screen's picture */
  else if(s==='ready'&&mapState==='wake'&&fix&&Date.now()-wakeAt<700)return;
- if(mapState===s)return;mapState=s;loading();if(s==='ready'&&mode){lastInfo='';info();camera()}};
+ if(mapState===s)return;far=s==='ready'&&!fix;mapState=s;loading();if(s==='ready'&&mode){lastInfo='';info();camera()}};
 window.vedatMapMoved=function(){follow=false;followButton()};
 window.vedatMapLong=function(lon,lat){if(mode==='map')setEnd('to',{p:[lon,lat],name:'Haritada seçilen nokta'})};
 $('dretry').onclick=function(){mapState='loading';mapSync(true)};
@@ -192,7 +193,7 @@ function camera(jump){
  if(!mapAwake()||!fix||(mapState==='wake'&&!jump))return;
  var h=heading(),v=rawKmh()||0;
  send('cam?lat='+fix.latitude+'&lon='+fix.longitude+(h===null?'':'&h='+Math.round(h))+'&acc='+Math.round(fix.accuracy||0)+(north?'&n=1':'')+'&z='+(v>90?15:v>50?15.8:16.6)+
-  '&t='+(north?(view==='ufuk'&&mode==='dials'?45:30):view==='ufuk'&&mode==='dials'?60:55)+'&p='+padding().map(Math.round).join(',')+'&vw='+W+'&f='+(follow?1:0)+(bigArrow()?'&big=1':'')+(mapState==='wake'?'&j=1':''))}
+  '&t='+(north?(view==='ufuk'&&mode==='dials'?45:30):view==='ufuk'&&mode==='dials'?60:55)+'&p='+padding().map(Math.round).join(',')+'&vw='+W+'&f='+(follow?1:0)+(bigArrow()?'&big=1':'')+(mapState==='wake'||far?'&j=1':''));if(follow)far=false}
 /* the large arrow is only for the map screen on the car's display */
 function bigArrow(){return document.body.classList.contains('car')&&(mode==='map'||view==='harita')}
 function onPosition(here){guide(here);camera()}
@@ -541,7 +542,7 @@ setInterval(function(){if(!mode){if(navigating()&&!document.hidden)send('drive?o
  if(document.hidden)return;
  $('dtitle').textContent=$('mtitle').textContent;
  document.querySelector('#dplay [data-d="play"]').textContent=$('dock').classList.contains('on')?'⏸':'▶';
- info();send('bars?h=1');send('drive?on=1');mapSync()},1000);
+ info();send('bars?h=1&k=1');send('drive?on=1&k=1');mapSync()},1000);
 addEventListener('resize',function(){if(mode)layout()});
 addEventListener('visibilitychange',function(){if(!document.hidden&&mode){layout();run()}});
 };

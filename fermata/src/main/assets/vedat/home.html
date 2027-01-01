@@ -487,19 +487,25 @@ $('calv').onclick=function(){cal=0;save('cal',cal);showCal()};
 
 /* music player: the app sends its state when asked */
 var PLAY='<svg viewBox="0 0 24 24" class="fill"><path d="M8 5.5v13L19 12z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" class="fill"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>';
-var outbox=[],sending=false;
-function pump(){if(!outbox.length){sending=false;return}sending=true;location.href='vedat://'+outbox.shift();setTimeout(pump,120)}
+var outbox=[],sending=false,sent='',pumpTimer=0;
+function pump(){clearTimeout(pumpTimer);if(!outbox.length){sending=false;return}sending=true;sent=outbox.shift();location.href='vedat://'+sent;pumpTimer=setTimeout(pump,120)}
+/* the app has answered the map command: it has been read, what follows need not wait for the rest of the pause */
+function answered(){if(sending&&outbox.length&&sent.indexOf('map?s=1')===0){sent='';clearTimeout(pumpTimer);pumpTimer=setTimeout(pump,16)}}
 /* A message to the app is a navigation: it stops the loading of the page and keeps the app's main thread busy.
    Until the first picture of the page is there they wait, and the position search with them. */
 var painted=false,after=[];
 /* They go one by one. Of those that only say how things are now, the newest takes the place of an older one
    that still waits: otherwise a new dial's map command stood behind many old ones, and the old map stayed. */
 var NEWEST={state:1,page:1,drive:1,bars:1,map:1,cam:1};
+/* Questions and the repeated signs of life (&k=1) let everything else go first: the map's place waited behind them, over a dark screen. */
+var LATER=/^(state|page|bars\?.*&k=1|drive\?.*&k=1)/;
 function send(c){var k=c.split('?')[0],i=NEWEST[k]?outbox.findIndex(function(x){return x.split('?')[0]===k}):-1;
  if(i>=0){var old=outbox[i];if(k==='cam'&&/&j=1/.test(old)&&!/&j=1/.test(c))c+='&j=1';if(k==='map'&&/&retry=1/.test(old)&&/s=1/.test(c)&&!/&retry=1/.test(c))c+='&retry=1';
+  if(/&k=1/.test(c)&&!/&k=1/.test(old))c=c.replace('&k=1','');
   /* in its place, as what follows may need it; a camera goes behind the map that it is for */
   if(k!=='cam'){outbox[i]=c;return}outbox.splice(i,1)}
- outbox.push(c);if(!sending&&painted)pump()}
+ var at=outbox.length;if(!LATER.test(c))while(at&&LATER.test(outbox[at-1]))at--;
+ outbox.splice(at,0,c);if(!sending&&painted)pump()}
 function begin(){if(painted)return;painted=true;after.forEach(function(f){f()});if(outbox.length&&!sending)pump()}
 requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(begin,0)})});setTimeout(begin,1500);
 function vedatState(o){startTime(o);
@@ -714,14 +720,17 @@ function card(id){return cards.querySelector('[data-id="'+id+'"]')}
 function ordered(){var ids=all('.card').map(function(x){return x.dataset.id});
  var o=wide()?ORDER:PHONE;ids.sort(function(a,b){return o.indexOf(a)-o.indexOf(b)});return cfg.order.filter(function(i){return ids.indexOf(i)>=0}).concat(ids.filter(function(i){return cfg.order.indexOf(i)<0}))}
 /* cards are placed with CSS order: moving the map iframe in the document would reload it */
-function wide(){return innerWidth>innerHeight&&innerWidth>=560}
+function wide(){return shape==null?innerWidth>innerHeight&&innerWidth>=560:shape}
+/* asked once for all cards: each question for the window's size makes the browser lay out the page again */
+var shape=null;
 function userCols(){return (typeof SCR==='object'&&prof(here).cols)||0}
 function cols(){return userCols()||(wide()?42:2)}
 /* wide screens: five big cards in the first row, everything else in the second */
 var WIDE={speed:7,date:7,weather:7,queue:9,web:6,settings:6},ORDER=['music','video','youtube','tv','radio','navmap','dials','speed','date','weather','queue','web','settings'],PHONE=['navmap','dials','music','video','youtube','tv','radio','web','settings','speed','date','weather','queue'];
 function size(id){var z=(cfg.size||{})[(wide()?'w_':'p_')+id];
  if(!z)z=[userCols()?1:wide()?(WIDE[id]||6):(id==='queue'?2:1),1];return[Math.min(z[0],cols()),z[1]]}
-function apply(){
+function apply(){shape=null;shape=wide();try{applyCards()}finally{shape=null}}
+function applyCards(){
  cards.style.gridTemplateColumns='repeat('+cols()+',minmax(0,1fr))';
  /* without a chosen size the cards are as tall as the screen allows */
  if(!prof(here).tile){var d=document.documentElement;if(wide()){var free=innerHeight-(innerHeight<=520?188:214);d.style.setProperty('--tile',Math.max(96,Math.min(230,Math.round(free*.62)))+'px');d.style.setProperty('--wid',Math.max(84,Math.min(130,Math.round(free*.36)))+'px')}else{d.style.setProperty('--tile','132px');d.style.setProperty('--wid','104px')}}
@@ -755,7 +764,6 @@ all('.card').forEach(function(c){
   ids.splice(from,1);ids.splice(to,0,c.dataset.id);cfg.order=ids;apply()};
  t.onpointerup=t.onpointercancel=function(){if(!mode)return;mode=null;c.classList.remove('drag');save('cfg4',cfg)}});
 addEventListener('resize',apply);
-apply();
 var hideOn=load('autohide2',false),hidden=false,idle=0;
 function bars(h){h=h||!!window.driving;if(h===hidden)return;hidden=h;send('bars?h='+(h?1:0))}
 function touched(){clearTimeout(idle);bars(false);if(hideOn)idle=setTimeout(function(){if(!editing)bars(true)},10000)}

@@ -94,7 +94,7 @@ function fill(it,edit){
 
 /* ---- the home screen ---- */
 var home=el('div','hide');home.id='lay';document.documentElement.appendChild(home);
-var built='',gps=false,mapState='',mapAsked=false;
+var built='',gps=false,mapState='',mapAsked=false,placed=false;
 function mapFill(it,edit){
  var body=it.firstChild,ok=load('mapok',false),state=edit?'edit':!ok?'ask':mapState==='ready'?'ready':mapState==='error'?'error':mapState==='unsupported'?'no':'wait';
  if(body.dataset.s===state)return;body.dataset.s=state;
@@ -103,7 +103,7 @@ function mapFill(it,edit){
   '<span>'+(state==='error'?'Harita yüklenemedi · interneti kontrol edin':state==='no'?'Bu ekran haritayı çizemiyor':'Harita yükleniyor…')+'</span>';
  var c=body.querySelector('.lcomp');if(c){c.innerHTML=vedatCompass;c.onclick=function(e){e.preventDefault();e.stopPropagation();vedatTurnMap();mapOn()};vedatCompassShow()}}
 var oldState=window.vedatMapState;
-window.vedatMapState=function(s){if(oldState)oldState(s);if(s==='fresh')s='ready';mapState=s;var it=home.querySelector('[data-id=map]');if(it){mapFill(it);seeThrough()}};
+window.vedatMapState=function(s){if(oldState)oldState(s);if(s==='fresh')s='ready';var first=s==='ready'&&mapState!==s;mapState=s;var it=home.querySelector('[data-id=map]');if(it){mapFill(it);seeThrough()}if(first&&mapAsked)mapOn()};
 function seeThrough(){document.documentElement.classList.toggle('mymap',mapAsked&&mapState==='ready'&&load('mapok',false))}
 function current(){
  var h=location.hash;if(!known||(h&&h!=='#')||document.body.classList.contains('editing'))return null;
@@ -125,7 +125,7 @@ function place(){
  /* the usual player stays under a layout that has no player of its own */
  $('dock').style.visibility='';document.body.classList.toggle('nodock',!needsDock(d))}
 function mapOff(){
- if(!mapAsked)return;mapAsked=false;document.documentElement.classList.remove('mymap');
+ if(!mapAsked)return;mapAsked=placed=false;document.documentElement.classList.remove('mymap');
  /* the map and dial screens run the map themselves */
  if(!window.driving)send('map?s=0')}
 function mapOn(){
@@ -133,7 +133,9 @@ function mapOn(){
  if(!it||!load('mapok',false)){mapOff();return}
  var r=it.getBoundingClientRect(),d=vedatData();mapAsked=true;
  send('map?s=1&pan=0&vw='+innerWidth+'&r=&c='+accent.slice(1)+'&b='+[r.left,r.top,r.width,r.height].map(Math.round).join(','));
- if(d.lat!==undefined)send('cam?lat='+d.lat+'&lon='+d.lon+(d.h===null?'':'&h='+Math.round(d.h))+'&acc='+Math.round(d.acc||0)+(vedatNorth()?'&n=1':'')+'&z=16.4&t='+(vedatNorth()?30:45)+'&p=0,0,0,0&vw='+innerWidth+'&f=1');
+ if(d.lat!==undefined)send('cam?lat='+d.lat+'&lon='+d.lon+(d.h===null?'':'&h='+Math.round(d.h))+'&acc='+Math.round(d.acc||0)+(vedatNorth()?'&n=1':'')+'&z=16.4&t='+(vedatNorth()?30:45)+'&p=0,0,0,0&vw='+innerWidth+'&f=1'+(mapState==='ready'&&!placed?'&j=1':''));
+ /* the first place is taken at once, without a flight from the last one */
+ if(mapState==='ready'&&d.lat!==undefined)placed=true;
  seeThrough()}
 /* the car's screen is on: it owns the GPS, a phone open beside it must not take it away */
 function carBusy(){var c=load('caralive',null);return!car()&&!!c&&Date.now()-c[0]<4000}
