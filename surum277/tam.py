@@ -46,7 +46,7 @@ def layout_map():
         adb('shell', 'input', 'swipe', '100', '2000', '100', '1500', '300')
     for _ in range(3): adb('shell', 'input', 'swipe', '100', '900', '100', '1500', '300')
     time.sleep(4)
-    n = [a for a in nodes() if a[0] == 'Harita']; print('SONUC Harita dugmeleri', n); t(n[-1][1], n[-1][2]); time.sleep(2); shot(f'{tag}-L1-duzen')
+    n = [a for a in nodes() if a[0] == 'Harita']; print('SONUC Harita dugmeleri', n); n = [a for a in n if a[1] > 760 and a[2] < 1000]; t(n[0][1], n[0][2]); time.sleep(2); shot(f'{tag}-L1-duzen')
     for _ in range(4): adb('shell', 'input', 'swipe', '100', '2000', '100', '1200', '300')
     ok(r'^Bitti$'); go['move'] = True; time.sleep(25); shot(f'{tag}-L2-ana-sayfa-haritasi')
 adb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed'); adb('logcat', '-c'); rot(0)
@@ -67,6 +67,7 @@ if part == 'tam':
     wake(); ok(r'Önceki kadran'); time.sleep(2); wake(); ok(r'Önceki kadran'); time.sleep(3); rot(1); time.sleep(5); shot(f'{tag}-9-yatay-Mercek', 420)
     for d in ('Kokpit', 'Ufuk'): adb('shell', 'input', 'tap', '1200', '500'); time.sleep(1); ok(r'Sonraki kadran'); waitmap(); time.sleep(12); shot(f'{tag}-9-yatay-{d}', 420)
     launch(); rot(1); ok(r'^Harita', 20); waitmap(); time.sleep(12); shot(f'{tag}-9-yatay-Harita', 420); rot(0)
+if part == 'izin': openmap()
 if part == 'duzen':
     layout_map(); a = comp(); ok(r'^Pusula'); time.sleep(5); b = comp(); shot(f'{tag}-L3-kuzey'); ok(r'^Pusula'); time.sleep(4); print('SONUC ana sayfa haritasi pusulasi:', a, '|', b, '|', comp(), flush=True)
 def name_():
