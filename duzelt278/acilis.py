@@ -1,7 +1,7 @@
 # What the app does between the touch on its icon and the finished home screen: the page's own times and a system trace.
 exec(open('duzelt278/cdp.py').read())
 TAG = sys.argv[1]
-T = """(function(){var n=performance.getEntriesByType('navigation')[0],o={origin:performance.timeOrigin};['responseEnd','domInteractive','domContentLoadedEventEnd','domComplete','loadEventEnd'].forEach(k=>o[k]=Math.round(n[k]));performance.getEntriesByType('paint').forEach(e=>o[e.name]=Math.round(e.startTime));performance.getEntriesByType('resource').forEach(e=>o[e.name.split('/').pop()]=Math.round(e.startTime)+'-'+Math.round(e.responseEnd));return JSON.stringify(o)})()"""
+T = """(function(){var n=performance.timing,z=n.navigationStart,o={origin:performance.timeOrigin};['responseEnd','domLoading','domInteractive','domContentLoadedEventEnd','domComplete','loadEventEnd'].forEach(function(k){o[k]=n[k]-z});performance.getEntriesByType('paint').forEach(function(e){o[e.name]=Math.round(e.startTime)});performance.getEntriesByType('resource').forEach(function(e){o[e.name.split('/').pop().slice(0,24)]=Math.round(e.startTime)+'-'+Math.round(e.responseEnd)});return JSON.stringify(o)})()"""
 for k in range(3):
     sh('am', 'force-stop', P); time.sleep(3); sh('logcat -c'); t0 = float(sh('echo $EPOCHREALTIME') or 0)
     sh('am', 'start', '-n', P + '/me.aap.fermata.ui.activity.MainActivity'); time.sleep(16); p = Page(); o = json.loads(p.js(T))

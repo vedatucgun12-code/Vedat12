@@ -15,7 +15,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: iz-angle, mode: iz, api: 34, gpu: swangle_indirect}
           - {name: acilis-angle, mode: acilis, api: 34, gpu: swangle_indirect}
           - {name: acilis-sw, mode: acilis, api: 34, gpu: swiftshader_indirect}
     env:
