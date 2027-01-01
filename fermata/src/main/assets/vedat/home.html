@@ -497,8 +497,8 @@ var painted=false,after=[];
 /* They go one by one. Of those that only say how things are now, the newest takes the place of an older one
    that still waits: otherwise a new dial's map command stood behind many old ones, and the old map stayed. */
 var NEWEST={state:1,page:1,drive:1,bars:1,map:1,cam:1};
-/* Questions and the repeated signs of life (&k=1) let everything else go first: the map's place waited behind them, over a dark screen. */
-var LATER=/^(state|page|bars\?.*&k=1|drive\?.*&k=1)/;
+/* Questions and what is only repeated (&k=1) let everything else go first: the map's place waited behind them, over a dark screen. */
+var LATER=/^(state|page|bars\?.*&k=1)/;
 function send(c){var k=c.split('?')[0],i=NEWEST[k]?outbox.findIndex(function(x){return x.split('?')[0]===k}):-1;
  if(i>=0){var old=outbox[i];if(k==='cam'&&/&j=1/.test(old)&&!/&j=1/.test(c))c+='&j=1';if(k==='map'&&/&retry=1/.test(old)&&/s=1/.test(c)&&!/&retry=1/.test(c))c+='&retry=1';
   if(/&k=1/.test(c)&&!/&k=1/.test(old))c=c.replace('&k=1','');

@@ -542,7 +542,7 @@ setInterval(function(){if(!mode){if(navigating()&&!document.hidden)send('drive?o
  if(document.hidden)return;
  $('dtitle').textContent=$('mtitle').textContent;
  document.querySelector('#dplay [data-d="play"]').textContent=$('dock').classList.contains('on')?'⏸':'▶';
- info();send('bars?h=1&k=1');send('drive?on=1&k=1');mapSync()},1000);
+ info();send('drive?on=1');mapSync();send('bars?h=1&k=1')},1000);
 addEventListener('resize',function(){if(mode)layout()});
 addEventListener('visibilitychange',function(){if(!document.hidden&&mode){layout();run()}});
 };
