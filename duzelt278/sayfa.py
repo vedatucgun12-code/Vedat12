@@ -2,7 +2,7 @@
 import statistics
 exec(open('duzelt278/cdp.py').read())
 OLD = 'function send(c){outbox.push(c);if(!sending)pump()}'
-m = re.search(r"/\\* A message to the app is a navigation.*?setTimeout\\(begin,1500\\);", open(A + 'home.html').read(), re.S)[0]
+H = open(A + 'home.html').read(); i0 = H.index('/* A message to the app is a navigation'); m = H[i0:H.index('setTimeout(begin,1500);', i0) + 23]
 SW = "new MutationObserver(function(l){l.forEach(function(x){x.addedNodes.forEach(function(n){var t=n.textContent;if(n.tagName==='SCRIPT'&&t.indexOf(%s)>0){n.textContent=t.replace(%s,function(){return %s}).replace('gps(true);wxShow();applyStyle();','after.push(function(){gps(true)});wxShow();applyStyle();');window.__new=1}})})}).observe(document,{childList:true,subtree:true})" % (json.dumps(OLD), json.dumps(OLD), json.dumps(m))
 T = "(function(){var e=performance.getEntriesByType('paint')[0],t=performance.timing;return JSON.stringify([window.__new||0,e?Math.round(e.startTime):null,t.domComplete-t.navigationStart,t.loadEventEnd>0?t.loadEventEnd-t.navigationStart:0])})()"
 start(30); p = Page(); r = {0: [], 1: []}

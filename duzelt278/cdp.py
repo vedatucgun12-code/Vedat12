@@ -10,6 +10,7 @@ def start(wait=14):
 class Page:
     def __init__(s, new=False):
         s.n = 0; s.new = new; s.log = []; s.served = 0; s.ev = []
+        err = None
         for _ in range(30):
             pid = sh('pidof', P).split()
             if pid:
@@ -21,7 +22,7 @@ class Page:
                 except Exception as e: err = e
             time.sleep(2)
         else: raise SystemExit('SONUC sayfaya baglanamadi ' + str(err))
-        s.ws = websocket.create_connection(l[0]['webSocketDebuggerUrl'].replace('localhost', '127.0.0.1'), timeout=60, suppress_origin=True)
+        time.sleep(1); s.ws = websocket.create_connection(l[0]['webSocketDebuggerUrl'].replace('localhost', '127.0.0.1'), timeout=60, suppress_origin=True)
         s('Runtime.enable'); s('Page.enable')
     def handle(s, m):
         k = m.get('method'); p = m.get('params', {})
