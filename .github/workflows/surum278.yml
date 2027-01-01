@@ -15,9 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {ad: hiz-36, mode: hizli, sira: 'hiz', api: 36, gpu: swangle_indirect}
-          - {ad: islev-36, mode: hizli, sira: 'islev', api: 36, gpu: swangle_indirect}
-          - {ad: islev-34, mode: hizli, sira: 'islev', api: 34, gpu: host}
+          - {ad: sayfa-34, mode: hizli, sira: 'sayfa', api: 34, gpu: host}
+          - {ad: sayfa-34s, mode: hizli, sira: 'sayfa', api: 34, gpu: swangle_indirect}
+          - {ad: sayfa-36, mode: hizli, sira: 'sayfa', api: 36, gpu: swangle_indirect}
     env:
       MODE: ${{ matrix.mode }}
       SIRA: ${{ matrix.sira }}

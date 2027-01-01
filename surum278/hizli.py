@@ -87,11 +87,15 @@ if MODE2 == 'sayfa':
     SAME = SW.replace('n.textContent=' + json.dumps(m), 'n.textContent=n.textContent+" "')
     T = "(function(){var e=performance.getEntriesByType('paint')[0],t=performance.timing;return JSON.stringify([window.__new||0,e?Math.round(e.startTime):null,t.domInteractive-t.navigationStart])})()"
     r = {0: [], 1: []}
-    for k in range(32):
-        i = k % 2; sid = p('Page.addScriptToEvaluateOnNewDocument', source=SW if i else SAME)['identifier']
-        p.reload(4.5); v = json.loads(p.js(T)); p('Page.removeScriptToEvaluateOnNewDocument', identifier=sid)
-        if k > 1: r[i].append(v)
-    for i, n in ((0, 'eski'), (1, 'yeni')): print('SONUC SAYFA', n, len(r[i]), 'kez | kod bitti', statistics.median(x[2] for x in r[i]), '| ilk cizim', statistics.median(x[1] or 9999 for x in r[i]), '|', [x[1] for x in r[i]], 'yeni kod', sum(x[0] for x in r[i]), p.log[:2], flush=True)
+    import random
+    random.seed(7)
+    for k in range(50):
+        for i in random.sample((0, 1), 2):
+            sid = p('Page.addScriptToEvaluateOnNewDocument', source=SW if i else SAME)['identifier']
+            p.reload(4.2); v = json.loads(p.js(T)); p('Page.removeScriptToEvaluateOnNewDocument', identifier=sid)
+            if k > 1 and (v[1] or 0) > 200: r[i].append(v)
+    q = lambda x: sorted(x)[len(x) // 4]
+    for i, n in ((0, 'eski'), (1, 'yeni')): print('SONUC SAYFA', n, len(r[i]), 'kez | kod bitti', statistics.median(x[2] for x in r[i]), '| ilk cizim ortanca', statistics.median(x[1] for x in r[i]), 'ortalama', round(statistics.mean(x[1] for x in r[i])), 'hata payi', round(statistics.stdev(x[1] for x in r[i]) / len(r[i]) ** .5), 'ceyrek', q([x[1] for x in r[i]]), 'yeni kod', sum(x[0] for x in r[i]), p.log[:2], flush=True)
 if MODE2 == 'islev':
     open_(16, 'yeni'); sh('logcat', '-c')
     go('#map', 9); show(screen(), 'i-harita', 300); print('SONUC islev harita', p.js("document.documentElement.className"), p.js("dinfo?dinfo.textContent.slice(0,90):''"))
