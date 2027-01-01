@@ -1,6 +1,18 @@
 # The map checks again, on an emulator whose graphics draw everything. argv: v275|v277 and the part
 import sys, os
 exec(open('surum277/harita.py').read().split("adb('logcat', '-c')")[0])
+def nodes():
+    import xml.etree.ElementTree as E
+    for _ in range(3):
+        adb('shell', 'rm', '-f', '/sdcard/ui.xml'); adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')
+        try: root = E.fromstring(adb('shell', 'cat', '/sdcard/ui.xml')); break
+        except E.ParseError: time.sleep(1)
+    else: return []
+    out = []
+    for n in root.iter('node'):
+        text = n.get('text') or n.get('content-desc'); b = list(map(int, re.findall(r'-?\d+', n.get('bounds', ''))))
+        if text and len(b) == 4 and b[2] > b[0] and b[3] > b[1]: out.append((text, (b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
+    return out
 part = sys.argv[2]; size = re.findall(r'(\d+)x(\d+)', adb('shell', 'wm', 'size').decode())[-1]
 def t(x, y): adb('shell', 'input', 'tap', str(x), str(y)); time.sleep(2)
 def ok(p, secs=12, lo=0, hi=99999):

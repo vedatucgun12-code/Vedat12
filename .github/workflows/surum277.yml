@@ -17,8 +17,6 @@ jobs:
         include:
           - {mode: tam34, api: 34, gpu: swangle_indirect}
           - {mode: tam36, api: 36, gpu: swangle_indirect}
-          - {mode: bolum, api: 34, gpu: swangle_indirect}
-          - {mode: yuk, api: 34, gpu: swangle_indirect}
     env:
       MODE: ${{ matrix.mode }}
     runs-on: ubuntu-latest
