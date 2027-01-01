@@ -15,8 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: iz-eski, mode: iz-eski, api: 34, gpu: swangle_indirect}
-          - {name: sayfa, mode: sayfa, api: 34, gpu: swangle_indirect}
+          - {name: iz-yeni, mode: iz-yeni, api: 34, gpu: swangle_indirect}
+          - {name: iz-yeni36, mode: iz-yeni, api: 36, gpu: swangle_indirect}
+          - {name: yuk, mode: yuk, api: 34, gpu: swangle_indirect}
     env:
       MODE: ${{ matrix.mode }}
     runs-on: ubuntu-latest
