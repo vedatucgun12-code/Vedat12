@@ -67,12 +67,6 @@ if part == 'tam':
     wake(); ok(r'Önceki kadran'); time.sleep(2); wake(); ok(r'Önceki kadran'); time.sleep(3); rot(1); time.sleep(5); shot(f'{tag}-9-yatay-Mercek', 420)
     for d in ('Kokpit', 'Ufuk'): adb('shell', 'input', 'tap', '1200', '500'); time.sleep(1); ok(r'Sonraki kadran'); waitmap(); time.sleep(12); shot(f'{tag}-9-yatay-{d}', 420)
     launch(); rot(1); ok(r'^Harita', 20); waitmap(); time.sleep(12); shot(f'{tag}-9-yatay-Harita', 420); rot(0)
-if part == 'iz':
-    # the same steps for both versions: the list of dials opened again and again, then Tünel to Mercek
-    launch(); ok(r'^Kadranlar', 30); consent(); time.sleep(3); shot(f'{tag}-i0', 360); ok(r'^Tünel$'); time.sleep(4); consent(); goto('Tünel')
-    for i in (1, 2, 3):
-        ok(r'^Kadran seç', 3) or (t(540, 1250), ok(r'^Kadran seç')); time.sleep(3); shot(f'{tag}-i{i}', 360); ok(r'^Tünel$'); time.sleep(5)
-    goto('Mercek'); shot(f'{tag}-i4-Mercek', 360); ok(r'^Kadran seç', 3) or (t(540, 1250), ok(r'^Kadran seç')); time.sleep(3); shot(f'{tag}-i5', 360)
 if part == 'izin': openmap()
 if part == 'duzen':
     layout_map(); a = comp(); ok(r'^Pusula'); time.sleep(5); b = comp(); shot(f'{tag}-L3-kuzey'); ok(r'^Pusula'); time.sleep(4); print('SONUC ana sayfa haritasi pusulasi:', a, '|', b, '|', comp(), flush=True)
@@ -84,6 +78,12 @@ def goto(d):
         w, h = (540, 1250) if adb('shell', 'dumpsys', 'window', 'displays').decode().find('cur=1080x') > 0 else (1200, 540)
         adb('shell', 'input', 'tap', str(w), str(h)); time.sleep(1); ok(r'^Sonraki kadran', 4)
     print('SONUC', tag, 'kadran', name_(), 'pusula:', comp(), flush=True); waitmap(); time.sleep(12)
+if part == 'iz':
+    # the same steps for both versions: the list of dials opened again and again, then Tünel to Mercek
+    launch(); ok(r'^Kadranlar', 30); consent(); time.sleep(3); shot(f'{tag}-i0', 360); ok(r'^Tünel$'); time.sleep(4); consent(); goto('Tünel')
+    for i in (1, 2, 3):
+        ok(r'^Kadran seç', 3) or (t(540, 1250), ok(r'^Kadran seç')); time.sleep(3); shot(f'{tag}-i{i}', 360); ok(r'^Tünel$'); time.sleep(5)
+    goto('Mercek'); shot(f'{tag}-i4-Mercek', 360); ok(r'^Kadran seç', 3) or (t(540, 1250), ok(r'^Kadran seç')); time.sleep(3); shot(f'{tag}-i5', 360)
 if part == 'kadran':
     launch(); ok(r'^Kadranlar', 30); consent(); time.sleep(3); shot(f'{tag}-K0-secim'); ok(r'^Tünel$'); time.sleep(4); consent(); time.sleep(4); print('SONUC', tag, 'ilk', name_()); goto('Tünel'); shot(f'{tag}-K1-Tunel')
     ok(r'^Sonraki kadran', 3) or (t(540, 1250), ok(r'^Sonraki kadran')); consent(); goto('Mercek'); shot(f'{tag}-K2-Mercek')
